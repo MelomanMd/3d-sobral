@@ -24,8 +24,8 @@ export class ExportModal {
     backdrop.innerHTML = `
       <div class="figma-draft-card" id="figma-draft-card-body">
         <button class="figma-draft-close" id="btn-draft-x" title="Schließen">✕</button>
-        <h2 class="figma-draft-title">ENTWURF SPEICHERN</h2>
-        <p class="figma-draft-subtitle">Wähle das gewünschte Dateiformat.</p>
+        <h2 class="figma-draft-title">DOWNLOAD & EXPORT</h2>
+        <p class="figma-draft-subtitle">Wähle das gewünschte Format für deinen Download.</p>
 
         <div class="figma-draft-format-grid">
           <button class="figma-draft-format-btn active" data-format="pdf">PDF</button>
@@ -38,7 +38,7 @@ export class ExportModal {
           <div class="figma-draft-desc-sub" id="draft-desc-sub">Unverbindliche Vorschau zur Abstimmung – keine technische Spezifikation.</div>
         </div>
 
-        <button class="figma-btn-primary-orange" id="btn-draft-action">ALS PDF SPEICHERN</button>
+        <button class="figma-btn-primary-orange" id="btn-draft-action">ALS PDF HERUNTERLADEN</button>
         <button class="figma-btn-outline-white" id="btn-draft-cancel">ABBRECHEN</button>
       </div>
     `;
@@ -66,15 +66,15 @@ export class ExportModal {
     if (format === 'pdf') {
       if (leadEl) leadEl.textContent = 'PDF · Vorläufiger Design-Entwurf (4 Ansichten)';
       if (subEl) subEl.textContent = 'Unverbindliche Vorschau zur Abstimmung – keine technische Spezifikation.';
-      if (actionBtn) actionBtn.textContent = 'ALS PDF SPEICHERN';
+      if (actionBtn) actionBtn.textContent = 'ALS PDF HERUNTERLADEN';
     } else if (format === 'png') {
       if (leadEl) leadEl.textContent = 'PNG · Hochauflösendes Bild mit Sobral-Hintergrund';
       if (subEl) subEl.textContent = 'Vollständige Modellansicht auf dunklem Sobral-Hintergrund.';
-      if (actionBtn) actionBtn.textContent = 'ALS PNG SPEICHERN';
+      if (actionBtn) actionBtn.textContent = 'ALS PNG HERUNTERLADEN';
     } else if (format === 'jpg') {
       if (leadEl) leadEl.textContent = 'JPG · Kompaktes Bild mit Sobral-Hintergrund';
       if (subEl) subEl.textContent = 'Vollständige Modellansicht auf dunklem Sobral-Hintergrund.';
-      if (actionBtn) actionBtn.textContent = 'ALS JPG SPEICHERN';
+      if (actionBtn) actionBtn.textContent = 'ALS JPG HERUNTERLADEN';
     }
   }
 
@@ -122,7 +122,7 @@ export class ExportModal {
       console.error('Export failed:', err);
       if (actionBtn) {
         actionBtn.disabled = false;
-        actionBtn.textContent = `ALS ${this.activeFormat.toUpperCase()} SPEICHERN`;
+        actionBtn.textContent = `ALS ${this.activeFormat.toUpperCase()} HERUNTERLADEN`;
       }
     }
   }

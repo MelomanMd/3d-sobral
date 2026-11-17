@@ -142,7 +142,7 @@ export class AiGenerateModal {
       body.innerHTML = `
         <h2 class="figma-draft-title">REALISTISCHES KI-MODELL GENERIEREN</h2>
         <p class="figma-draft-subtitle">
-          Melde dich in deinem Sobral-Kundenkonto an, um aus deinem 3D-Entwurf ein realistisches Studio-Foto und Video zu generieren.
+          Melde dich in deinem Sobral-Kundenkonto an, um aus deinem 3D-Entwurf ein realistisches Studio-Foto zu generieren.
           Jedes Konto erhält <strong>1 kostenlose KI-Generierung</strong> inklusive — alle Ergebnisse bleiben dauerhaft in deinem Konto gespeichert.
         </p>
         <div class="ai-auth-actions">
@@ -221,7 +221,7 @@ export class AiGenerateModal {
 
       <div class="ai-generate-footer">
         <button type="button" class="figma-btn-primary-orange" id="btn-start-ai-generate" ${!canGenerate || this.isGenerating ? 'disabled' : ''}>
-          ${this.isGenerating ? 'GENERIERUNG LÄUFT...' : 'JETZT KI-MODELL (FOTO & VIDEO) GENERIEREN'}
+          ${this.isGenerating ? 'GENERIERUNG LÄUFT...' : 'JETZT KI-MODELL GENERIEREN'}
         </button>
       </div>
     `;
@@ -430,7 +430,7 @@ export class AiGenerateModal {
       } else if (gen.status === 'generating_video') {
         setProgress('3/3 — Studio-Foto fertig! 360°-Video wird gerendert...');
       } else if (gen.status === 'completed') {
-        setProgress('Fertig! Foto & Video gespeichert.');
+        setProgress('Fertig! 2K-Studiofoto gespeichert.');
         return;
       } else if (gen.status === 'failed') {
         throw new Error(gen.errorMessage || 'Generierung fehlgeschlagen.');

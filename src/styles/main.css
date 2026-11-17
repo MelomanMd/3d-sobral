@@ -6020,11 +6020,40 @@ dialog.comparison-dialog-root::backdrop {
 .configurator-modal-window .sidebar-footer-new {
   padding: 16px 32px 24px 32px !important;
   gap: 10px !important;
-  grid-template-columns: auto 1fr 1.25fr !important;
+  grid-template-columns: 1fr 1fr 1.25fr !important;
 }
 
 .configurator-modal-window .btn-footer-download,
-.configurator-modal-window .btn-footer-draft,
+.configurator-modal-window .btn-footer-draft {
+  background: #1D1D1B !important;
+  color: #FFFFFF !important;
+  border: 1px solid #1D1D1B !important;
+  border-radius: 2px !important;
+  height: 46px !important;
+  padding: 0 14px !important;
+  font-family: 'Neue DIN Wide', 'Neue DIN', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  transition: all 0.15s ease !important;
+}
+
+.configurator-modal-window .btn-footer-download:hover,
+.configurator-modal-window .btn-footer-draft:hover {
+  background: #333333 !important;
+  border-color: #333333 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+}
+
 .configurator-modal-window .btn-footer-quote {
   font-family: 'Neue DIN Wide', 'Neue DIN', sans-serif !important;
   height: 46px !important;
@@ -6933,14 +6962,24 @@ dialog.comparison-dialog-root::backdrop {
 
   .configurator-modal-window .btn-footer-draft {
     flex: 1 !important;
-    max-width: 35% !important;
+    max-width: 38% !important;
     height: 46px !important;
-    background: #ffffff !important;
-    color: #111111 !important;
-    border: 1px solid #d1d5db !important;
+    background: #1D1D1B !important;
+    color: #ffffff !important;
+    border: 1px solid #1D1D1B !important;
     border-radius: 6px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.3px !important;
+    text-transform: uppercase !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.15s ease !important;
+  }
+
+  .configurator-modal-window .btn-footer-draft:hover {
+    background: #333333 !important;
   }
 
   .configurator-modal-window .btn-footer-next {

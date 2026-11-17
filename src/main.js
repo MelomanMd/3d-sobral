@@ -6,6 +6,7 @@ import { TextPanel } from './components/textPanel.js';
 import { LogoPanel } from './components/logoPanel.js';
 import { ViewControls } from './components/viewControls.js';
 import { ExportModal, DiscardModal } from './components/exportModal.js';
+import { SaveDraftModal } from './components/saveDraftModal.js';
 import { AiGenerateModal } from './components/aiGenerateModal.js';
 import { QuoteModal } from './components/quoteModal.js';
 import { CreationScreen } from './components/creationScreen.js';
@@ -290,8 +291,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 5. Create 2D Texture Engine
   const textureEngine = new TextureEngine(2048);
-  // Multi-mesh products use their own materials and 3D decals, not this canvas.
-  if (!initialProd.isMultiMesh) await textureEngine.render(state);
+  await textureEngine.render(state);
 
   // 6. Create 3D Viewer with state getter
   viewer = new ShirtViewer(canvasContainer, textureEngine, () => state);
@@ -420,7 +420,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.colors.trousers = prod.colors?.trousers || '#1b2034';
     state.colors.boots = prod.colors?.boots || '#1a1a1a';
 
-    if (!prod.isMultiMesh) await textureEngine.render(state);
+    await textureEngine.render(state);
     // A newer selection may have happened while fabric/photo rendering awaited.
     if (state.activeProduct !== prod) return;
 
@@ -507,7 +507,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       pendingUpdateReason = null;
 
       const isMultiMesh = !!viewer?.isMultiMesh;
-      const needsTextureRender = !isMultiMesh;
+      const needsTextureRender = !isMultiMesh || currentReason === 'all' || currentReason === 'texture';
       const needsDecals = currentReason === 'all' || currentReason === 'decals';
 
       if (needsTextureRender) {
@@ -826,34 +826,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // 17. Export / Snapshot Modal
+  // 17. Entwurf speichern (Save to Customer Account or prompt Login)
   const btnSidebarExport = document.getElementById('btn-sidebar-export');
   if (btnSidebarExport) {
     btnSidebarExport.addEventListener('click', () => {
-      const modal = new ExportModal(viewer, state);
+      const modal = new SaveDraftModal(viewer, state);
       modal.open();
     });
   }
 
-  // 17.1 Direct High-Res Download Button (Branded full-model PNG)
+  // 17.1 Download / Export Modal (Opens overlay to save PDF, PNG, JPG)
   const btnSidebarDownload = document.getElementById('btn-sidebar-download');
   if (btnSidebarDownload) {
-    btnSidebarDownload.addEventListener('click', async () => {
-      if (viewer) {
-        const rawUrl = await viewer.captureAngle('front', 1920, 1920, true);
-        const { blob } = await compositeBrandedExport(rawUrl, { mimeType: 'image/png', quality: 1.0 });
-        if (!blob) return;
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.download = `sobral-look-${Date.now()}.png`;
-        link.href = blobUrl;
-        document.body.appendChild(link);
-        link.click();
-        setTimeout(() => {
-          if (link.parentNode) link.parentNode.removeChild(link);
-          URL.revokeObjectURL(blobUrl);
-        }, 1500);
-      }
+    btnSidebarDownload.addEventListener('click', () => {
+      const modal = new ExportModal(viewer, state);
+      modal.open();
     });
   }
 
