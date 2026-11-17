@@ -4731,14 +4731,14 @@ dialog.comparison-dialog-root::backdrop {
 .figma-outfit-cards-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .figma-outfit-card {
   background: #F8F9FA;
   border: none !important;
   border-radius: 6px;
-  padding: 14px 18px;
+  padding: 10px 16px;
   cursor: default;
   transition: background-color 0.15s ease;
 }
