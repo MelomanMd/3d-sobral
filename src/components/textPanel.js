@@ -68,6 +68,9 @@ export class TextPanel {
 
   getTargetArticles() {
     const activeProduct = this.state.activeProduct || { silhouette: 'worker' };
+    if (Array.isArray(activeProduct.articles)) {
+      return ARTICLE_TARGETS.filter(article => activeProduct.articles.includes(article.id));
+    }
     const isWorker = activeProduct.silhouette === 'worker' || activeProduct.category === 'outfits';
     if (isWorker) {
       return ARTICLE_TARGETS;

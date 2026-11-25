@@ -381,6 +381,82 @@ DEFAULT_PRODUCTS.push(
   })
 );
 
+// Figure scans split into the worker mannequin's mesh roles by
+// scripts/build_scan_figure.py, so they use the same colouring and decal logic.
+const scanZones = ({ helmet = false } = {}) => ({
+  ...(helmet ? {
+    helmet_front: { name: 'Vorne (Stirn)', isFront: true, defaultScale: 0.7, rayOrigin: [0.0, 0.385, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_helmet' },
+    helmet_back: { name: 'Hinten (Nacken)', isFront: false, defaultScale: 0.7, rayOrigin: [0.0, 0.38, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_helmet' },
+    helmet_left: { name: 'Links', isFront: true, defaultScale: 0.6, rayOrigin: [0.5, 0.38, 0.0], rayDir: [-1, 0, 0], targetMesh: 'worker_helmet' },
+    helmet_right: { name: 'Rechts', isFront: true, defaultScale: 0.6, rayOrigin: [-0.5, 0.38, 0.0], rayDir: [1, 0, 0], targetMesh: 'worker_helmet' }
+  } : {}),
+  chest_left: { name: 'Linke Brust (Logo)', isFront: true, defaultScale: 0.95, rayOrigin: [0.045, 0.2, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
+  chest_right: { name: 'Rechte Brust', isFront: true, defaultScale: 0.55, rayOrigin: [-0.045, 0.2, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
+  chest_center: { name: 'Brustmitte', isFront: true, defaultScale: 0.85, rayOrigin: [0.0, 0.18, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
+  back_top: { name: 'Rücken oben', isFront: false, defaultScale: 0.8, rayOrigin: [0.0, 0.23, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
+  back_center: { name: 'Rücken groß', isFront: false, defaultScale: 0.95, rayOrigin: [0.0, 0.15, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
+  sleeve_left: { name: 'Ärmel links', isFront: true, defaultScale: 0.5, rayOrigin: [0.5, 0.16, 0.0], rayDir: [-1, 0, 0], targetMesh: 'worker_fabric_primary' },
+  sleeve_right: { name: 'Ärmel rechts', isFront: true, defaultScale: 0.5, rayOrigin: [-0.5, 0.16, 0.0], rayDir: [1, 0, 0], targetMesh: 'worker_fabric_primary' },
+  trousers_thigh_left: { name: 'Oberschenkel links', isFront: true, defaultScale: 0.6, rayOrigin: [0.045, -0.07, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_trousers' },
+  trousers_thigh_right: { name: 'Oberschenkel rechts', isFront: true, defaultScale: 0.6, rayOrigin: [-0.045, -0.07, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_trousers' },
+  trousers_pocket_back: { name: 'Gesäßtasche', isFront: false, defaultScale: 0.6, rayOrigin: [0.045, -0.01, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_trousers' }
+});
+
+const scanFigure = (template, overrides) => ({
+  ...template,
+  frontPreview: null,
+  backPreview: null,
+  leftPreview: null,
+  rightPreview: null,
+  ...overrides
+});
+
+const workerTemplate = DEFAULT_PRODUCTS.find(product => product.id === 'sobral_worker');
+DEFAULT_PRODUCTS.push(
+  scanFigure(workerTemplate, {
+    id: 'sobral_scan_gaertner',
+    articleNumber: null,
+    name: 'Komplett-Look Garten- & Landschaftsbau',
+    sku: 'SOB-SCAN-GAERTNER',
+    modelUrl: resolveAssetUrl('/models/sobral-scan-gaertner.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-mobile.glb'),
+    // The beanie is split into the helmet role, so it recolours like a helmet.
+    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    articles: ['primary', 'helmet', 'trousers'],
+    outfitNames: { helmet: 'Mütze' },
+    outfitBrands: { helmet: 'Strickmütze', primary: 'Arbeitsjacke mit Kapuze', trousers: 'Arbeitshose mit Holstertaschen', boots: 'Sicherheitsschuh' },
+    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#3E4B3C', trousers: '#3E4B3C', boots: '#1D1D1B' },
+    palettes: {
+      helmet: [{ name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Marineblau', hex: '#121624' }, { name: 'Grau', hex: '#5A6069' },
+        { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Sobral Orange', hex: '#FF4400' }, { name: 'Rot', hex: '#B82934' }],
+      primary: [{ name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Waldgrün', hex: '#2D4436' }, { name: 'Schwarz', hex: '#1D1D1B' },
+        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Grau', hex: '#6E747C' }, { name: 'Rot', hex: '#B82934' }],
+      trousers: [{ name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Waldgrün', hex: '#2D4436' }, { name: 'Schwarz', hex: '#1D1D1B' },
+        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Grau', hex: '#6E747C' }, { name: 'Nougat', hex: '#7D6246' }]
+    },
+    zones: scanZones({ helmet: true })
+  }),
+  scanFigure(workerTemplate, {
+    id: 'sobral_scan_strassenbau',
+    articleNumber: null,
+    name: 'Komplett-Look Strassenbau (Warnschutz)',
+    sku: 'SOB-SCAN-STRASSENBAU',
+    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile.glb'),
+    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    articles: ['primary', 'helmet', 'trousers'],
+    outfitBrands: { helmet: 'KASK · Schutzhelm', primary: 'Warnschutzjacke', trousers: 'Warnschutzhose', boots: 'Sicherheitsschuh S3' },
+    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', trousers: '#E4F21C', boots: '#1D1D1B' },
+    palettes: {
+      primary: [{ name: 'Warn-Gelb', hex: '#E4F21C' }, { name: 'Warn-Orange', hex: '#FF6A1F' }, { name: 'Warn-Rot', hex: '#E5262B' },
+        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Grau', hex: '#5A6069' }],
+      trousers: [{ name: 'Warn-Gelb', hex: '#E4F21C' }, { name: 'Warn-Orange', hex: '#FF6A1F' }, { name: 'Warn-Rot', hex: '#E5262B' },
+        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Grau', hex: '#5A6069' }]
+    },
+    zones: scanZones({ helmet: true })
+  })
+);
+
 export class ProductCatalog {
   constructor() {
     this.storageKey = 'sobral_custom_products';

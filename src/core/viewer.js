@@ -657,7 +657,7 @@ export class ShirtViewer {
 
     const raycastSurface = (origin, direction, preferredRole = null) => {
       // Exclude neutral mesh (skin/face/boots) so decals never accidentally attach to face
-      const validMeshes = targetMeshes.filter(m => m.name !== 'Worker_neutral');
+      const validMeshes = targetMeshes.filter(m => !m.name?.startsWith('Worker_neutral'));
       if (!validMeshes.length) return null;
 
       const ray = new THREE.Raycaster(origin, direction.normalize());
@@ -1031,7 +1031,7 @@ export class ShirtViewer {
           const { x, y } = getPointerCoords(e);
           this.pointer.set(x, y);
           this.raycaster.setFromCamera(this.pointer, this.camera);
-          const validMeshes = (this.productMeshes || []).filter(m => m.name !== 'Worker_neutral');
+          const validMeshes = (this.productMeshes || []).filter(m => !m.name?.startsWith('Worker_neutral'));
           const hit = this.raycaster.intersectObjects(validMeshes, false)[0];
           if (hit && hit.face) {
             const hitMeshName = hit.object.name;

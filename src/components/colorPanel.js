@@ -70,10 +70,15 @@ export class ColorPanel {
     const isWorker = activeProduct.silhouette === 'worker' || activeProduct.category === 'outfits';
 
     if (isWorker) {
-      return OUTFIT_ELEMENTS.map(el => {
+      // Hide cards whose part the loaded model does not have (e.g. no helmet).
+      const loadedIds = this.viewer?.getColorControls?.().map(control => control.id) || [];
+      const elements = loadedIds.length ? OUTFIT_ELEMENTS.filter(el => loadedIds.includes(el.id)) : OUTFIT_ELEMENTS;
+      return elements.map(el => {
         const palette = getProductZonePalette(activeProduct, el.id);
         return {
           ...el,
+          name: activeProduct.outfitNames?.[el.id] || el.name,
+          brandModel: activeProduct.outfitBrands?.[el.id] || el.brandModel,
           defaultColorName: palette[0]?.name || el.defaultColorName,
           palette
         };

@@ -44,3 +44,23 @@ node tests/model-import.mjs
 ```
 
 Browser test loads all 12 catalog products at `http://localhost:8080/customizer/`, changes every available picker to red and blue, checks bound material colors, validates actual UI attributes, confirms neutral texture detail maps on scans and the original worker's unchanged face/skin, and checks that the removed comparison product cannot reappear from local storage. For all six procedural patterns it renders a baseline texture and changes each of the four possible color fields independently: visible fields must change pixels and hidden fields must not. It verifies switching away from an active unsupported color zone resets the picker, then selects the last dropdown item and checks that reopening retains scroll and keeps the active item visible. Requires local Google Chrome and the project's Puppeteer dependency.
+
+# Figure scans: Garten- & Landschaftsbau, Strassenbau — 2026-11-25
+
+Source: `~/Downloads/drive-download-20261125T185643Z-1-001` (`02-gaertner_web2-optimized.glb`, `02-strassenbau_web.glb`; `01-gaertner_web.glb` is the same scan without the HH logo on the trousers pocket). Each is one photogrammetry body with one baked texture (Strassenbau also has separate hands and shoe meshes).
+
+They are split the same way as the original `sobral-worker.glb` (Antigravity session 2026-11-05, `export_worker_flawless`): `Worker_helmet`, `Worker_fabric_primary`, `Worker_trousers`, `Worker_boots`, `Worker_neutral` (+ `Worker_neutral_hands`). The viewer's existing worker logic drops the base-colour texture of the recoloured roles and keeps normal/roughness maps; face, hands and hair keep their texture. Reflective tape and printed logos on the clothes therefore disappear, as on the original mannequin.
+
+```sh
+blender --background --python scripts/build_scan_figure.py -- gaertner    <src>/02-gaertner_web2-optimized.glb public/models
+blender --background --python scripts/build_scan_figure.py -- strassenbau <src>/02-strassenbau_web.glb          public/models
+```
+
+Rules (presets in the script): height bands for head/helmet, jacket, trousers and shoes; exposed skin from the texel under each face (only near head and hands); jacket/trouser and trouser/shoe borders follow the strongest crease inside a band (minimax watershed), with separate front/back jacket hem heights and a sleeve rule for cuffs beside the hips; the Gärtner's black T-shirt in the open jacket stays neutral; islands under 300 faces merge into their neighbours.
+
+| Model | Desktop | Triangles | Mobile (`-mobile.glb`) | Triangles |
+| --- | ---: | ---: | ---: | ---: |
+| sobral-scan-gaertner | 3.4 MB | 300k | 1.1 MB, textures 2048/1024 | ~130k |
+| sobral-scan-strassenbau | 7.1 MB | 387k | 2.0 MB, textures 2048/1024 | ~140k |
+
+Catalog: `sobral_scan_gaertner` (beanie as the helmet role, card "Mütze"; jacket, trousers, shoes; the beanie's leather labels keep their texture) and `sobral_scan_strassenbau` (helmet, jacket, trousers, shoes), both `silhouette: 'worker'`. Text/logo zones use the panel keys (`chest_left`, `helmet_front`, `trousers_thigh_left`, …) with rays aimed at the matching `Worker_*` mesh; checked visually for helmet front/side/back, chest, back, sleeve, thighs and back pocket.
