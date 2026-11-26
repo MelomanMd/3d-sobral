@@ -52,24 +52,6 @@ let state = {
       offsetY: 0,
       visible: true,
       uppercase: true
-    },
-    {
-      id: 'text_team02',
-      text: 'TEAM 02',
-      targetArticle: 'primary',
-      zone: 'back_center',
-      fontFamily: "'Neue DIN', 'DIN Next LT Pro', sans-serif",
-      fontSize: 56,
-      fontWeight: '700',
-      color: '#ffffff',
-      strokeColor: '#000000',
-      strokeWidth: 4,
-      curve: 0,
-      rotation: 0,
-      offsetX: 0,
-      offsetY: 0,
-      visible: true,
-      uppercase: true
     }
   ],
   logos: [
