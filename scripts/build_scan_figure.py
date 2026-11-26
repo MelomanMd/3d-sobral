@@ -54,6 +54,10 @@ PRESETS = {
         "helmet_z": 0.76,  # beanie: recoloured like the helmet
         # Black T-shirt visible in the open jacket front keeps its texture.
         "inner_shirt": {"open_abs_x": 0.055, "max_abs_x": 0.13, "z": (-0.02, 0.6)},
+        # "HH workwear" print on the back of the hood (texture pixels of the 4096 map,
+        # x0, y0, x1, y1 from the top-left; faces above min_z). Kept as a transparent
+        # overlay so the jacket colour changes underneath.
+        "logo": {"px": (1224, 3380, 1503, 3643), "min_z": 0.5},
     },
     "strassenbau": {
         "name": "sobral-scan-strassenbau",
@@ -66,6 +70,7 @@ PRESETS = {
         "boots_z": -0.86,
         "helmet_z": 0.80,
         "inner_shirt": None,
+        "logo": None,
     },
 }
 
@@ -287,6 +292,71 @@ def split_by_region(obj, region):
     return parts
 
 
+def add_logo_overlay(jacket, spec):
+    """Copy the jacket faces under a printed logo into Worker_neutral_logo: offset 1.5 mm
+    outwards, UVs remapped to a cropped RGBA texture whose alpha keeps only the print."""
+    import bmesh
+    pixels = base_color_pixels(jacket.data.materials[0])
+    h, w = pixels.shape[:2]
+    x0, y0, x1, y1 = spec["px"]
+    u0, u1, v0, v1 = x0 / w, x1 / w, 1 - y1 / h, 1 - y0 / h
+
+    me = jacket.data.copy()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv_layer = bm.loops.layers.uv.active
+    drop = []
+    for f in bm.faces:
+        c = sum((l[uv_layer].uv for l in f.loops), f.loops[0][uv_layer].uv * 0) / len(f.loops)
+        if not (u0 <= c.x <= u1 and v0 <= c.y <= v1 and f.calc_center_median().z > spec["min_z"]):
+            drop.append(f)
+    bmesh.ops.delete(bm, geom=drop, context="FACES")
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * 0.0015
+    for f in bm.faces:
+        for l in f.loops:
+            uv = l[uv_layer].uv
+            l[uv_layer].uv = ((uv.x - u0) / (u1 - u0), (uv.y - v0) / (v1 - v0))
+    bm.to_mesh(me)
+    bm.free()
+
+    crop = pixels[h - y1:h - y0, x0:x1]  # rows bottom-up
+    r, g, b = crop[..., 0], crop[..., 1], crop[..., 2]
+    value, chroma = crop.max(-1), crop.max(-1) - crop.min(-1)
+    grey = np.clip((value - 0.42) / 0.12, 0, 1) * np.clip((0.16 - chroma) / 0.06, 0, 1)
+    red = np.clip((r - 0.45) / 0.1, 0, 1) * (g < 0.3) * (b < 0.3)
+    alpha = np.maximum(grey, red)
+    # Flat colour under transparent pixels keeps the PNG small.
+    rgb = np.where(alpha[..., None] > 0.01, crop, 0.75)
+    rgba = np.dstack([rgb, alpha]).astype(np.float32)
+    img = bpy.data.images.new("hh_logo", x1 - x0, y1 - y0, alpha=True)
+    img.pixels.foreach_set(rgba.ravel())
+    img.scale((x1 - x0) * 2, (y1 - y0) * 2)
+    img.file_format = "PNG"
+
+    mat = bpy.data.materials.new("neutral_logo")
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    mat.node_tree.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    bsdf.inputs["Roughness"].default_value = 0.85
+    if hasattr(mat, "surface_render_method"):
+        mat.surface_render_method = "BLENDED"
+    if hasattr(mat, "blend_method"):
+        mat.blend_method = "BLEND"
+    me.materials.clear()
+    me.materials.append(mat)
+    obj = bpy.data.objects.new("Worker_neutral_logo", me)
+    obj.matrix_world = jacket.matrix_world
+    bpy.context.scene.collection.objects.link(obj)
+    print("Logo overlay faces:", len(me.polygons))
+    return obj
+
+
 def join(target, objs):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
@@ -303,7 +373,7 @@ def tri_count(o):
 
 def export(path):
     bpy.ops.export_scene.gltf(
-        filepath=str(path), export_format="GLB", export_image_format="JPEG", export_jpeg_quality=88,
+        filepath=str(path), export_format="GLB", export_image_format="AUTO", export_jpeg_quality=88,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
         export_draco_position_quantization=14, export_draco_normal_quantization=10,
         export_draco_texcoord_quantization=12, export_yup=True, export_apply=True,
@@ -340,6 +410,9 @@ def main():
             # Worker_neutral* mesh for decals and never recolours "neutral*".
             o.name = "Worker_neutral_hands"
             o.data.materials[0].name = "neutral_hands"
+
+    if preset.get("logo") and "Worker_fabric_primary" in parts:
+        add_logo_overlay(parts["Worker_fabric_primary"], preset["logo"])
 
     print("Desktop triangles:", {n: tri_count(o) for n, o in parts.items()})
     export(out_dir / f"{preset['name']}.glb")

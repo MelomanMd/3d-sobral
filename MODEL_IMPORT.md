@@ -47,7 +47,7 @@ Browser test loads all 12 catalog products at `http://localhost:8080/customizer/
 
 # Figure scans: Garten- & Landschaftsbau, Strassenbau — 2026-11-25
 
-Source: `~/Downloads/drive-download-20261125T185643Z-1-001` (`02-gaertner_web2-optimized.glb`, `02-strassenbau_web.glb`; `01-gaertner_web.glb` is the same scan without the HH logo on the trousers pocket). Each is one photogrammetry body with one baked texture (Strassenbau also has separate hands and shoe meshes).
+Source: `~/Downloads/drive-download-20261125T185643Z-1-001` (`02-gaertner_web2-optimized.glb`, `02-strassenbau_web.glb`; `01-gaertner_web.glb` is the same scan without the "HH workwear" print on the back of the hood; the client chose nr2 for that print). Each is one photogrammetry body with one baked texture (Strassenbau also has separate hands and shoe meshes).
 
 They are split the same way as the original `sobral-worker.glb` (Antigravity session 2026-11-05, `export_worker_flawless`): `Worker_helmet`, `Worker_fabric_primary`, `Worker_trousers`, `Worker_boots`, `Worker_neutral` (+ `Worker_neutral_hands`). The viewer's existing worker logic drops the base-colour texture of the recoloured roles and keeps normal/roughness maps; face, hands and hair keep their texture. Reflective tape and printed logos on the clothes therefore disappear, as on the original mannequin.
 
@@ -56,7 +56,7 @@ blender --background --python scripts/build_scan_figure.py -- gaertner    <src>/
 blender --background --python scripts/build_scan_figure.py -- strassenbau <src>/02-strassenbau_web.glb          public/models
 ```
 
-Rules (presets in the script): height bands for head/helmet, jacket, trousers and shoes; exposed skin from the texel under each face (only near head and hands); jacket/trouser and trouser/shoe borders follow the strongest crease inside a band (minimax watershed), with separate front/back jacket hem heights and a sleeve rule for cuffs beside the hips; the Gärtner's black T-shirt in the open jacket stays neutral; islands under 300 faces merge into their neighbours.
+Rules (presets in the script): height bands for head/helmet, jacket, trousers and shoes; exposed skin from the texel under each face (only near head and hands); jacket/trouser and trouser/shoe borders follow the strongest crease inside a band (minimax watershed), with separate front/back jacket hem heights and a sleeve rule for cuffs beside the hips; the Gärtner's black T-shirt in the open jacket stays neutral; islands under 300 faces merge into their neighbours. The Gärtner's hood print is copied into `Worker_neutral_logo` (jacket faces under the print, 1.5 mm outwards, own cropped PNG with alpha = print only, material `neutral_logo`, BLEND), so it stays visible in every jacket colour; GLB images export as AUTO so the base textures stay JPEG.
 
 | Model | Desktop | Triangles | Mobile (`-mobile.glb`) | Triangles |
 | --- | ---: | ---: | ---: | ---: |
