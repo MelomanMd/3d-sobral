@@ -383,12 +383,12 @@ DEFAULT_PRODUCTS.push(
 
 // Figure scans split into the worker mannequin's mesh roles by
 // scripts/build_scan_figure.py, so they use the same colouring and decal logic.
-const scanZones = ({ helmet = false } = {}) => ({
+const scanZones = ({ helmet = false, helmetScale = 1, helmetLift = 0 } = {}) => ({
   ...(helmet ? {
-    helmet_front: { name: 'Vorne (Stirn)', isFront: true, defaultScale: 0.7, rayOrigin: [0.0, 0.385, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_helmet' },
-    helmet_back: { name: 'Hinten (Nacken)', isFront: false, defaultScale: 0.7, rayOrigin: [0.0, 0.38, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_helmet' },
-    helmet_left: { name: 'Links', isFront: true, defaultScale: 0.6, rayOrigin: [0.5, 0.38, 0.0], rayDir: [-1, 0, 0], targetMesh: 'worker_helmet' },
-    helmet_right: { name: 'Rechts', isFront: true, defaultScale: 0.6, rayOrigin: [-0.5, 0.38, 0.0], rayDir: [1, 0, 0], targetMesh: 'worker_helmet' }
+    helmet_front: { name: 'Vorne (Stirn)', isFront: true, defaultScale: 0.7 * helmetScale, rayOrigin: [0.0, 0.385 + helmetLift, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_helmet' },
+    helmet_back: { name: 'Hinten (Nacken)', isFront: false, defaultScale: 0.7 * helmetScale, rayOrigin: [0.0, 0.38 + helmetLift, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_helmet' },
+    helmet_left: { name: 'Links', isFront: true, defaultScale: 0.6 * helmetScale, rayOrigin: [0.5, 0.38 + helmetLift, 0.0], rayDir: [-1, 0, 0], targetMesh: 'worker_helmet' },
+    helmet_right: { name: 'Rechts', isFront: true, defaultScale: 0.6 * helmetScale, rayOrigin: [-0.5, 0.38 + helmetLift, 0.0], rayDir: [1, 0, 0], targetMesh: 'worker_helmet' }
   } : {}),
   chest_left: { name: 'Linke Brust (Logo)', isFront: true, defaultScale: 0.95, rayOrigin: [0.045, 0.2, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
   chest_right: { name: 'Rechte Brust', isFront: true, defaultScale: 0.55, rayOrigin: [-0.045, 0.2, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
@@ -404,6 +404,7 @@ const scanZones = ({ helmet = false } = {}) => ({
 
 const scanFigure = (template, overrides) => ({
   ...template,
+  smoothDecalNormals: true,
   frontPreview: null,
   backPreview: null,
   leftPreview: null,
@@ -454,6 +455,30 @@ DEFAULT_PRODUCTS.push(
         { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Grau', hex: '#5A6069' }]
     },
     zones: scanZones({ helmet: true })
+  }),
+  scanFigure(workerTemplate, {
+    id: 'sobral_scan_sanitaer',
+    articleNumber: null,
+    name: 'Komplett-Look Sanitär & Heizung',
+    sku: 'SOB-SCAN-SANITAER',
+    modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-mobile.glb'),
+    // The cap is split into the helmet role; the grey hoodie under the jacket stays neutral.
+    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    articles: ['primary', 'helmet', 'trousers'],
+    outfitNames: { helmet: 'Kappe' },
+    outfitBrands: { helmet: 'Basecap', primary: 'Softshelljacke mit Kapuze', trousers: 'Arbeitshose mit Holstertaschen', boots: 'Sicherheitsschuh' },
+    colors: { ...workerTemplate.colors, helmet: '#6E747C', primary: '#1A2232', trousers: '#1A2232', boots: '#1D1D1B' },
+    palettes: {
+      helmet: [{ name: 'Grau', hex: '#6E747C' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Marineblau', hex: '#121624' },
+        { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Sobral Orange', hex: '#FF4400' }, { name: 'Rot', hex: '#B82934' }],
+      primary: [{ name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Dunkelgrau', hex: '#4A5058' },
+        { name: 'Grau', hex: '#6E747C' }, { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Royalblau', hex: '#24489A' }, { name: 'Rot', hex: '#B82934' }],
+      trousers: [{ name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Dunkelgrau', hex: '#4A5058' },
+        { name: 'Grau', hex: '#6E747C' }, { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Royalblau', hex: '#24489A' }]
+    },
+    // The cap is smaller than a helmet and its crown sits above the brim.
+    zones: scanZones({ helmet: true, helmetScale: 0.4, helmetLift: 0.012 })
   })
 );
 

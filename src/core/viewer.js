@@ -655,7 +655,7 @@ export class ShirtViewer {
     const targetMeshes = this.isMultiMesh ? this.productMeshes : (this.shirtMesh ? [this.shirtMesh] : []);
     if (!targetMeshes.length) return;
 
-    const raycastSurface = (origin, direction, preferredRole = null) => {
+    const raycastSurfaceRaw = (origin, direction, preferredRole = null) => {
       // Exclude neutral mesh (skin/face/boots) so decals never accidentally attach to face
       const validMeshes = targetMeshes.filter(m => !m.name?.startsWith('Worker_neutral'));
       if (!validMeshes.length) return null;
@@ -687,6 +687,36 @@ export class ShirtViewer {
 
       const candidate = intersects.find(hit => hit.object.userData?.decalTarget === true);
       return candidate || intersects[0];
+    };
+
+    const raycastSurface = (origin, direction, preferredRole = null) => {
+      const hit = raycastSurfaceRaw(origin, direction, preferredRole);
+      if (hit) {
+        hit.rayDir = direction.clone().normalize();
+        hit.rayRole = preferredRole;
+      }
+      return hit;
+    };
+
+    const faceNormalWorld = (hit) => hit.face.normal.clone().applyNormalMatrix(
+      new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
+    ).normalize();
+
+    // Scan surfaces are noisy: a single face normal can tilt the decal box so part of
+    // the print falls outside its depth. Average the normals of a small cross of rays.
+    const decalNormal = (hit, spread) => {
+      const normal = faceNormalWorld(hit);
+      if (!activeProduct?.smoothDecalNormals || !hit.rayDir) return normal;
+      const d = hit.rayDir;
+      const helper = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+      const r = new THREE.Vector3().crossVectors(helper, d).normalize();
+      const u = new THREE.Vector3().crossVectors(d, r).normalize();
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]) {
+        const o = hit.point.clone().addScaledVector(d, -0.3).addScaledVector(r, a * spread).addScaledVector(u, b * spread);
+        const h = raycastSurfaceRaw(o, d.clone(), hit.rayRole);
+        if (h?.face && h.object === hit.object) normal.add(faceNormalWorld(h));
+      }
+      return normal.normalize();
     };
 
     // Project Logos onto 3D Mesh
@@ -743,9 +773,7 @@ export class ShirtViewer {
 
       if (hit && hit.face) {
         try {
-          const normal = hit.face.normal.clone().applyNormalMatrix(
-            new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
-          ).normalize();
+          const normal = decalNormal(hit, 0.06 * (zoneDef?.defaultScale || 1.0) * (logo.scale || 1.0));
           let worldUp = new THREE.Vector3(0, 1, 0);
           if (Math.abs(normal.dot(worldUp)) > 0.92) {
             worldUp = new THREE.Vector3(0, 0, -1);
@@ -761,7 +789,7 @@ export class ShirtViewer {
 
           const isHelmet = hit.object.name === 'Worker_helmet';
           const baseScale = (zoneDef?.defaultScale || 1.0) * (logo.scale || 1.0);
-          const depth = isHelmet ? 0.025 : Math.min(0.06, 0.12 * baseScale);
+          const depth = isHelmet ? 0.025 : Math.min(activeProduct?.smoothDecalNormals ? 0.1 : 0.06, 0.12 * baseScale);
           const imgW = img.naturalWidth || img.width || 1;
           const imgH = img.naturalHeight || img.height || 1;
           const imgAspect = imgW / Math.max(1, imgH);
@@ -843,9 +871,7 @@ export class ShirtViewer {
 
       if (hit && hit.face) {
         try {
-          const normal = hit.face.normal.clone().applyNormalMatrix(
-            new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
-          ).normalize();
+          const normal = decalNormal(hit, 0.08 * (zoneDef?.defaultScale || 1.0));
           let worldUp = new THREE.Vector3(0, 1, 0);
           if (Math.abs(normal.dot(worldUp)) > 0.92) {
             worldUp = new THREE.Vector3(0, 0, -1);
@@ -861,7 +887,7 @@ export class ShirtViewer {
 
           const isHelmet = hit.object.name === 'Worker_helmet';
           const baseScale = (zoneDef?.defaultScale || 1.0);
-          const depth = isHelmet ? 0.025 : Math.min(0.06, 0.12 * baseScale);
+          const depth = isHelmet ? 0.025 : Math.min(activeProduct?.smoothDecalNormals ? 0.1 : 0.06, 0.12 * baseScale);
           const size = new THREE.Vector3(0.28 * baseScale, 0.14 * baseScale, depth);
           const decalGeo = new DecalGeometry(hit.object, hit.point, orient, size);
           const decalMat = new THREE.MeshStandardMaterial({

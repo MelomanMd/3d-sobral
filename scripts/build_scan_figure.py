@@ -72,6 +72,27 @@ PRESETS = {
         "inner_shirt": None,
         "logo": None,
     },
+    "sanitaer": {
+        "name": "sobral-scan-sanitaer",
+        # Navy jacket and trousers, black knee pads/trims, yellow-green accents.
+        "fabric": [(12, 18, 35), (9, 15, 27), (7, 11, 11), (8, 9, 11), (5, 7, 6), (12, 14, 18),
+                   (237, 245, 107), (32, 36, 13), (39, 46, 56)],
+        # Grey hoodie under the jacket (stays neutral), white prints.
+        "other": [(161, 166, 165), (170, 171, 172), (148, 149, 152), (198, 197, 197), (240, 240, 240)],
+        "head_fabric": [(12, 18, 35), (9, 15, 27), (16, 21, 33), (11, 12, 15), (7, 11, 11)],
+        "head_z": 0.66,
+        "hem": {"front": 0.0, "back": -0.04, "below": 0.025, "above": 0.05},
+        "sleeve": {"min_abs_x": 0.235, "min_z": -0.02},
+        "boots_z": -0.86,
+        "helmet_z": 0.80,  # cap: recoloured like the helmet
+        # The grey mesh at the back of the cap matches hair tones: inside the cap only
+        # skin in front of this y (forehead, hair above the ears) stays neutral.
+        "helmet_skin_max_y": 0.04,
+        # Dark hair on the neck matches the navy hood; the hood ends below this.
+        "head_fabric_max_z": 0.75,
+        "inner_shirt": {"open_abs_x": 0.05, "max_abs_x": 0.16, "z": (-0.01, 0.66)},
+        "logo": None,
+    },
 }
 
 ROLES = {
@@ -243,14 +264,15 @@ def assign_regions(obj, preset):
     sleeve = preset["sleeve"]
     region[(region == TROUSERS) & (np.abs(x) > sleeve["min_abs_x"]) & (z > sleeve["min_z"])] = JACKET
     split_border(me, z, normals, region, preset["boots_z"], TROUSERS, BOOTS, below=0.05, above=0.03)
-    region[(z > preset["head_z"]) & ~head_fabric] = NEUTRAL
+    region[(z > preset["head_z"]) & (~head_fabric | (z > preset.get("head_fabric_max_z", np.inf)))] = NEUTRAL
     if preset["helmet_z"] is not None:
         region[z > preset["helmet_z"]] = HELMET
     # Skin only exists at the neck/head and the hands; skin-coloured texels on the
     # torso are logos or labels and stay part of the garment.
     exposed = (z > preset["head_z"] - 0.1) | (z < preset["hem"]["front"] + 0.05)
     # Includes the forehead under the helmet brim.
-    region[skin & exposed & (region != BOOTS)] = NEUTRAL
+    keep = (region != BOOTS) & ((region != HELMET) | (y < preset.get("helmet_skin_max_y", np.inf)))
+    region[skin & exposed & keep] = NEUTRAL
     shirt = preset["inner_shirt"]
     if shirt:
         torso_front = (region == JACKET) & (y < 0) & (z > shirt["z"][0]) & (z < shirt["z"][1])
@@ -376,7 +398,7 @@ def export(path):
         filepath=str(path), export_format="GLB", export_image_format="AUTO", export_jpeg_quality=88,
         export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
         export_draco_position_quantization=14, export_draco_normal_quantization=10,
-        export_draco_texcoord_quantization=12, export_yup=True, export_apply=True,
+        export_draco_texcoord_quantization=12, export_yup=True, export_apply=True, export_extras=True,
     )
 
 
@@ -404,6 +426,16 @@ def main():
                 o.name = "Worker_boots"
                 o.data.materials[0].name = "boots"
                 parts["Worker_boots"] = o
+        elif o.name.lower().startswith(("aermel", "ärmel", "cuff")):
+            # Untextured sleeve cuffs: own mesh, recoloured with the jacket via the
+            # sobralRole extra (two glTF materials cannot share the name).
+            if "Worker_fabric_primary_cuffs" in parts:
+                join(parts["Worker_fabric_primary_cuffs"], [o])
+                continue
+            o.name = "Worker_fabric_primary_cuffs"
+            o.data.materials[0].name = "fabric_primary_cuffs"
+            o.data.materials[0]["sobralRole"] = "fabric_primary"
+            parts["Worker_fabric_primary_cuffs"] = o
         else:
             # Own mesh: joining would make Worker_neutral multi-material, which
             # GLTFLoader splits into unnamed children. The viewer skips every
@@ -418,7 +450,7 @@ def main():
     export(out_dir / f"{preset['name']}.glb")
 
     ratios = {"Worker_fabric_primary": 0.35, "Worker_trousers": 0.35, "Worker_boots": 0.5,
-              "Worker_helmet": 0.5, "Worker_neutral": 0.6}
+              "Worker_helmet": 0.5, "Worker_neutral": 0.6, "Worker_fabric_primary_cuffs": 1.0}
     for name, o in parts.items():
         o.modifiers.new("Mobile LOD", "DECIMATE").ratio = ratios[name]
     for img in bpy.data.images:
