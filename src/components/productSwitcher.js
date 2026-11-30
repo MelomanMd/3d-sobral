@@ -1,5 +1,6 @@
 import { t } from '../core/i18n.js';
 import { ICONS } from '../core/icons.js';
+import { resolveAssetUrl } from '../core/products.js';
 
 export class ProductSwitcher {
   constructor(containerElement, catalog, onOpenAddModal) {
@@ -236,16 +237,15 @@ export class ProductSwitcher {
 
     return filtered.map(p => {
       const isActive = p.id === activeProduct.id;
-      const previewImg = p.frontPreview || (p.silhouette === 'helmet' ? '/previews/WHE00113-front.png' : (p.silhouette === 'worker' ? '/previews/worker-front.png' : ''));
+      const previewImg = p.frontPreview || (p.silhouette === 'helmet' ? resolveAssetUrl('/previews/WHE00113-front.png') : (p.silhouette === 'worker' ? resolveAssetUrl('/previews/worker-front.png') : ''));
       return `
         <div class="product-catalog-card ${isActive ? 'is-active' : ''}" data-id="${p.id}" style="background: #ffffff; border-radius: 12px; border: ${isActive ? '2px solid #ff4400' : '1px solid #e5e7eb'}; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: relative;">
-          ${isActive ? `
-            <div style="position: absolute; top: 10px; right: 10px; background: #ff4400; color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px; z-index: 2; letter-spacing: 0.5px; text-transform: uppercase;">
-              ✓ AKTIV IN 3D
-            </div>
-          ` : ''}
-
-          <div style="height: 110px; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 8px; position: relative;">
+          <div style="height: 120px; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 10px; position: relative;">
+            ${isActive ? `
+              <div style="position: absolute; top: 8px; right: 8px; background: #ff4400; color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px; z-index: 2; letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 1px 4px rgba(255,68,0,0.3);">
+                ✓ AKTIV IN 3D
+              </div>
+            ` : ''}
             ${previewImg ? `
               <img src="${previewImg}" alt="${p.name}" style="max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.06));">
             ` : `

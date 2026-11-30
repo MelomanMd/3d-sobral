@@ -367,6 +367,7 @@ DEFAULT_PRODUCTS.push(
     name: 'SOBRAL Arbeitshose Schwarz (1751)',
     sku: 'SOB-1751',
     price: 'Auf Anfrage',
+    frontPreview: resolveAssetUrl('/previews/1751-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-1751-klein.glb')
   }),
   importedProduct('sobral_3340', {
@@ -377,6 +378,7 @@ DEFAULT_PRODUCTS.push(
     sku: 'HAKRO-POLO',
     price: 'Auf Anfrage',
     silhouette: 'polo',
+    frontPreview: resolveAssetUrl('/previews/hakro-polo-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-hakro-polo-klein.glb')
   })
 );
@@ -419,6 +421,7 @@ DEFAULT_PRODUCTS.push(
     articleNumber: null,
     name: 'Komplett-Look Garten- & Landschaftsbau',
     sku: 'SOB-SCAN-GAERTNER',
+    frontPreview: resolveAssetUrl('/previews/scan-gaertner-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-scan-gaertner.glb'),
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-mobile.glb'),
     // The beanie is split into the helmet role, so it recolours like a helmet.
@@ -442,6 +445,7 @@ DEFAULT_PRODUCTS.push(
     articleNumber: null,
     name: 'Komplett-Look Strassenbau (Warnschutz)',
     sku: 'SOB-SCAN-STRASSENBAU',
+    frontPreview: resolveAssetUrl('/previews/scan-strassenbau-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau.glb'),
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile.glb'),
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
@@ -461,6 +465,7 @@ DEFAULT_PRODUCTS.push(
     articleNumber: null,
     name: 'Komplett-Look Sanitär & Heizung',
     sku: 'SOB-SCAN-SANITAER',
+    frontPreview: resolveAssetUrl('/previews/scan-sanitaer-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer.glb'),
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-mobile.glb'),
     // The cap is split into the helmet role; the grey hoodie under the jacket stays neutral.
@@ -485,6 +490,7 @@ DEFAULT_PRODUCTS.push(
     articleNumber: null,
     name: 'Komplett-Look Schreiner & Holzbau',
     sku: 'SOB-SCAN-SCHREINER',
+    frontPreview: resolveAssetUrl('/previews/scan-schreiner-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-scan-schreiner.glb'),
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-mobile.glb'),
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
@@ -513,6 +519,7 @@ DEFAULT_PRODUCTS.push(
     articleNumber: null,
     name: 'Komplett-Look Elektriker & Handwerk',
     sku: 'SOB-SCAN-ELEKTRIKER',
+    frontPreview: resolveAssetUrl('/previews/scan-elektriker-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-scan-elektriker.glb'),
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-elektriker-mobile.glb'),
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
