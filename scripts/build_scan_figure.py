@@ -93,6 +93,46 @@ PRESETS = {
         "inner_shirt": {"open_abs_x": 0.05, "max_abs_x": 0.16, "z": (-0.01, 0.66)},
         "logo": None,
     },
+    "schreiner": {
+        "name": "sobral-scan-schreiner",
+        # Black vest front/yoke, trousers, boots, cap; beige hoodie sleeves and back panel.
+        "fabric": [
+            (5, 5, 5), (8, 8, 8), (12, 12, 12), (15, 15, 15), (20, 20, 20), (25, 25, 25),
+            (227, 201, 173), (210, 180, 150), (182, 146, 116), (136, 117, 95), (105, 85, 68), (60, 50, 42)
+        ],
+        "other": [(240, 240, 240), (200, 200, 200)],
+        "head_fabric": [
+            (5, 5, 5), (8, 8, 8), (12, 12, 12), (15, 15, 15),
+            (227, 201, 173), (210, 180, 150), (182, 146, 116)
+        ],
+        "head_z": 0.66,
+        "hem": {"front": 0.00, "back": -0.035, "below": 0.03, "above": 0.04},
+        "sleeve": {"min_abs_x": 0.222, "min_z": -0.05},
+        "boots_z": -0.85,
+        "helmet_z": 0.795,  # cap: recoloured like the helmet
+        "helmet_skin_max_y": 0.04,
+        "head_fabric_max_z": 0.76,
+        "inner_shirt": None,
+        "logo": None,
+    },
+    "elektriker": {
+        "name": "sobral-scan-elektriker",
+        # Dark softshell jacket, grey trouser accents, reflective stripes.
+        "fabric": [
+            (15, 19, 20), (10, 12, 13), (18, 22, 24), (25, 29, 32), (35, 40, 45), (8, 10, 11),
+            (120, 122, 126), (100, 105, 110), (135, 138, 142), (170, 175, 180), (200, 205, 210)
+        ],
+        "other": [(240, 240, 240), (220, 220, 220)],
+        "head_fabric": [(15, 19, 20), (10, 12, 13), (18, 22, 24), (25, 29, 32)],
+        "head_z": 0.68,
+        "hem": {"front": -0.035, "back": -0.08, "below": 0.025, "above": 0.04},
+        "sleeve": {"min_abs_x": 0.225, "min_z": -0.05},
+        "boots_z": -0.85,
+        "helmet_z": None,  # helmet is a standalone mesh "Helm"
+        "head_fabric_max_z": 0.76,
+        "inner_shirt": None,
+        "logo": None,
+    },
 }
 
 ROLES = {
@@ -436,6 +476,15 @@ def main():
             o.data.materials[0].name = "fabric_primary_cuffs"
             o.data.materials[0]["sobralRole"] = "fabric_primary"
             parts["Worker_fabric_primary_cuffs"] = o
+        elif o.name.lower().startswith(("helm", "headwear", "hat")):
+            # Standalone helmet mesh (e.g. Elektriker KASK helmet)
+            if "Worker_helmet" in parts:
+                o.data.materials[0] = parts["Worker_helmet"].data.materials[0]
+                join(parts["Worker_helmet"], [o])
+            else:
+                o.name = "Worker_helmet"
+                o.data.materials[0].name = "helmet"
+                parts["Worker_helmet"] = o
         else:
             # Own mesh: joining would make Worker_neutral multi-material, which
             # GLTFLoader splits into unnamed children. The viewer skips every

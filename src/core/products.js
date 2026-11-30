@@ -479,6 +479,61 @@ DEFAULT_PRODUCTS.push(
     },
     // The cap is smaller than a helmet and its crown sits above the brim.
     zones: scanZones({ helmet: true, helmetScale: 0.4, helmetLift: 0.012 })
+  }),
+  scanFigure(workerTemplate, {
+    id: 'sobral_scan_schreiner',
+    articleNumber: null,
+    name: 'Komplett-Look Schreiner & Holzbau',
+    sku: 'SOB-SCAN-SCHREINER',
+    modelUrl: resolveAssetUrl('/models/sobral-scan-schreiner.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-mobile.glb'),
+    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    articles: ['primary', 'helmet', 'trousers'],
+    outfitNames: { helmet: 'Kappe' },
+    outfitBrands: { helmet: 'Basecap', primary: 'Kapuzenjacke / Weste', trousers: 'Arbeitshose mit Holstertaschen', boots: 'Sicherheitsschuh' },
+    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#1D1D1B', trousers: '#1D1D1B', boots: '#1D1D1B' },
+    palettes: {
+      helmet: [
+        { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Beige / Sand', hex: '#B89B72' }, { name: 'Dunkelbraun', hex: '#4A3B32' },
+        { name: 'Marineblau', hex: '#121624' }, { name: 'Grau', hex: '#5A6069' }, { name: 'Sobral Orange', hex: '#FF4400' }
+      ],
+      primary: [
+        { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Beige / Sand', hex: '#B89B72' }, { name: 'Nougat / Braun', hex: '#7D6246' },
+        { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Marineblau', hex: '#1A2232' }, { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Rot', hex: '#B82934' }
+      ],
+      trousers: [
+        { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Beige / Sand', hex: '#B89B72' }, { name: 'Nougat / Braun', hex: '#7D6246' },
+        { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Marineblau', hex: '#1A2232' }, { name: 'Olivegrün', hex: '#3E4B3C' }
+      ]
+    },
+    zones: scanZones({ helmet: true, helmetScale: 0.4, helmetLift: 0.012 })
+  }),
+  scanFigure(workerTemplate, {
+    id: 'sobral_scan_elektriker',
+    articleNumber: null,
+    name: 'Komplett-Look Elektriker & Handwerk',
+    sku: 'SOB-SCAN-ELEKTRIKER',
+    modelUrl: resolveAssetUrl('/models/sobral-scan-elektriker.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-elektriker-mobile.glb'),
+    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    articles: ['primary', 'helmet', 'trousers'],
+    outfitBrands: { helmet: 'KASK · Schutzhelm', primary: 'Softshelljacke mit Kapuze', trousers: 'Arbeitshose zweifarbig', boots: 'Sicherheitsschuh' },
+    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#1A2232', trousers: '#4A5058', boots: '#1D1D1B' },
+    palettes: {
+      helmet: [
+        { name: 'Sobral Orange', hex: '#FF6B00' }, { name: 'Weiß', hex: '#EBEBEB' }, { name: 'Gelb', hex: '#F0C300' },
+        { name: 'Blau', hex: '#1B5B9E' }, { name: 'Rot', hex: '#C22328' }, { name: 'Schwarz', hex: '#1D1D1B' }
+      ],
+      primary: [
+        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Dunkelgrau', hex: '#4A5058' },
+        { name: 'Grau', hex: '#6E747C' }, { name: 'Royalblau', hex: '#24489A' }, { name: 'Rot', hex: '#B82934' }, { name: 'Olivegrün', hex: '#3E4B3C' }
+      ],
+      trousers: [
+        { name: 'Dunkelgrau / Schwarz', hex: '#4A5058' }, { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' },
+        { name: 'Grau', hex: '#6E747C' }, { name: 'Royalblau', hex: '#24489A' }
+      ]
+    },
+    zones: scanZones({ helmet: true })
   })
 );
 
