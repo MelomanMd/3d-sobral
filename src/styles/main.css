@@ -7402,3 +7402,66 @@ dialog.comparison-dialog-root::backdrop {
 .el-swatch-none {
   background: linear-gradient(to top right, #FFFFFF calc(50% - 1px), #DC2626 calc(50% - 1px), #DC2626 calc(50% + 1px), #FFFFFF calc(50% + 1px)) !important;
 }
+
+/* AI collage modal */
+.ai-modal-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  margin: 8px 0 10px;
+  background: #F7F8F9;
+  border-radius: 6px;
+  font-family: 'Neue DIN', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1D1D1B;
+}
+
+.ai-modal-spinner {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 3px solid #FFD9C7;
+  border-top-color: #FF4400;
+  border-radius: 50%;
+  animation: ai-modal-spin 0.9s linear infinite;
+}
+
+@keyframes ai-modal-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-modal-spinner { animation-duration: 2.5s; }
+}
+
+.ai-modal-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #6B7280;
+}
+
+.ai-modal-result {
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  margin: 6px 0 18px;
+  border-radius: 6px;
+  background: #F7F8F9;
+}
+
+.ai-modal-actions {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+
+.ai-modal-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
