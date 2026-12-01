@@ -7388,3 +7388,17 @@ dialog.comparison-dialog-root::backdrop {
     margin: 0 !important;
   }
 }
+
+/* Elements tab colour swatches */
+.el-swatches {
+  min-height: 40px;
+}
+
+.el-swatches .figma-square-swatch {
+  width: 28px;
+  height: 28px;
+}
+
+.el-swatch-none {
+  background: linear-gradient(to top right, #FFFFFF calc(50% - 1px), #DC2626 calc(50% - 1px), #DC2626 calc(50% + 1px), #FFFFFF calc(50% + 1px)) !important;
+}

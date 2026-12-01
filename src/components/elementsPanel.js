@@ -114,23 +114,51 @@ export class ElementsPanel {
     return [ARTICLE_TARGETS[0]];
   }
 
+  // Article a zone belongs to, from the product's zone definition (target mesh) or the zone key
+  articleOfZone(zoneKey) {
+    const targets = this.getTargetArticles();
+    if (targets.length === 1) return targets[0].id;
+    const def = this.state.activeProduct?.zones?.[zoneKey];
+    const hint = `${zoneKey || ''} ${def?.targetMesh || ''}`.toLowerCase();
+    let article = 'primary';
+    if (/helmet|crown/.test(hint)) article = 'helmet';
+    else if (/trousers|thigh|leg_/.test(hint)) article = 'trousers';
+    return targets.some(t => t.id === article) ? article : targets[0].id;
+  }
+
+  // Placement options of an article: the active product's own zones, else the generic list
+  getZones(article) {
+    const productZones = this.state.activeProduct?.zones;
+    if (productZones && Object.keys(productZones).length) {
+      const generic = Object.values(ARTICLE_ZONES).flat();
+      const zones = Object.entries(productZones)
+        .filter(([key]) => this.articleOfZone(key) === article)
+        .map(([key, def]) => ({ key, name: generic.find(z => z.key === key)?.name || def.name || getZoneName(key) }));
+      if (zones.length) return zones;
+    }
+    return ARTICLE_ZONES[article] || ARTICLE_ZONES.primary;
+  }
+
+  // Keep targetArticle in line with the zone (zones change when elements are dragged on the model)
+  syncArticle(item) {
+    if (item.zone) item.targetArticle = this.articleOfZone(item.zone);
+    return item.targetArticle || this.getTargetArticles()[0].id;
+  }
+
   // First zone of the article that no other element uses yet, so new elements do not overlap.
   findFreeZone(article, preferred = []) {
-    const zones = (ARTICLE_ZONES[article] || ARTICLE_ZONES.primary).map(z => z.key);
-    const productZones = this.state.activeProduct?.zones;
-    const valid = productZones ? zones.filter(z => productZones[z]) : zones;
+    const valid = this.getZones(article).map(z => z.key);
     const candidates = [...preferred.filter(z => valid.includes(z)), ...valid];
     const used = new Set(this.getElements().map(e => e.item.zone));
-    return candidates.find(z => !used.has(z)) || candidates[0] || zones[0];
+    return candidates.find(z => !used.has(z)) || candidates[0];
   }
 
   resolveZoneName(item) {
-    const zones = ARTICLE_ZONES[item.targetArticle || 'primary'] || ARTICLE_ZONES.primary;
-    return zones.find(z => z.key === item.zone)?.name || getZoneName(item.zone);
+    return this.getZones(this.syncArticle(item)).find(z => z.key === item.zone)?.name || getZoneName(item.zone);
   }
 
   resolveArticleName(item) {
-    return ARTICLE_TARGETS.find(a => a.id === (item.targetArticle || 'primary'))?.name || 'Oberteil';
+    return ARTICLE_TARGETS.find(a => a.id === this.syncArticle(item))?.name || 'Oberteil';
   }
 
   select(id) {
@@ -243,13 +271,16 @@ export class ElementsPanel {
   renderSettings({ type, item }) {
     const isText = type === 'text';
     const targets = this.getTargetArticles();
-    let article = item.targetArticle || targets[0].id;
-    if (!targets.some(t => t.id === article)) {
-      article = targets[0].id;
-      item.targetArticle = article;
-    }
-    const zones = ARTICLE_ZONES[article] || ARTICLE_ZONES.primary;
+    const article = this.syncArticle(item);
+    const zones = this.getZones(article);
     const strokeOn = !!item.strokeWidth;
+    const sameColor = (a, b) => (a || '').toLowerCase() === (b || '').toLowerCase();
+    const swatches = (group, current, withNone = false) => `
+      <div class="figma-swatches-row el-swatches" data-group="${group}">
+        ${withNone ? `<button type="button" class="figma-square-swatch el-swatch-none ${current === 'none' ? 'active' : ''}" data-color="none" title="Keine" aria-label="Keine"></button>` : ''}
+        ${TEXT_PALETTES.map(p => `<button type="button" class="figma-square-swatch ${sameColor(current, p.hex) ? 'active' : ''}" data-color="${p.hex}" style="background:${p.hex}" title="${p.name}" aria-label="${p.name}"></button>`).join('')}
+      </div>
+    `;
 
     return `
       <div class="figma-form-body el-settings">
@@ -260,19 +291,19 @@ export class ElementsPanel {
             <label class="figma-label">TEXT / NAME / NUMMER</label>
             <input type="text" class="figma-input" id="input-text-val" value="${escapeHtml(item.text)}">
           </div>
-          <div class="figma-grid-2col">
-            <div class="figma-field-group">
-              <label class="figma-label">SCHRIFTART</label>
-              <select class="figma-select" id="select-text-font">
-                ${FIGMA_FONTS.map(f => `<option value="${escapeHtml(f.value)}" ${item.fontFamily === f.value ? 'selected' : ''}>${f.name}</option>`).join('')}
-              </select>
-            </div>
-            <div class="figma-field-group">
-              <label class="figma-label">TEXTFARBE</label>
-              <select class="figma-select" id="select-text-color">
-                ${TEXT_PALETTES.map(p => `<option value="${p.hex}" ${(item.color || '').toLowerCase() === p.hex.toLowerCase() ? 'selected' : ''}>■ ${p.name}</option>`).join('')}
-              </select>
-            </div>
+          <div class="figma-field-group">
+            <label class="figma-label">SCHRIFTART</label>
+            <select class="figma-select" id="select-text-font">
+              ${FIGMA_FONTS.map(f => `<option value="${escapeHtml(f.value)}" ${item.fontFamily === f.value ? 'selected' : ''}>${f.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="figma-field-group">
+            <label class="figma-label">TEXTFARBE · ${TEXT_PALETTES.find(p => sameColor(p.hex, item.color))?.name || item.color || ''}</label>
+            ${swatches('color', item.color)}
+          </div>
+          <div class="figma-field-group">
+            <label class="figma-label">KONTUR · ${strokeOn ? (TEXT_PALETTES.find(p => sameColor(p.hex, item.strokeColor))?.name || item.strokeColor) : 'Keine'}</label>
+            ${swatches('stroke', strokeOn ? (item.strokeColor || '#000000') : 'none', true)}
           </div>
         ` : `
           <div class="el-logo-current">
@@ -301,20 +332,7 @@ export class ElementsPanel {
             ? this.renderStepper('SCHRIFTGRÖSSE', `${item.fontSize || 56} px`, 'size')
             : this.renderStepper('GRÖSSE', `${Math.round((item.scale || 1) * 100)} %`, 'size')}
           ${this.renderStepper('DREHWINKEL', `${item.rotation || 0}°`, 'rot')}
-          ${this.renderStepper('VERSATZ X', Math.round(item.offsetX || 0), 'ox')}
-          ${this.renderStepper('VERSATZ Y', Math.round(item.offsetY || 0), 'oy')}
-          ${isText ? `
-            <div class="figma-stepper-box">
-              <label class="figma-stepper-label">KONTURFARBE</label>
-              <div class="figma-stepper-controls">
-                <select class="figma-stepper-select" id="select-stroke-color">
-                  <option value="none" ${!strokeOn ? 'selected' : ''}>Keine</option>
-                  ${TEXT_PALETTES.map(p => `<option value="${p.hex}" ${strokeOn && (item.strokeColor || '#000000').toLowerCase() === p.hex.toLowerCase() ? 'selected' : ''}>${p.name}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            ${this.renderStepper('KONTURSTÄRKE', `${item.strokeWidth || 0} px`, 'stroke')}
-          ` : ''}
+          ${isText && strokeOn ? this.renderStepper('KONTURSTÄRKE', `${item.strokeWidth || 0} px`, 'stroke') : ''}
         </div>
       </div>
     `;
@@ -504,24 +522,26 @@ export class ElementsPanel {
       item.fontFamily = e.target.value;
       if (this.onUpdate) this.onUpdate('decals');
     });
-    root.querySelector('#select-text-color')?.addEventListener('change', (e) => {
-      item.color = e.target.value;
-      if (this.onUpdate) this.onUpdate('decals');
-    });
-    root.querySelector('#select-stroke-color')?.addEventListener('change', (e) => {
-      if (e.target.value === 'none') {
-        item.strokeWidth = 0;
-      } else {
-        item.strokeColor = e.target.value;
-        if (!item.strokeWidth) item.strokeWidth = 2;
-      }
-      if (this.onUpdate) this.onUpdate('decals');
-      this.render();
+    root.querySelectorAll('.el-swatches .figma-square-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const group = btn.closest('.el-swatches').dataset.group;
+        const color = btn.dataset.color;
+        if (group === 'color') {
+          item.color = color;
+        } else if (color === 'none') {
+          item.strokeWidth = 0;
+        } else {
+          item.strokeColor = color;
+          if (!item.strokeWidth) item.strokeWidth = 2;
+        }
+        if (this.onUpdate) this.onUpdate('decals');
+        this.render();
+      });
     });
 
     root.querySelector('#select-target-article')?.addEventListener('change', (e) => {
       item.targetArticle = e.target.value;
-      item.zone = (ARTICLE_ZONES[item.targetArticle] || ARTICLE_ZONES.primary)[0].key;
+      item.zone = this.findFreeZone(item.targetArticle) || this.getZones(item.targetArticle)[0].key;
       item.offsetX = 0;
       item.offsetY = 0;
       if (this.onUpdate) this.onUpdate('decals');

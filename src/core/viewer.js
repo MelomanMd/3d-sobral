@@ -1363,11 +1363,14 @@ export class ShirtViewer {
       if (normal.z < -0.4) targetZone = 'trousers_back';
       else if (Math.abs(hitPoint.x) > 0.15) targetZone = hitPoint.x > 0 ? 'leg_left_side' : 'leg_right_side';
       else targetZone = hitPoint.x > 0 ? 'thigh_left' : 'thigh_right';
-    } else {
-      // Universal zone detection for all catalog products
+    }
+    if (!zones[targetZone]) {
+      // Universal zone detection: nearest zone of the product facing the hit surface
       let bestZone = null;
       let minDistance = Infinity;
-      for (const [zKey, zDef] of Object.entries(zones)) {
+      const meshName = (hitMeshName || '').toLowerCase();
+      const onHitMesh = Object.entries(zones).filter(([, zDef]) => zDef.targetMesh?.toLowerCase() === meshName);
+      for (const [zKey, zDef] of (onHitMesh.length ? onHitMesh : Object.entries(zones))) {
         if (!zDef.rayOrigin) continue;
         const [rx, ry, rz] = zDef.rayOrigin;
         const dir = zDef.rayDir ? new THREE.Vector3(...zDef.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5).normalize();
