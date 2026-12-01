@@ -41,7 +41,7 @@
           </div>
         </div>
 
-        <!-- Top-Right Action HUD: Close Button + Switch Product + AI Model + Undo/Redo -->
+        <!-- Top-Right Action HUD: Close Button + Switch Product + Undo/Redo -->
         <div class="stage-hud-top-right">
           <button class="btn-stage-close" id="btn-stage-close" title="Konfigurator schließen" aria-label="Schließen">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -51,10 +51,6 @@
           </button>
           <button class="btn-hud-change-product-figma" id="btn-change-product" title="Anderes Produkt auswählen">
             Produkt wechseln
-          </button>
-          <button class="btn-hud-ai-generate desktop-ai-btn" id="btn-ai-generate-desktop" title="Realistisches KI-Modell (Foto & Video) generieren">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>
-            <span>KI-MODELL</span>
           </button>
           <button class="btn-hud-action-sq desktop-only" id="btn-undo" title="Rückgängig (Ctrl + Z)" disabled>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/></svg>
@@ -67,11 +63,10 @@
         <!-- 3D Canvas -->
         <div id="canvas-container"></div>
 
-        <!-- Bottom-Right Floating Stage Actions: AI Preview + Fullscreen 3D -->
+        <!-- Bottom-Right Floating Stage Actions: Fullscreen 3D -->
         <div class="stage-hud-bottom-right" id="stage-hud-bottom-right">
-          <button class="btn-hud-ai-generate" id="btn-ai-generate" title="Realistisches KI-Modell (Foto & Video) generieren">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>
-            <span>KI-MODELL</span>
+          <button class="btn-hud-ai-generate mobile-only" id="btn-hud-export" title="Bild, PDF oder KI-Bild exportieren">
+            <span>EXPORT</span>
           </button>
           <button class="btn-hud-fullscreen-stage" id="btn-fullscreen-stage" title="3D-Bühne vergrößern / verkleinern">
             <svg class="icon-expand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
@@ -100,16 +95,12 @@
         <!-- Stepper Navigation (3 Steps from Figma) -->
         <nav class="config-stepper">
           <button class="stepper-tab active" data-tab="colors" id="tab-btn-colors">
-            <span class="stepper-label desktop-label">ELEMENTE & FARBEN</span>
-            <span class="stepper-label mobile-label">Elemente & Farben</span>
+            <span class="stepper-label desktop-label">PRODUKTE & FARBEN</span>
+            <span class="stepper-label mobile-label">Produkte & Farben</span>
           </button>
-          <button class="stepper-tab" data-tab="text" id="tab-btn-text">
-            <span class="stepper-label desktop-label">BESCHRIFTUNG</span>
-            <span class="stepper-label mobile-label">Beschriftung</span>
-          </button>
-          <button class="stepper-tab" data-tab="logos" id="tab-btn-logos">
-            <span class="stepper-label desktop-label">LOGO UPLOAD</span>
-            <span class="stepper-label mobile-label">Logo</span>
+          <button class="stepper-tab" data-tab="elements" id="tab-btn-elements">
+            <span class="stepper-label desktop-label">ELEMENTE</span>
+            <span class="stepper-label mobile-label">Elemente</span>
           </button>
         </nav>
 
@@ -118,8 +109,8 @@
 
         <!-- Persistent Sidebar Footer Actions (Figma 3-button layout on desktop, 2-button on mobile) -->
         <div class="sidebar-footer-new">
-          <button class="btn-footer-download desktop-only" id="btn-sidebar-download" title="Produktions-PDF & Download">
-            PDF EXPORT
+          <button class="btn-footer-download desktop-only" id="btn-sidebar-download" title="Bild, PDF oder KI-Bild exportieren">
+            EXPORT
           </button>
           <button class="btn-footer-draft" id="btn-sidebar-export" title="Entwurf speichern & Spezifikationen">
             <span class="desktop-label">ENTWURF SPEICHERN</span>
@@ -129,7 +120,7 @@
             ANGEBOT ANFORDERN
           </button>
           <button class="btn-footer-next mobile-only" id="btn-mobile-next-step" title="Nächster Schritt">
-            Weiter: Beschriftung
+            Weiter: Elemente
           </button>
         </div>
       </aside>

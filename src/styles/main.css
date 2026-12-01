@@ -7117,3 +7117,274 @@ dialog.comparison-dialog-root::backdrop {
   border-color: #9ca3af;
 }
 
+
+/* ==========================================================================
+   Elements tab: one layer list for texts and logos + settings of the selection
+   ========================================================================== */
+.elements-panel.is-dragover {
+  outline: 2px dashed #FF4400;
+  outline-offset: 4px;
+}
+
+.el-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.el-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 16px;
+  text-align: center;
+  background: #F8F9FA;
+  border: 1px dashed #D1D5DB;
+  border-radius: 6px;
+  color: #6B7280;
+  font-size: 12px;
+}
+
+.el-empty strong {
+  font-family: 'Neue DIN', sans-serif;
+  font-size: 13px;
+  color: #1D1D1B;
+}
+
+.el-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.el-layer-row:hover {
+  border-color: #9CA3AF;
+}
+
+.el-layer-row:focus-visible {
+  outline: 2px solid #FF4400;
+  outline-offset: 1px;
+}
+
+.el-layer-row.active {
+  border-color: #FF4400;
+  background: #FFF5EE;
+}
+
+.el-layer-row.is-hidden .el-layer-thumb,
+.el-layer-row.is-hidden .el-layer-text {
+  opacity: 0.45;
+}
+
+.el-layer-thumb {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: #1D1D1B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.el-layer-thumb.is-text {
+  background: #E5E7EB;
+  color: #1D1D1B;
+}
+
+.el-layer-thumb img {
+  max-width: 30px;
+  max-height: 30px;
+  object-fit: contain;
+}
+
+.el-layer-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.el-layer-name {
+  font-family: 'Neue DIN', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1D1D1B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el-layer-meta {
+  font-size: 11px;
+  color: #6B7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.el-layer-row .btn-figma-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+}
+
+.el-layer-row .btn-figma-icon:hover {
+  background: #E5E7EB;
+  color: #1D1D1B;
+}
+
+.el-logo-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  background: #FFFFFF;
+}
+
+.el-logo-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.el-logo-picker-head .figma-label {
+  margin: 0;
+}
+
+.el-upload-btn {
+  width: 100%;
+  padding: 10px 12px;
+}
+
+.el-logo-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+.el-logo-option {
+  height: 56px;
+  padding: 8px;
+  background: #1D1D1B;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.el-logo-option:hover,
+.el-logo-option:focus-visible {
+  border-color: #FF4400;
+  outline: none;
+}
+
+.el-logo-option img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.el-settings {
+  border-top: 1px solid #E5E7EB;
+  padding-top: 14px;
+}
+
+.el-settings-title {
+  font-family: 'Neue DIN', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #1D1D1B;
+}
+
+.el-logo-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.el-logo-current-preview {
+  width: 72px;
+  height: 44px;
+  border-radius: 4px;
+  background: #1D1D1B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.el-logo-current-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Export modal: three options */
+.export-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.export-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Neue DIN', sans-serif;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.export-option:hover {
+  border-color: #9CA3AF;
+}
+
+.export-option.active {
+  border-color: #FF4400;
+  background: #FFF5EE;
+}
+
+.export-option-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1D1D1B;
+}
+
+.export-option-desc {
+  font-size: 12px;
+  color: #6B7280;
+}
+
+@media (max-width: 860px) {
+  .configurator-modal-window .elements-panel .figma-logo-actions-row {
+    flex-direction: row !important;
+    gap: 8px !important;
+  }
+
+  .configurator-modal-window .elements-panel .figma-logo-actions-row button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+}

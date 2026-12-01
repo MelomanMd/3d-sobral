@@ -652,6 +652,38 @@ export class ShirtViewer {
 
     const state = stateOverride || this.getState();
     const activeProduct = state.activeProduct;
+    const selectedId = stateOverride ? null : state.selectedItemId;
+
+    // Orange dashed frame around the selected element (excluded from picking and exports)
+    const addSelectionFrame = (hit, orient, size, id) => {
+      if (!selectedId || id !== selectedId) return;
+      const pad = Math.min(size.x, size.y) * 0.25;
+      const frameSize = new THREE.Vector3(size.x + pad, size.y + pad, size.z);
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = Math.max(64, Math.round(512 * frameSize.y / frameSize.x));
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#ff4400';
+      ctx.lineWidth = 10;
+      ctx.setLineDash([30, 18]);
+      ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const frame = new THREE.Mesh(
+        new DecalGeometry(hit.object, hit.point, orient, frameSize),
+        new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthTest: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -6,
+          polygonOffsetUnits: -6
+        })
+      );
+      frame.userData = { type: 'selection', id };
+      this.decalGroup.add(frame);
+    };
     const targetMeshes = this.isMultiMesh ? this.productMeshes : (this.shirtMesh ? [this.shirtMesh] : []);
     if (!targetMeshes.length) return;
 
@@ -813,6 +845,7 @@ export class ShirtViewer {
           const decalMesh = new THREE.Mesh(decalGeo, decalMat);
           decalMesh.userData = { type: 'logo', id: logo.id };
           this.decalGroup.add(decalMesh);
+          addSelectionFrame(hit, orient, size, logo.id);
         } catch (e) {
           console.warn('Decal generation failed:', e);
         }
@@ -904,6 +937,12 @@ export class ShirtViewer {
           const decalMesh = new THREE.Mesh(decalGeo, decalMat);
           decalMesh.userData = { type: 'text', id: textItem.id };
           this.decalGroup.add(decalMesh);
+          // Fit the frame to the drawn glyphs, not the whole 512x256 text canvas
+          const metrics = ctx.measureText(textItem.text);
+          const stroke = (textItem.strokeWidth || 0) * 2;
+          const fitW = Math.min(1, (metrics.width + stroke) / 512);
+          const fitH = Math.min(1, ((textItem.fontSize || 54) * 1.05 + stroke) / 256);
+          addSelectionFrame(hit, orient, new THREE.Vector3(size.x * fitW, size.y * fitH, size.z), textItem.id);
         } catch (e) {
           console.warn('Text Decal generation failed:', e);
         }
@@ -934,6 +973,39 @@ export class ShirtViewer {
 
     let pointerDownPos = { x: 0, y: 0 };
     let pointerDownTime = 0;
+    // Element under the pointer on pointerdown that is not selected yet:
+    // a click selects it, a drag orbits the model as usual.
+    let pendingSelect = null;
+    // Pixels the pointer must travel before a pressed, selected element starts moving
+    const MOVE_THRESHOLD = 4;
+
+    const findElement = (state, type, id) => (type === 'text'
+      ? state.texts?.find(t => t.id === id)
+      : state.logos?.find(l => l.id === id));
+
+    const startMove = (item, type, e, startUV = null) => {
+      this.dragMode = 'move';
+      this.moveArmed = true;
+      this.draggedItem = item;
+      this.draggedType = type;
+      this.dragStartUV = startUV;
+      this.dragStartZone = item.zone;
+      this.dragStartOffset = { x: item.offsetX || 0, y: item.offsetY || 0 };
+      this.dragGrabDelta = { x: 0, y: 0 };
+      if (this.isMultiMesh) {
+        // Keep the spot that was grabbed under the cursor instead of snapping the element's centre to it
+        const meshHit = this.raycastProductMeshes(e);
+        const target = meshHit ? this.computeDropTarget(meshHit, item.zone) : null;
+        if (target && target.zone === item.zone && target.offsetX !== null) {
+          this.dragGrabDelta = {
+            x: target.offsetX - this.dragStartOffset.x,
+            y: target.offsetY - this.dragStartOffset.y
+          };
+        }
+      }
+      this.controls.enabled = false;
+      domEl.style.cursor = 'grabbing';
+    };
 
     // Pointer Down
     domEl.addEventListener('pointerdown', (e) => {
@@ -941,51 +1013,39 @@ export class ShirtViewer {
 
       pointerDownPos = { x: e.clientX, y: e.clientY };
       pointerDownTime = Date.now();
+      pendingSelect = null;
 
       const state = this.getState();
+      const selectedId = state.selectedItemId;
       const { x, y } = getPointerCoords(e);
       this.pointer.set(x, y);
       this.raycaster.setFromCamera(this.pointer, this.camera);
 
-      // 0. Check if clicked directly on a Decal in decalGroup
-      if (this.decalGroup && this.decalGroup.children.length > 0) {
-        const decalHits = this.raycaster.intersectObjects(this.decalGroup.children, false);
-        if (decalHits.length > 0) {
-          const clickedDecal = decalHits[0].object;
-          const meta = clickedDecal.userData;
-          if (meta && meta.id) {
-            const isText = meta.type === 'text';
-            const item = isText
-              ? state.texts?.find(t => t.id === meta.id)
-              : state.logos?.find(l => l.id === meta.id);
-            if (item) {
-              this.dragMode = 'move';
-              this.draggedItem = item;
-              this.draggedType = meta.type;
-              this.dragStartOffset = { x: item.offsetX || 0, y: item.offsetY || 0 };
-              this.controls.enabled = false;
-              domEl.style.cursor = 'grabbing';
-              if (this.onItemSelect) {
-                this.onItemSelect(meta.type, item.id);
-              }
-              return;
-            }
+      // 0. Decals (3D models): select first, move only once selected
+      const pickable = (this.decalGroup?.children || []).filter(o => o.userData?.id && o.userData.type !== 'selection');
+      if (pickable.length > 0) {
+        const decalHit = this.raycaster.intersectObjects(pickable, false)[0];
+        const meta = decalHit?.object.userData;
+        const item = meta ? findElement(state, meta.type, meta.id) : null;
+        if (item) {
+          if (item.id === selectedId) {
+            const surfaceUV = this.isMultiMesh ? null : getRaycastHit(e)?.uv;
+            startMove(item, meta.type, e, surfaceUV ? { u: surfaceUV.x, v: surfaceUV.y } : null);
+          } else {
+            pendingSelect = { type: meta.type, id: item.id };
           }
+          return;
         }
       }
 
+      // Texture-space elements only exist on the single-mesh garments
+      if (this.isMultiMesh) return;
+
       const hit = getRaycastHit(e);
-      if (!hit) {
-        if (this.onDeselect) this.onDeselect();
-        return;
-      }
-
+      if (!hit || !hit.uv) return;
       const uv = hit.uv;
-      if (!uv) return;
 
-      const selectedId = state.selectedItemId;
-
-      // 1. Check if clicked on a corner handle of the currently selected item
+      // 1. Corner handle of the currently selected item
       if (selectedId) {
         const selText = state.texts?.find(t => t.id === selectedId);
         const selLogo = state.logos?.find(l => l.id === selectedId);
@@ -1014,38 +1074,17 @@ export class ShirtViewer {
         }
       }
 
-      // 2. Check if clicked over a text
+      // 2. Text or logo in the garment texture: same select-then-move rule
       const hitText = this.textureEngine.findTextAtUV(uv.x, uv.y, state.texts);
-      if (hitText) {
-        this.dragMode = 'move';
-        this.draggedItem = hitText;
-        this.draggedType = 'text';
-        this.dragStartUV = { u: uv.x, v: uv.y };
-        this.dragStartOffset = { x: hitText.offsetX || 0, y: hitText.offsetY || 0 };
-        this.controls.enabled = false;
-        domEl.style.cursor = 'grabbing';
-
-        if (this.onItemSelect) {
-          this.onItemSelect('text', hitText.id);
+      const hitLogo = hitText ? null : this.textureEngine.findLogoAtUV(uv.x, uv.y, state.logos);
+      const hitItem = hitText || hitLogo;
+      if (hitItem) {
+        const type = hitText ? 'text' : 'logo';
+        if (hitItem.id === selectedId) {
+          startMove(hitItem, type, e, { u: uv.x, v: uv.y });
+        } else {
+          pendingSelect = { type, id: hitItem.id };
         }
-        return;
-      }
-
-      // 3. Check if clicked over a logo
-      const hitLogo = this.textureEngine.findLogoAtUV(uv.x, uv.y, state.logos);
-      if (hitLogo) {
-        this.dragMode = 'move';
-        this.draggedItem = hitLogo;
-        this.draggedType = 'logo';
-        this.dragStartUV = { u: uv.x, v: uv.y };
-        this.dragStartOffset = { x: hitLogo.offsetX || 0, y: hitLogo.offsetY || 0 };
-        this.controls.enabled = false;
-        domEl.style.cursor = 'grabbing';
-
-        if (this.onItemSelect) {
-          this.onItemSelect('logo', hitLogo.id);
-        }
-        return;
       }
     });
 
@@ -1053,69 +1092,23 @@ export class ShirtViewer {
     domEl.addEventListener('pointermove', (e) => {
       // 1. Handling active dragging modes
       if (this.dragMode === 'move' && this.draggedItem) {
+        if (this.moveArmed) {
+          if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < MOVE_THRESHOLD) return;
+          this.moveArmed = false;
+        }
         if (this.isMultiMesh) {
-          const { x, y } = getPointerCoords(e);
-          this.pointer.set(x, y);
-          this.raycaster.setFromCamera(this.pointer, this.camera);
-          const validMeshes = (this.productMeshes || []).filter(m => !m.name?.startsWith('Worker_neutral'));
-          const hit = this.raycaster.intersectObjects(validMeshes, false)[0];
+          const hit = this.raycastProductMeshes(e);
           if (hit && hit.face) {
-            const hitMeshName = hit.object.name;
-            const hitPoint = hit.point;
-            const normal = hit.face.normal.clone().applyNormalMatrix(
-              new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
-            ).normalize();
-
-            let targetZone = this.draggedItem.zone;
-            const activeProduct = this.getState()?.activeProduct;
-            const zones = activeProduct?.zones || {};
-
-            if (hitMeshName === 'Worker_helmet') {
-              if (normal.z < -0.4) targetZone = 'helmet_back';
-              else if (hitPoint.x > 0.02) targetZone = 'helmet_left';
-              else if (hitPoint.x < -0.02) targetZone = 'helmet_right';
-              else targetZone = 'crown';
-            } else if (hitMeshName === 'Worker_fabric_primary') {
-              if (Math.abs(hitPoint.x) > 0.17) targetZone = hitPoint.x > 0 ? 'sleeve_left' : 'sleeve_right';
-              else if (normal.z < -0.4) targetZone = 'back_center';
-              else targetZone = hitPoint.x > 0.04 ? 'chest_left' : (hitPoint.x < -0.04 ? 'chest_right' : 'chest_center');
-            } else if (hitMeshName === 'Worker_trousers') {
-              if (normal.z < -0.4) targetZone = 'trousers_back';
-              else if (Math.abs(hitPoint.x) > 0.15) targetZone = hitPoint.x > 0 ? 'leg_left_side' : 'leg_right_side';
-              else targetZone = hitPoint.x > 0 ? 'thigh_left' : 'thigh_right';
-            } else {
-              // Universal zone detection for all catalog products
-              let bestZone = null;
-              let minDistance = Infinity;
-
-              for (const [zKey, zDef] of Object.entries(zones)) {
-                if (!zDef.rayOrigin) continue;
-                const [rx, ry, rz] = zDef.rayOrigin;
-                const dir = zDef.rayDir ? new THREE.Vector3(...zDef.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5).normalize();
-                
-                // Ray direction should be roughly opposite to surface normal
-                if (normal.dot(dir) > 0.25) continue;
-
-                const dist = Math.hypot(hitPoint.x - rx, hitPoint.y - ry);
-                if (dist < minDistance) {
-                  minDistance = dist;
-                  bestZone = zKey;
-                }
-              }
-              if (bestZone) {
-                targetZone = bestZone;
-              }
-            }
-
-            this.draggedItem.zone = targetZone;
-            const zoneDef = zones?.[targetZone];
-            if (zoneDef?.rayOrigin) {
-              const [rx, ry] = zoneDef.rayOrigin;
-              this.draggedItem.offsetX = Math.max(-180, Math.min(180, Math.round((hitPoint.x - rx) * 1000)));
-              this.draggedItem.offsetY = Math.max(-180, Math.min(180, Math.round((ry - hitPoint.y) * 1000)));
+            const target = this.computeDropTarget(hit, this.draggedItem.zone);
+            const sameZone = target.zone === this.dragStartZone;
+            this.draggedItem.zone = target.zone;
+            if (target.offsetX !== null) {
+              const grab = sameZone ? this.dragGrabDelta : { x: 0, y: 0 };
+              this.draggedItem.offsetX = Math.max(-180, Math.min(180, target.offsetX - grab.x));
+              this.draggedItem.offsetY = Math.max(-180, Math.min(180, target.offsetY - grab.y));
             }
             if (this.onItemDrag) {
-              this.onItemDrag(this.draggedType, this.draggedItem.id, this.draggedItem.offsetX, this.draggedItem.offsetY, targetZone);
+              this.onItemDrag(this.draggedType, this.draggedItem.id, this.draggedItem.offsetX, this.draggedItem.offsetY, target.zone);
             }
             return;
           }
@@ -1129,7 +1122,7 @@ export class ShirtViewer {
           return;
         }
 
-        const hit = getRaycastHit(e);
+        const hit = this.dragStartUV ? getRaycastHit(e) : null;
         if (hit && hit.uv) {
           const deltaU = hit.uv.x - this.dragStartUV.u;
           const deltaV = hit.uv.y - this.dragStartUV.v;
@@ -1187,6 +1180,22 @@ export class ShirtViewer {
       }
 
       // 2. Hover states and cursor icons
+      if (this.isMultiMesh) {
+        const pickable = (this.decalGroup?.children || []).filter(o => o.userData?.id && o.userData.type !== 'selection');
+        if (pickable.length > 0) {
+          const { x, y } = getPointerCoords(e);
+          this.pointer.set(x, y);
+          this.raycaster.setFromCamera(this.pointer, this.camera);
+          const decalHit = this.raycaster.intersectObjects(pickable, false)[0];
+          if (decalHit) {
+            domEl.style.cursor = decalHit.object.userData.id === this.getState().selectedItemId ? 'grab' : 'pointer';
+            return;
+          }
+        }
+        domEl.style.cursor = 'default';
+        return;
+      }
+
       const hit = getRaycastHit(e);
       if (hit && hit.uv) {
         const state = this.getState();
@@ -1213,7 +1222,7 @@ export class ShirtViewer {
         const hitLogo = this.textureEngine.findLogoAtUV(hit.uv.x, hit.uv.y, state.logos);
 
         if (hitText || hitLogo) {
-          domEl.style.cursor = 'grab';
+          domEl.style.cursor = (hitText || hitLogo).id === selectedId ? 'grab' : 'pointer';
           return;
         }
       }
@@ -1224,17 +1233,35 @@ export class ShirtViewer {
     // Pointer Up
     const endDrag = (e) => {
       const isQuickClick = e && e.clientX !== undefined && (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 6) && (Date.now() - pointerDownTime < 400);
+      const toSelect = pendingSelect;
+      pendingSelect = null;
 
       if (this.dragMode !== 'idle') {
+        const didMove = this.dragMode !== 'move' || !this.moveArmed;
         this.dragMode = 'idle';
+        this.moveArmed = false;
         this.draggedItem = null;
         this.draggedType = null;
         this.controls.enabled = true;
         domEl.style.cursor = 'default';
 
-        if (this.onItemDragEnd) {
+        if (didMove && this.onItemDragEnd) {
           this.onItemDragEnd();
         }
+        return;
+      }
+
+      // Click on an element that is not selected yet: select it
+      if (toSelect) {
+        if (isQuickClick && this.onItemSelect) {
+          this.onItemSelect(toSelect.type, toSelect.id);
+        }
+        return;
+      }
+
+      // Click on the garment or the background while an element is selected: only deselect
+      if (isQuickClick && this.getState().selectedItemId) {
+        if (this.onDeselect) this.onDeselect();
         return;
       }
 
@@ -1278,6 +1305,91 @@ export class ShirtViewer {
     domEl.addEventListener('pointerup', (e) => endDrag(e));
     domEl.addEventListener('pointercancel', () => endDrag(null));
     domEl.addEventListener('pointerleave', () => endDrag(null));
+  }
+
+  // Hides the selection frame decals for a capture; returns a function that shows them again
+  hideSelectionFrames() {
+    const frames = (this.decalGroup?.children || []).filter(o => o.userData?.type === 'selection' && o.visible);
+    frames.forEach(o => { o.visible = false; });
+    return () => frames.forEach(o => { o.visible = true; });
+  }
+
+  raycastProductMeshes(e) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.set(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const validMeshes = (this.productMeshes || []).filter(m => !m.name?.startsWith('Worker_neutral'));
+    return this.raycaster.intersectObjects(validMeshes, false)[0] || null;
+  }
+
+  // Zone and zone-relative offset (unclamped) for a surface hit on a multi-mesh model
+  computeDropTarget(hit, currentZone) {
+    const hitMeshName = hit.object.name;
+    const hitPoint = hit.point;
+    const normal = hit.face.normal.clone().applyNormalMatrix(
+      new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
+    ).normalize();
+
+    let targetZone = currentZone;
+    const zones = this.getState()?.activeProduct?.zones || {};
+
+    // Stay in the current zone while the pointer is on its side of the model and within its offset range;
+    // neighbouring zone centres are only a few cm apart, so nearest-centre matching would flip zones constantly.
+    const current = zones[currentZone];
+    if (current?.rayOrigin) {
+      const [rx, ry, rz] = current.rayOrigin;
+      const dir = current.rayDir ? new THREE.Vector3(...current.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5).normalize();
+      const sameMesh = !current.targetMesh || current.targetMesh.toLowerCase() === (hitMeshName || '').toLowerCase();
+      const offsetX = Math.round((hitPoint.x - rx) * 1000);
+      const offsetY = Math.round((ry - hitPoint.y) * 1000);
+      if (sameMesh && normal.dot(dir.normalize()) < -0.25 && Math.abs(offsetX) <= 180 && Math.abs(offsetY) <= 180) {
+        return { zone: currentZone, offsetX, offsetY };
+      }
+    }
+
+    if (hitMeshName === 'Worker_helmet') {
+      if (normal.z < -0.4) targetZone = 'helmet_back';
+      else if (hitPoint.x > 0.02) targetZone = 'helmet_left';
+      else if (hitPoint.x < -0.02) targetZone = 'helmet_right';
+      else targetZone = 'crown';
+    } else if (hitMeshName === 'Worker_fabric_primary') {
+      if (Math.abs(hitPoint.x) > 0.17) targetZone = hitPoint.x > 0 ? 'sleeve_left' : 'sleeve_right';
+      else if (normal.z < -0.4) targetZone = 'back_center';
+      else targetZone = hitPoint.x > 0.04 ? 'chest_left' : (hitPoint.x < -0.04 ? 'chest_right' : 'chest_center');
+    } else if (hitMeshName === 'Worker_trousers') {
+      if (normal.z < -0.4) targetZone = 'trousers_back';
+      else if (Math.abs(hitPoint.x) > 0.15) targetZone = hitPoint.x > 0 ? 'leg_left_side' : 'leg_right_side';
+      else targetZone = hitPoint.x > 0 ? 'thigh_left' : 'thigh_right';
+    } else {
+      // Universal zone detection for all catalog products
+      let bestZone = null;
+      let minDistance = Infinity;
+      for (const [zKey, zDef] of Object.entries(zones)) {
+        if (!zDef.rayOrigin) continue;
+        const [rx, ry, rz] = zDef.rayOrigin;
+        const dir = zDef.rayDir ? new THREE.Vector3(...zDef.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5).normalize();
+        // Ray direction should be roughly opposite to surface normal
+        if (normal.dot(dir) > 0.25) continue;
+        const dist = Math.hypot(hitPoint.x - rx, hitPoint.y - ry);
+        if (dist < minDistance) {
+          minDistance = dist;
+          bestZone = zKey;
+        }
+      }
+      if (bestZone) targetZone = bestZone;
+    }
+
+    const zoneDef = zones[targetZone];
+    if (!zoneDef?.rayOrigin) return { zone: targetZone, offsetX: null, offsetY: null };
+    const [rx, ry] = zoneDef.rayOrigin;
+    return {
+      zone: targetZone,
+      offsetX: Math.round((hitPoint.x - rx) * 1000),
+      offsetY: Math.round((ry - hitPoint.y) * 1000)
+    };
   }
 
   identifyGarmentPartAtUV(u, v) {
@@ -1514,6 +1626,7 @@ export class ShirtViewer {
     const savedSize = new THREE.Vector2();
     this.renderer.getSize(savedSize);
     const wasGizmoVisible = this.gizmoGroup?.visible;
+    const restoreFrames = this.hideSelectionFrames();
 
     if (this.gizmoGroup) {
       this.gizmoGroup.visible = false;
@@ -1561,6 +1674,7 @@ export class ShirtViewer {
     if (this.gizmoGroup && wasGizmoVisible !== undefined) {
       this.gizmoGroup.visible = wasGizmoVisible;
     }
+    restoreFrames();
     this.renderer.render(this.scene, this.camera);
 
     if (isClean && this.textureEngine) {
@@ -1644,8 +1758,10 @@ export class ShirtViewer {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
 
+    const restoreFrames = this.hideSelectionFrames();
     this.renderer.render(this.scene, this.camera);
     const dataUrl = this.renderer.domElement.toDataURL('image/png', 1.0);
+    restoreFrames();
 
     this.camera.aspect = originalAspect;
     this.camera.updateProjectionMatrix();
@@ -1795,7 +1911,9 @@ export class ShirtViewer {
     const wasGizmo = this.gizmoGroup?.visible;
     if (this.gizmoGroup) this.gizmoGroup.visible = false;
 
+    const restoreFrames = this.hideSelectionFrames();
     this.renderer.render(this.scene, this.camera);
+    restoreFrames();
 
     return new Promise((resolve) => {
       this.renderer.domElement.toBlob((blob) => {

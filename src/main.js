@@ -2,17 +2,14 @@ import { TextureEngine } from './core/textureEngine.js';
 import { ShirtViewer } from './core/viewer.js';
 import { PhotoMockupViewer } from './components/photoMockupViewer.js';
 import { ColorPanel, SPORT_PALETTES } from './components/colorPanel.js';
-import { TextPanel } from './components/textPanel.js';
-import { LogoPanel } from './components/logoPanel.js';
+import { ElementsPanel } from './components/elementsPanel.js';
 import { ViewControls } from './components/viewControls.js';
 import { ExportModal, DiscardModal } from './components/exportModal.js';
 import { SaveDraftModal } from './components/saveDraftModal.js';
-import { AiGenerateModal } from './components/aiGenerateModal.js';
 import { QuoteModal } from './components/quoteModal.js';
 import { CreationScreen } from './components/creationScreen.js';
 import { ProductCatalog, resolveAssetUrl } from './core/products.js';
 import { ProductSwitcher } from './components/productSwitcher.js';
-import { FloatingGizmo } from './components/floatingGizmo.js';
 import { HistoryManager } from './core/history.js';
 import { DEFAULT_LOGOS, getLogoDataUrl } from './core/defaultLogos.js';
 import { PATTERNS } from './core/patterns.js';
@@ -34,26 +31,7 @@ let state = {
     collar: '#242935',
     secondary: '#ffffff'
   },
-  texts: [
-    {
-      id: 'text_sobral',
-      text: 'SOBRAL',
-      targetArticle: 'primary',
-      zone: 'chest_left',
-      fontFamily: "'Neue DIN', 'DIN Next LT Pro', sans-serif",
-      fontSize: 56,
-      fontWeight: '700',
-      color: '#000000',
-      strokeColor: '#000000',
-      strokeWidth: 4,
-      curve: 0,
-      rotation: 0,
-      offsetX: 0,
-      offsetY: 0,
-      visible: true,
-      uppercase: true
-    }
-  ],
+  texts: [],
   logos: [
     {
       id: 'logo_firmenlogo',
@@ -209,7 +187,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!isAppReady) return;
     renderActivePanel();
     if (viewControls) viewControls.render();
-    if (floatingGizmo) floatingGizmo.update();
     if (productSwitcher) productSwitcher.render();
     if (creationScreen && creationScreen.isOpen) {
       creationScreen.render();
@@ -310,21 +287,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         photoMockupViewer.setActive(true, 'right');
         canvasContainer.style.display = 'none';
       }
-      if (floatingGizmo) floatingGizmo.update();
-    }
-  );
-
-  // 8. Create Floating Contextual Gizmo Toolbar on 3D Viewport
-  const floatingGizmo = new FloatingGizmo(
-    document.querySelector('.viewport-area'),
-    () => state,
-    (shouldRecordHistory = false) => {
-      onStateUpdate();
-      if (shouldRecordHistory) {
-        historyManager.push(state);
-      }
-      if (activeTab === 'text' && textPanel) textPanel.render();
-      if (activeTab === 'logos' && logoPanel) logoPanel.render();
     }
   );
 
@@ -445,25 +407,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 9. Setup History Manager (Ctrl+Z / Ctrl+Y)
   let activeTab = 'colors';
   let colorPanel = null;
-  let textPanel = null;
-  let logoPanel = null;
+  let elementsPanel = null;
 
   function renderActivePanel() {
     if (!tabContentRoot) return;
     tabContentRoot.innerHTML = '';
     if (activeTab === 'colors') {
       colorPanel = new ColorPanel(tabContentRoot, state, onStateChange, viewer);
-    } else if (activeTab === 'text') {
-      textPanel = new TextPanel(tabContentRoot, state, onStateChange);
-    } else if (activeTab === 'logos') {
-      logoPanel = new LogoPanel(tabContentRoot, state, onStateChange);
+    } else if (activeTab === 'elements') {
+      elementsPanel = new ElementsPanel(tabContentRoot, state, onStateChange, setSelectedItem);
     }
+  }
+
+  // Single selection shared by the 3D view and the Elements tab
+  function setSelectedItem(id) {
+    if (state.selectedItemId === (id || null)) return;
+    state.selectedItemId = id || null;
+    onStateUpdate('decals');
   }
 
   const historyManager = new HistoryManager(state, (restoredState) => {
     state = restoredState;
     onStateUpdate();
-    floatingGizmo.update();
     renderActivePanel();
   });
 
@@ -518,7 +483,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   let historyDebounce = null;
   const onStateChange = (reason = 'all') => {
     onStateUpdate(reason);
-    floatingGizmo.update();
     clearTimeout(historyDebounce);
     historyDebounce = setTimeout(() => {
       historyManager.push(state);
@@ -534,31 +498,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Update mobile next button label
     const btnMobileNext = document.getElementById('btn-mobile-next-step');
     if (btnMobileNext) {
-      if (tabName === 'colors') {
-        btnMobileNext.textContent = 'Weiter: Beschriftung';
-      } else if (tabName === 'text') {
-        btnMobileNext.textContent = 'Weiter: Logo';
-      } else {
-        btnMobileNext.textContent = 'Angebot anfordern';
-      }
+      btnMobileNext.textContent = tabName === 'colors' ? 'Weiter: Elemente' : 'Angebot anfordern';
     }
 
-    // Update mobile drawer title and subtitle step indicator
+    // Update drawer title and subtitle step indicator
     const mainTitle = document.querySelector('.sidebar-title-main');
     const subTitle = document.querySelector('.sidebar-title-sub');
     const prod = state.activeProduct;
     const isWorker = prod?.silhouette === 'worker' || prod?.category === 'outfits';
     const isMobile = typeof window !== 'undefined' && window.innerWidth <= 860;
+    const productTitle = isWorker ? 'DEIN KOMPLETT-OUTFIT' : (prod?.name?.toUpperCase() || 'DEIN OUTFIT');
 
     if (tabName === 'colors') {
-      if (mainTitle) mainTitle.textContent = isWorker ? 'DEIN KOMPLETT-OUTFIT' : (prod?.name?.toUpperCase() || 'DEIN OUTFIT');
-      if (subTitle) subTitle.textContent = '1 / 3 · Produkte und Farben wählen';
-    } else if (tabName === 'text') {
-      if (mainTitle) mainTitle.textContent = isMobile ? 'DEINE BESCHRIFTUNG' : (isWorker ? 'DEIN KOMPLETT-OUTFIT' : (prod?.name?.toUpperCase() || 'DEIN OUTFIT'));
-      if (subTitle) subTitle.textContent = isMobile ? '2 / 3 · Namen, Teamtexte oder Nummern' : '2 / 3 · Beschriftung anpassen';
-    } else if (tabName === 'logos') {
-      if (mainTitle) mainTitle.textContent = isMobile ? 'DEINE LOGOS' : (isWorker ? 'DEIN KOMPLETT-OUTFIT' : (prod?.name?.toUpperCase() || 'DEIN OUTFIT'));
-      if (subTitle) subTitle.textContent = isMobile ? '3 / 3 · Dein Outfit personalisieren' : '3 / 3 · Logo hochladen & platzieren';
+      if (mainTitle) mainTitle.textContent = productTitle;
+      if (subTitle) subTitle.textContent = '1 / 2 · Produkte und Farben wählen';
+    } else if (tabName === 'elements') {
+      if (mainTitle) mainTitle.textContent = isMobile ? 'DEINE ELEMENTE' : productTitle;
+      if (subTitle) subTitle.textContent = '2 / 2 · Texte und Logos platzieren';
     }
 
     renderActivePanel();
@@ -574,24 +530,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 11. Wire up 3D Mouse Drag, Selection, and Corner Scaling
   viewer.onItemSelect = (type, itemId) => {
-    state.selectedItemId = itemId;
-    onStateUpdate();
-    floatingGizmo.update();
-
-    if (type === 'text') {
-      setActiveTab('text');
-      if (textPanel) textPanel.setActiveText(itemId);
-    } else if (type === 'logo') {
-      setActiveTab('logos');
-      if (logoPanel) logoPanel.setActiveLogo(itemId);
+    setSelectedItem(itemId);
+    if (activeTab !== 'elements') {
+      setActiveTab('elements');
+    } else if (elementsPanel) {
+      elementsPanel.render();
     }
   };
 
   viewer.onDeselect = () => {
     if (state.selectedItemId) {
-      state.selectedItemId = null;
-      onStateUpdate();
-      floatingGizmo.update();
+      setSelectedItem(null);
+      if (activeTab === 'elements' && elementsPanel) elementsPanel.render();
     }
   };
 
@@ -605,46 +555,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  viewer.onItemDrag = (type, itemId, offsetX, offsetY, newZone) => {
-    onStateUpdate();
-    if (newZone) {
-      if (type === 'text' && textPanel) textPanel.updateZone(itemId, newZone);
-      if (type === 'logo' && logoPanel) logoPanel.updateZone(itemId, newZone);
-    }
-    if (type === 'text' && textPanel) {
-      textPanel.updateOffsets(itemId, offsetX, offsetY);
-    } else if (type === 'logo' && logoPanel) {
-      logoPanel.updateOffsets(itemId, offsetX, offsetY);
-    }
-  };
-
-  viewer.onItemScale = (type, itemId, newScaleOrSize) => {
-    onStateUpdate();
-    const isText = type === 'text';
-    const item = isText ? state.texts.find(t => t.id === itemId) : state.logos.find(l => l.id === itemId);
-    if (item) {
-      floatingGizmo.syncValues(item, isText);
-    }
-    if (isText && textPanel) {
-      textPanel.updateFontSize(itemId, newScaleOrSize);
-    } else if (!isText && logoPanel) {
-      logoPanel.updateScale(itemId, newScaleOrSize);
-    }
-  };
-
-  viewer.onItemRotate = (type, itemId, newAngle) => {
-    onStateUpdate();
-    if (type === 'text' && textPanel) {
-      textPanel.updateRotation(itemId, newAngle);
-    } else if (type === 'logo' && logoPanel) {
-      logoPanel.updateRotation(itemId, newAngle);
-    }
-  };
+  viewer.onItemDrag = () => onStateUpdate('decals');
+  viewer.onItemScale = () => onStateUpdate('decals');
+  viewer.onItemRotate = () => onStateUpdate('decals');
 
   viewer.onItemDragEnd = () => {
-    onStateUpdate();
-    floatingGizmo.update();
+    onStateUpdate('decals');
     historyManager.push(state);
+    if (activeTab === 'elements' && elementsPanel) elementsPanel.render();
   };
 
   // 12. Stepper Tab Navigation Buttons
@@ -659,9 +577,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (btnMobileNext) {
     btnMobileNext.addEventListener('click', () => {
       if (activeTab === 'colors') {
-        setActiveTab('text');
-      } else if (activeTab === 'text') {
-        setActiveTab('logos');
+        setActiveTab('elements');
       } else {
         const quoteModal = new QuoteModal(viewer, state);
         quoteModal.open();
@@ -702,18 +618,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 12.1b. AI Realistic Model Generation Buttons (Desktop & Mobile)
-  const openAiGenerateModal = () => {
-    const aiModal = new AiGenerateModal(viewer, state);
-    aiModal.open();
-  };
-  const btnAiGenerate = document.getElementById('btn-ai-generate');
-  if (btnAiGenerate) {
-    btnAiGenerate.addEventListener('click', openAiGenerateModal);
-  }
-  const btnAiGenerateDesktop = document.getElementById('btn-ai-generate-desktop');
-  if (btnAiGenerateDesktop) {
-    btnAiGenerateDesktop.addEventListener('click', openAiGenerateModal);
+  // 12.1b. Mobile Export HUD button (desktop uses the sidebar footer button)
+  const btnHudExport = document.getElementById('btn-hud-export');
+  if (btnHudExport) {
+    btnHudExport.addEventListener('click', () => new ExportModal(viewer, state).open());
   }
 
   // 12.2. Close Configurator Button (Figma Frame 1876:9611 Discard Modal)
@@ -756,8 +664,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.colors.secondary = paletteCopy[3].hex;
 
       onStateUpdate();
-      floatingGizmo.update();
-      historyManager.push(state);
+        historyManager.push(state);
       renderActivePanel();
     });
   }
@@ -771,7 +678,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.selectedItemId = null;
 
     onStateUpdate();
-    floatingGizmo.update();
     historyManager.push(state);
     renderActivePanel();
   };
@@ -858,8 +764,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         state.selectedItemId = null;
         onStateUpdate();
-        floatingGizmo.update();
-        historyManager.push(state);
+            historyManager.push(state);
         renderActivePanel();
       }
     }
