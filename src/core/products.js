@@ -152,7 +152,7 @@ export const DEFAULT_PRODUCTS = [
     price: '72.00 CHF',
     sku: 'SOB-3366',
     silhouette: 'hoodie',
-    modelUrl: resolveAssetUrl('/models/sobral-3366.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-3366-v2.glb'),
     isMultiMesh: true,
     baseColor: '#181e28',
     accentColor: '#ff4400',

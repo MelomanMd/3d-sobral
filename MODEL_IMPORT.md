@@ -78,3 +78,11 @@ The original `3300__neck_rib` was a flat single-sided ribbon lying exactly on th
 ```sh
 blender --background --python scripts/rebuild_3300_neck_rib.py -- public/models/sobral-3300.glb public/models/sobral-3300-v2.glb
 ```
+
+# 3366 hoodie hood lining, neck tape and cuffs — 2026-12-03
+
+In the source model the hood lining (`3366__hood_inner`) lay within ±1 mm of the outer hood, the neck tape (`3366__neck_rib`) ran through the body panels and the sleeve ends lay on the same surface as the rib cuffs. In a contrast colour this rendered as a staircase in the hood, a broken red ring inside the neck and a dashed cuff seam. `scripts/fix_3366_hood_cuffs.py` moves only vertices: the lining to 2.5 mm inside the outer hood (along its own normals, outer layer found by a ray behind each vertex), the neck tape 1.2 mm inside the body, and the sleeve ends 1.5 mm inside the cuffs. Topology, UVs, normals and materials are unchanged; the catalog loads `sobral-3366-v2.glb`, the original stays as the script input.
+
+```sh
+blender --background --python scripts/fix_3366_hood_cuffs.py -- public/models/sobral-3366.glb public/models/sobral-3366-v2.glb
+```
