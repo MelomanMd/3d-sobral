@@ -323,12 +323,12 @@ export async function generateDraftPdf(viewer, state) {
   const texts = (state.texts || []).filter(t => t.visible && t.text?.trim());
   if (logos.length || texts.length) {
     const itemsList = [
-      ...logos.map(l => `Logo "${l.name || 'Logo'}" (${product.zones?.[l.zone]?.name || getZoneName(l.zone)})`),
+      ...logos.map(l => `Bild "${l.name || 'Bild'}" (${product.zones?.[l.zone]?.name || getZoneName(l.zone)})`),
       ...texts.map(t => `Text "${t.text}" (${product.zones?.[t.zone]?.name || getZoneName(t.zone)})`)
     ];
     writeLine(`Personalisierung: ${itemsList.join('  •  ')}`);
   } else {
-    writeLine('Personalisierung: Keine Logos oder Texte ausgewaehlt.');
+    writeLine('Personalisierung: Keine Bilder oder Texte ausgewaehlt.');
   }
 
   const pages = doc.getNumberOfPages();

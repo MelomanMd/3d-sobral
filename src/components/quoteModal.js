@@ -1,74 +1,133 @@
 import confetti from 'canvas-confetti';
-import { t } from '../core/i18n.js';
-import { ICONS } from '../core/icons.js';
-import { getClosestColorSpec, downloadProductionPdf, generateProductionPdf } from '../core/pdfExport.js';
-import { getZoneName } from '../core/textureEngine.js';
+import { downloadDraftPdf } from '../core/pdfExport.js';
+import { findColorName } from '../core/productPalettes.js';
+import { PATTERNS } from '../core/patterns.js';
+
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const SIZE_KEYS = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
 
 export class QuoteModal {
   constructor(viewer, state) {
     this.viewer = viewer;
     this.state = state;
     this.modalEl = null;
-    this.sizes = {
-      XS: 0,
-      S: 5,
-      M: 15,
-      L: 20,
-      XL: 15,
-      '2XL': 10,
-      '3XL': 2,
-      '4XL': 0
-    };
+    this.sizes = Object.fromEntries(SIZE_KEYS.map(sz => [sz, 0]));
   }
 
   getTotalQty() {
     return Object.values(this.sizes).reduce((sum, q) => sum + (parseInt(q, 10) || 0), 0);
   }
 
+  getSummaryData() {
+    const product = this.state?.activeProduct || {};
+    const title = product.name || 'SOBRAL Workwear';
+    const sku = product.articleNumber || product.sku || '';
+    const usesMaterials = !!this.viewer?.isMultiMesh;
+    const fallbackNames = { primary: 'Grundfarbe', accent: 'Akzentfarbe', collar: 'Details', secondary: 'Zusatzfarbe' };
+    const controls = usesMaterials
+      ? (this.viewer.getColorControls?.() || [])
+      : (PATTERNS.find(p => p.id === this.state?.patternId) || PATTERNS[0]).colorZones.map(id => ({
+          id,
+          name: fallbackNames[id] || id
+        }));
+
+    const colorItems = controls.map(ctrl => {
+      const hex = this.state?.colors?.[ctrl.id] || '#1D1D1B';
+      const label = findColorName(hex, product, ctrl.id) || hex;
+      return { zone: ctrl.name, hex, label };
+    });
+
+    const logoCount = (this.state?.logos || []).filter(l => l.visible !== false).length;
+    const textCount = (this.state?.texts || []).filter(t => t.visible !== false && t.text?.trim()).length;
+
+    return { title, sku, colorItems, logoCount, textCount };
+  }
+
   async open() {
     this.close();
 
-    const customer = window.SOBRAL_CUSTOMER || {
-      isLoggedIn: false,
-      name: '',
-      email: '',
-      company: ''
-    };
+    const customer = window.SOBRAL_CUSTOMER || {};
+    const summary = this.getSummaryData();
 
-    const modal = document.createElement('div');
-    modal.className = 'modal-backdrop';
-    modal.id = 'quote-modal-root';
-    modal.innerHTML = `
-      <div class="modal-card figma-quote-card" style="max-width: 520px; width: 100%; background: #ffffff; border-radius: 2px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); padding: 32px 36px 36px 36px; overflow: hidden;">
-        <div class="modal-title-group" style="margin-bottom: 24px; display: flex; align-items: flex-start; justify-content: space-between;">
-          <div>
-            <h2 class="modal-title" style="margin: 0; font-size: 20px; font-weight: 700; color: #1d1d1b; font-family: 'Neue DIN', sans-serif; letter-spacing: 0.5px;">ANGEBOT ANFORDERN</h2>
-            <p style="margin: 6px 0 0 0; font-size: 13px; color: #6b7280;">Kontaktdaten für dein individuelles Angebot.</p>
+    const backdrop = document.createElement('div');
+    backdrop.className = 'figma-draft-backdrop';
+    backdrop.id = 'quote-modal-root';
+    backdrop.innerHTML = `
+      <div class="figma-draft-card figma-quote-card quote-modal-card" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title">
+        <button type="button" class="figma-draft-close" id="btn-quote-close" title="Schließen" aria-label="Schließen">✕</button>
+        <h2 class="figma-draft-title" id="quote-modal-title">ANGEBOT ANFORDERN</h2>
+        <p class="figma-draft-subtitle" style="margin-bottom: 18px;">Unverbindliche Offerte für deine aktuelle 3D-Konfiguration.</p>
+
+        <div class="quote-summary-box">
+          <div class="quote-summary-head">
+            <span class="quote-summary-product">${escapeHtml(summary.title)}</span>
+            ${summary.sku ? `<span class="quote-summary-sku">${escapeHtml(summary.sku)}</span>` : ''}
           </div>
-          <button type="button" class="modal-close-btn" id="btn-quote-close" style="background: transparent; border: none; font-size: 24px; color: #1d1d1b; cursor: pointer; padding: 4px; line-height: 1;">
-            ✕
-          </button>
+          ${summary.colorItems.length ? `
+            <div class="quote-summary-colors">
+              ${summary.colorItems.map(c => `
+                <span class="quote-color-chip">
+                  <span class="quote-color-dot" style="background:${escapeHtml(c.hex)}"></span>
+                  <span>${escapeHtml(c.zone)}: ${escapeHtml(c.label)}</span>
+                </span>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="quote-summary-meta">
+            Personalisierung: ${summary.logoCount} ${summary.logoCount === 1 ? 'Bild' : 'Bilder'}, ${summary.textCount} ${summary.textCount === 1 ? 'Text' : 'Texte'}
+          </div>
         </div>
 
-        <form id="quote-request-form" style="display: flex; flex-direction: column; gap: 20px;">
-          <!-- E-MAIL Field -->
-          <div class="figma-field-group">
-            <label class="figma-label">E-MAIL</label>
-            <input type="email" id="quote-email" value="${customer.email || 'name@firma.ch'}" placeholder="name@firma.ch" required class="figma-input" style="height: 44px; border-radius: 2px;">
+        <form id="quote-request-form" class="quote-form">
+          <div class="quote-sizes-section">
+            <div class="quote-sizes-header">
+              <label class="figma-label">STÜCKZAHLEN PRO GRÖSSE (OPTIONAL)</label>
+              <span class="quote-total-badge">Gesamt: <b id="quote-total-qty">${this.getTotalQty()}</b> Stk.</span>
+            </div>
+            <div class="quote-sizes-grid">
+              ${SIZE_KEYS.map(sz => `
+                <div class="quote-size-cell">
+                  <label class="quote-size-label" for="quote-size-${sz}">${sz}</label>
+                  <input type="number" id="quote-size-${sz}" class="figma-input quote-size-input" data-size="${sz}" min="0" max="9999" value="${this.sizes[sz] || ''}" placeholder="0">
+                </div>
+              `).join('')}
+            </div>
           </div>
 
-          <!-- FIRMA Field -->
-          <div class="figma-field-group">
-            <label class="figma-label">FIRMA</label>
-            <input type="text" id="quote-company" value="${customer.company || 'Dein Unternehmen'}" placeholder="Dein Unternehmen" required class="figma-input" style="height: 44px; border-radius: 2px;">
+          <div class="quote-fields-grid">
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-name">ANSPRECHPARTNER *</label>
+              <input type="text" id="quote-name" value="${escapeHtml(customer.name || '')}" placeholder="Vor- und Nachname" required class="figma-input">
+            </div>
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-company">FIRMA *</label>
+              <input type="text" id="quote-company" value="${escapeHtml(customer.company || '')}" placeholder="z.B. Musterbau AG" required class="figma-input">
+            </div>
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-email">E-MAIL *</label>
+              <input type="email" id="quote-email" value="${escapeHtml(customer.email || '')}" placeholder="name@firma.ch" required class="figma-input">
+            </div>
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-phone">TELEFON (OPTIONAL)</label>
+              <input type="tel" id="quote-phone" value="${escapeHtml(customer.phone || '')}" placeholder="+41 44 000 00 00" class="figma-input">
+            </div>
           </div>
 
-          <!-- Actions: Submit & Back -->
-          <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 10px;">
-            <button type="submit" class="btn-sidebar-quote" id="btn-quote-submit" style="width: 100%; height: 44px; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; border-radius: 2px; background: #993311; color: #ffffff; border: none; cursor: pointer; font-family: 'Neue DIN', sans-serif; text-transform: uppercase;">
+          <div class="figma-field-group">
+            <label class="figma-label" for="quote-notes">BEMERKUNGEN & WÜNSCHE (OPTIONAL)</label>
+            <textarea id="quote-notes" rows="2" placeholder="z.B. Stick oder Transferdruck, Wunschtermin, sonstige Fragen..." class="figma-input quote-textarea"></textarea>
+          </div>
+
+          <div class="quote-actions">
+            <button type="submit" class="figma-btn-primary-orange" id="btn-quote-submit">
               ANGEBOT JETZT ANFORDERN
             </button>
-            <button type="button" class="btn-figma-white-action" id="btn-quote-back" style="width: 100%; height: 44px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; border-radius: 2px; border: 1px solid #d1d5db; background: #ffffff; color: #1d1d1b; cursor: pointer; font-family: 'Neue DIN', sans-serif; text-transform: uppercase;">
+            <button type="button" class="figma-btn-outline-white" id="btn-quote-back">
               ZURÜCK ZUM ENTWURF
             </button>
           </div>
@@ -76,59 +135,126 @@ export class QuoteModal {
       </div>
     `;
 
-    document.body.appendChild(modal);
-    this.modalEl = modal;
+    document.body.appendChild(backdrop);
+    this.modalEl = backdrop;
 
-    // Events
-    modal.querySelector('#btn-quote-close')?.addEventListener('click', () => this.close());
-    modal.querySelector('#btn-quote-back').addEventListener('click', () => this.close());
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) this.close();
+    backdrop.querySelector('#btn-quote-close')?.addEventListener('click', () => this.close());
+    backdrop.querySelector('#btn-quote-back')?.addEventListener('click', () => this.close());
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) this.close();
     });
 
-    const form = modal.querySelector('#quote-request-form');
+    const totalEl = backdrop.querySelector('#quote-total-qty');
+    backdrop.querySelectorAll('.quote-size-input').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const sz = e.target.dataset.size;
+        this.sizes[sz] = Math.max(0, parseInt(e.target.value, 10) || 0);
+        if (totalEl) totalEl.textContent = String(this.getTotalQty());
+      });
+    });
+
+    const form = backdrop.querySelector('#quote-request-form');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const submitBtn = form.querySelector('#btn-quote-submit');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Wird gesendet...';
+      submitBtn.textContent = 'WIRD GESENDET...';
 
-      const email = modal.querySelector('#quote-email').value;
-      const company = modal.querySelector('#quote-company').value;
+      const name = backdrop.querySelector('#quote-name').value.trim();
+      const company = backdrop.querySelector('#quote-company').value.trim();
+      const email = backdrop.querySelector('#quote-email').value.trim();
+      const phone = backdrop.querySelector('#quote-phone').value.trim();
+      const notes = backdrop.querySelector('#quote-notes').value.trim();
 
       try {
+        const quoteRef = 'SOB-OFF-' + Math.floor(100000 + Math.random() * 900000);
+        const prod = this.state?.activeProduct || {};
+        const quotePayload = {
+          quoteRef,
+          product: {
+            id: prod.id || 'sobral_worker',
+            articleNumber: prod.articleNumber || prod.sku || '',
+            name: prod.name || 'SOBRAL Workwear'
+          },
+          colors: this.state?.colors || {},
+          logos: this.state?.logos || [],
+          texts: this.state?.texts || [],
+          sizes: this.sizes,
+          totalQty: this.getTotalQty(),
+          customer: { name, company, email, phone, notes },
+          createdAt: new Date().toISOString()
+        };
+
+        const quoteUrl = window.SOBRAL_CUSTOMER?.quoteUrl || '/customizer/quote/request';
+        try {
+          await fetch(quoteUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify(quotePayload)
+          });
+        } catch (_) {
+          // Standalone dev build without backend endpoint
+        }
+
+        try {
+          const quotes = JSON.parse(localStorage.getItem('sobral_quote_requests') || '[]');
+          quotes.unshift(quotePayload);
+          localStorage.setItem('sobral_quote_requests', JSON.stringify(quotes.slice(0, 20)));
+        } catch (_) {}
+
         confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
-        this.renderSuccess(company || email);
+        this.renderSuccess({ quoteRef, company, name, email, totalQty: this.getTotalQty() });
       } catch (err) {
         console.error('Quote error:', err);
         submitBtn.disabled = false;
-        submitBtn.textContent = 'ANGEBOT JETZT ABSENDEN';
+        submitBtn.textContent = 'ANGEBOT JETZT ANFORDERN';
       }
     });
   }
 
-  renderSuccess(leadName) {
+  renderSuccess({ quoteRef, company, name, email, totalQty }) {
     if (!this.modalEl) return;
     const card = this.modalEl.querySelector('.figma-quote-card');
+    const leadLabel = company || name || email;
+    const qtyNote = totalQty > 0 ? ` (${totalQty} Stk.)` : '';
+
     card.innerHTML = `
-      <div style="padding: 40px 30px; text-align: center; background: #ffffff;">
-        <div style="width: 56px; height: 56px; background: rgba(34, 197, 94, 0.1); border: 2px solid #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; color: #22c55e; font-size: 26px;">
-          ✓
+      <button type="button" class="figma-draft-close" id="btn-success-x" title="Schließen" aria-label="Schließen">✕</button>
+      <div style="padding: 16px 8px; text-align: center;">
+        <div class="quote-success-check">✓</div>
+        <h3 class="figma-draft-title" style="margin-bottom: 6px;">VIELEN DANK!</h3>
+        <div style="font-size: 12px; font-weight: 700; color: #FF4400; margin-bottom: 12px; letter-spacing: 0.4px;">
+          REFERENZ: ${escapeHtml(quoteRef)}
         </div>
-        <h3 style="font-size: 20px; font-weight: 700; color: #1d1d1b; margin: 0 0 8px 0; font-family: 'Neue DIN', sans-serif;">
-          VIELEN DANK!
-        </h3>
-        <p style="font-size: 14px; color: #4b5563; line-height: 1.5; margin: 0 0 24px 0;">
-          Deine Anfrage für <b>${leadName}</b> wurde erfolgreich übermittelt.<br>
-          Unser Team meldet sich innerhalb von 24 Stunden mit deinem persönlichen Angebot.
+        <p class="figma-draft-subtitle" style="margin-bottom: 24px;">
+          Deine Anfrage für <b>${escapeHtml(leadLabel)}</b>${qtyNote} wurde übermittelt.
+          Wir melden uns innerhalb von 24 Stunden bei <b>${escapeHtml(email)}</b> mit deinem persönlichen Angebot.
         </p>
-        <button class="btn-figma-black-action" id="btn-success-close" style="padding: 12px 28px; border-radius: 6px; font-weight: 700; font-family: 'Neue DIN', sans-serif;">
-          ZURÜCK ZUM KONFIGURATOR
-        </button>
+        <div class="quote-actions">
+          <button type="button" class="figma-btn-primary-orange" id="btn-success-close">
+            ZURÜCK ZUM KONFIGURATOR
+          </button>
+          <button type="button" class="figma-btn-outline-white" id="btn-success-pdf">
+            ENTWURF ALS PDF HERUNTERLADEN
+          </button>
+        </div>
       </div>
     `;
 
+    card.querySelector('#btn-success-x')?.addEventListener('click', () => this.close());
     card.querySelector('#btn-success-close')?.addEventListener('click', () => this.close());
+    card.querySelector('#btn-success-pdf')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'PDF WIRD ERSTELLT...';
+      try {
+        await downloadDraftPdf(this.viewer, this.state);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ENTWURF ALS PDF HERUNTERLADEN';
+      }
+    });
   }
 
   close() {

@@ -238,16 +238,21 @@ export class ProductSwitcher {
     return filtered.map(p => {
       const isActive = p.id === activeProduct.id;
       const previewImg = p.frontPreview || (p.silhouette === 'helmet' ? resolveAssetUrl('/previews/WHE00113-front.png') : (p.silhouette === 'worker' ? resolveAssetUrl('/previews/worker-front.png') : ''));
+      const catLabel = p.category === 'outfits' ? 'Komplett-Look' : (p.categoryName || p.category || 'WORKWEAR');
+      const isWorkerPreview = p.silhouette === 'worker';
+      const isJpgPreview = /\.jpe?g(\?|$)/i.test(previewImg);
+      const imgTransform = isWorkerPreview ? 'transform: scale(1.16);' : '';
+      const imgBlend = isJpgPreview ? 'mix-blend-mode: multiply;' : '';
       return `
         <div class="product-catalog-card ${isActive ? 'is-active' : ''}" data-id="${p.id}" style="background: #ffffff; border-radius: 12px; border: ${isActive ? '2px solid #ff4400' : '1px solid #e5e7eb'}; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: relative;">
-          <div style="height: 120px; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 10px; position: relative;">
+          <div style="height: 156px; background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 8px 12px; position: relative; overflow: hidden;">
             ${isActive ? `
               <div style="position: absolute; top: 8px; right: 8px; background: #ff4400; color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px; z-index: 2; letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 1px 4px rgba(255,68,0,0.3);">
                 ✓ AKTIV IN 3D
               </div>
             ` : ''}
             ${previewImg ? `
-              <img src="${previewImg}" alt="${p.name}" style="max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.06));">
+              <img src="${previewImg}" alt="${p.name}" style="max-height: 100%; max-width: 100%; object-fit: contain; ${imgTransform} ${imgBlend} filter: drop-shadow(0 2px 5px rgba(0,0,0,0.06));">
             ` : `
               <div style="font-size: 32px; color: #cbd5e1;">👕</div>
             `}
@@ -255,11 +260,11 @@ export class ProductSwitcher {
 
           <div style="padding: 12px 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; border-top: 1px solid #f1f5f9;">
             <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
-                <span style="font-size: 10px; font-weight: 700; color: #ff4400; text-transform: uppercase; letter-spacing: 0.5px;">${p.categoryName || p.category || 'WORKWEAR'}</span>
-                <span style="font-size: 10px; color: #9ca3af; font-family: monospace;">${p.articleNumber || p.sku || ''}</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <span style="font-size: 10px; font-weight: 700; color: #ff4400; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;">${catLabel}</span>
+                <span style="font-size: 10px; color: #9ca3af; font-family: monospace; white-space: nowrap; flex-shrink: 0;">${p.articleNumber || p.sku || ''}</span>
               </div>
-              <h3 style="font-size: 13px; font-weight: 700; color: #1d1d1b; margin: 0; line-height: 1.25; font-family: 'Neue DIN', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 32px;">${p.name}</h3>
+              <h3 style="font-size: 13px; font-weight: 700; color: #1d1d1b; margin: 0; line-height: 1.3; font-family: 'Neue DIN', sans-serif; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 34px;">${p.name}</h3>
             </div>
 
             <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">

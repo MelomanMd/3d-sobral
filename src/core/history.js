@@ -14,6 +14,13 @@ export class HistoryManager {
     this.notifyChange();
   }
 
+  reset(initialState) {
+    this.undoStack = [];
+    this.redoStack = [];
+    this.currentSnapshot = this.clone(initialState);
+    this.notifyChange();
+  }
+
   // Shallow-structural snapshot: preserves immutable string references (like logo data URLs)
   // and product catalog descriptor instead of serializing megabytes on every click.
   clone(state) {
@@ -29,14 +36,16 @@ export class HistoryManager {
   statesEqual(a, b) {
     if (a === b) return true;
     if (!a || !b) return false;
-    if (a.activeProduct?.id !== b.activeProduct?.id || a.patternId !== b.patternId || a.selectedItemId !== b.selectedItemId) {
+    if (a.activeProduct?.id !== b.activeProduct?.id || a.patternId !== b.patternId) {
       return false;
     }
     const aColors = a.colors || {};
     const bColors = b.colors || {};
     const colorKeys = new Set([...Object.keys(aColors), ...Object.keys(bColors)]);
     for (const k of colorKeys) {
-      if (aColors[k] !== bColors[k]) return false;
+      if (String(aColors[k] || '').toLowerCase() !== String(bColors[k] || '').toLowerCase()) {
+        return false;
+      }
     }
     const itemsEqual = (arr1 = [], arr2 = []) => {
       if (arr1.length !== arr2.length) return false;

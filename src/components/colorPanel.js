@@ -214,6 +214,9 @@ export class ColorPanel {
         const hex = btn.dataset.hex;
         const name = btn.dataset.name;
         this.activeZone = zone;
+        if ((this.state.colors[zone] || '').toLowerCase() === (hex || '').toLowerCase()) {
+          return;
+        }
         this.state.colors[zone] = hex;
 
         const card = btn.closest('.figma-outfit-card');

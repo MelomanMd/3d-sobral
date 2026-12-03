@@ -39,7 +39,7 @@ let state = {
       src: getLogoDataUrl(DEFAULT_LOGOS[0]),
       targetArticle: 'primary',
       zone: 'chest_left',
-      scale: 0.45,
+      scale: 0.4,
       rotation: 0,
       opacity: 1.0,
       tint: 'original',
@@ -53,7 +53,7 @@ let state = {
       src: getLogoDataUrl(DEFAULT_LOGOS[0]),
       targetArticle: 'primary',
       zone: 'back_center',
-      scale: 0.9,
+      scale: 0.82,
       rotation: 0,
       opacity: 1.0,
       tint: 'original',
@@ -231,6 +231,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const requestedProdId = urlParams.get('product') || 'sobral_worker';
   const initialProd = (requestedProdId && catalog.getProductById(requestedProdId)) || catalog.getActiveProduct() || DEFAULT_PRODUCTS[0];
+  if (initialProd?.id) {
+    catalog.activeProductId = initialProd.id;
+  }
   state.activeProduct = initialProd;
   state.silhouette = initialProd.silhouette || 'tshirt';
   state.patternId = initialProd.patternId || 'raglan_shoulder';
@@ -330,18 +333,47 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (prod.zones) {
       const validZones = Object.keys(prod.zones);
       const defaultZone = prod.zones['chest_left'] ? 'chest_left' : (prod.zones['chest_center'] ? 'chest_center' : validZones[0]);
-      (state.logos || []).forEach(logo => {
-        if (!validZones.includes(logo.zone)) {
-          logo.zone = defaultZone;
-          logo.offsetX = 0;
-          logo.offsetY = 0;
+      const ZONE_FALLBACKS = {
+        chest_left: ['chest_left', 'leg_left', 'front', 'crown', 'chest_center', 'chest_right'],
+        chest_right: ['chest_right', 'leg_right', 'side_right', 'side', 'chest_center', 'chest_left'],
+        chest_center: ['chest_center', 'front', 'crown', 'leg_left', 'chest_left'],
+        back_center: ['back_center', 'back', 'back_pocket', 'back_top', 'hood', 'side'],
+        back_top: ['back_top', 'back_center', 'back', 'back_pocket', 'hood', 'side'],
+        hood: ['hood', 'back_top', 'back_center', 'back', 'back_pocket'],
+        sleeve_left: ['sleeve_left', 'side_left', 'side', 'leg_left', 'chest_left'],
+        sleeve_right: ['sleeve_right', 'side_right', 'side', 'leg_right', 'chest_right'],
+        leg_left: ['chest_left', 'front', 'crown', 'sleeve_left', 'chest_center'],
+        leg_right: ['chest_right', 'side_right', 'side', 'sleeve_right', 'chest_center'],
+        back_pocket: ['back_center', 'back', 'back_top', 'side', 'chest_center'],
+        front: ['chest_left', 'chest_center', 'crown', 'leg_left'],
+        side: ['back_center', 'back', 'back_pocket', 'sleeve_left', 'side_left', 'chest_right'],
+        crown: ['chest_left', 'chest_center', 'front', 'leg_left'],
+        side_left: ['sleeve_left', 'side', 'leg_left', 'chest_left'],
+        side_right: ['sleeve_right', 'side', 'leg_right', 'chest_right'],
+        back: ['back_center', 'back_pocket', 'back_top', 'side'],
+        helmet_front: ['crown', 'front', 'chest_left', 'leg_left'],
+        helmet_back: ['back', 'back_center', 'back_pocket', 'side'],
+        trousers_thigh_left: ['leg_left', 'chest_left', 'front', 'crown'],
+        trousers_thigh_right: ['leg_right', 'chest_right', 'side_right', 'side']
+      };
+
+      const items = [...(state.logos || []), ...(state.texts || [])];
+      const usedZones = new Set(items.filter(item => validZones.includes(item.zone)).map(item => item.zone));
+      const pickMappedZone = (oldZone) => {
+        const candidates = [...(ZONE_FALLBACKS[oldZone] || []), defaultZone, ...validZones];
+        const unused = candidates.find(z => validZones.includes(z) && !usedZones.has(z));
+        if (unused) {
+          usedZones.add(unused);
+          return unused;
         }
-      });
-      (state.texts || []).forEach(text => {
-        if (!validZones.includes(text.zone)) {
-          text.zone = defaultZone;
-          text.offsetX = 0;
-          text.offsetY = 0;
+        return candidates.find(z => validZones.includes(z)) || defaultZone;
+      };
+
+      items.forEach(item => {
+        if (!validZones.includes(item.zone)) {
+          item.zone = pickMappedZone(item.zone);
+          item.offsetX = 0;
+          item.offsetY = 0;
         }
       });
     }
@@ -396,7 +428,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     setActiveTab('colors');
-    historyManager.push(state);
+    clearTimeout(historyDebounce);
+    historyManager.reset(state);
   };
 
   window.appSwitchProduct = onProductSwitched;
@@ -426,8 +459,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     onStateUpdate('decals');
   }
 
+  let historyDebounce = null;
+  const commitHistoryNow = () => {
+    clearTimeout(historyDebounce);
+    historyManager.push(state);
+  };
+
   const historyManager = new HistoryManager(state, (restoredState) => {
-    state = restoredState;
+    clearTimeout(historyDebounce);
+    Object.assign(state, restoredState);
     onStateUpdate();
     renderActivePanel();
   });
@@ -454,7 +494,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       pendingUpdateReason = null;
 
       const isMultiMesh = !!viewer?.isMultiMesh;
-      const needsTextureRender = !isMultiMesh || currentReason === 'all' || currentReason === 'texture';
+      const needsTextureRender = !isMultiMesh || currentReason === 'texture';
       const needsDecals = currentReason === 'all' || currentReason === 'decals';
 
       if (needsTextureRender) {
@@ -480,7 +520,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   };
 
-  let historyDebounce = null;
   const onStateChange = (reason = 'all') => {
     onStateUpdate(reason);
     clearTimeout(historyDebounce);
@@ -514,7 +553,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (subTitle) subTitle.textContent = '1 / 2 · Produkte und Farben wählen';
     } else if (tabName === 'elements') {
       if (mainTitle) mainTitle.textContent = isMobile ? 'DEINE ELEMENTE' : productTitle;
-      if (subTitle) subTitle.textContent = '2 / 2 · Texte und Logos platzieren';
+      if (subTitle) subTitle.textContent = '2 / 2 · Texte und Bilder platzieren';
     }
 
     renderActivePanel();
@@ -561,7 +600,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   viewer.onItemDragEnd = () => {
     onStateUpdate('decals');
-    historyManager.push(state);
+    commitHistoryNow();
     if (activeTab === 'elements' && elementsPanel) elementsPanel.render();
   };
 
@@ -664,7 +703,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.colors.secondary = paletteCopy[3].hex;
 
       onStateUpdate();
-        historyManager.push(state);
+      commitHistoryNow();
       renderActivePanel();
     });
   }
@@ -678,7 +717,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.selectedItemId = null;
 
     onStateUpdate();
-    historyManager.push(state);
+    commitHistoryNow();
     renderActivePanel();
   };
 
@@ -764,7 +803,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         state.selectedItemId = null;
         onStateUpdate();
-            historyManager.push(state);
+        commitHistoryNow();
         renderActivePanel();
       }
     }

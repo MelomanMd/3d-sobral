@@ -45,6 +45,7 @@ export const DEFAULT_PRODUCTS = [
   },
   {
     id: 'sobral_3300',
+    smoothDecalNormals: true,
     articleNumber: '3300',
     name: 'SOBRAL T-Shirt (3300)',
     category: 'tops',
@@ -143,6 +144,7 @@ export const DEFAULT_PRODUCTS = [
   },
   {
     id: 'sobral_3366',
+    smoothDecalNormals: true,
     articleNumber: '3366',
     name: 'SOBRAL Sweatjacke Kapuze (3366)',
     category: 'outerwear',
@@ -230,7 +232,7 @@ export const DEFAULT_PRODUCTS = [
     zones: {
       leg_left: { name: 'Linke Schenkeltasche', isFront: true, defaultScale: 0.7, rayOrigin: [0.09, 0.14, 0.4], rayDir: [0, 0, -1] },
       leg_right: { name: 'Rechte Schenkeltasche', isFront: true, defaultScale: 0.7, rayOrigin: [-0.09, 0.14, 0.4], rayDir: [0, 0, -1] },
-      back_pocket: { name: 'Gesässtasche', isFront: false, defaultScale: 0.7, rayOrigin: [0.10, 0.28, -0.4], rayDir: [0, 0, 1] }
+      back_pocket: { name: 'Gesässtasche', isFront: false, defaultScale: 0.45, rayOrigin: [0.075, 0.27, -0.4], rayDir: [0, 0, 1] }
     }
   },
   {
@@ -288,10 +290,10 @@ export const DEFAULT_PRODUCTS = [
     comparisonPhoto: resolveAssetUrl('/previews/WHE00113-fotovergleich.png'),
     materialRoles: ['shell_primary', 'emboss_white', 'hardware_black', 'hardware_orange', 'strap_webbing', 'liner_eps', 'clips_nylon'],
     zones: {
-      crown: { name: 'Front Stirnplatte', isFront: true, defaultScale: 0.8, rayOrigin: [0.0, 0.24, 0.4], rayDir: [0, 0, -1], targetMesh: 'OuterShell' },
-      side_left: { name: 'Linke Seite', isFront: true, defaultScale: 0.6, rayOrigin: [0.35, 0.25, 0.0], rayDir: [-1, 0, 0], targetMesh: 'OuterShell' },
-      side_right: { name: 'Rechte Seite', isFront: true, defaultScale: 0.6, rayOrigin: [-0.35, 0.25, 0.0], rayDir: [1, 0, 0], targetMesh: 'OuterShell' },
-      back: { name: 'Hinterkopf', isFront: false, defaultScale: 0.7, rayOrigin: [0.0, 0.24, -0.4], rayDir: [0, 0, 1], targetMesh: 'OuterShell' }
+      crown: { name: 'Front Stirnplatte', isFront: true, defaultScale: 0.65, rayOrigin: [0.0, 0.24, 0.4], rayDir: [0, 0, -1], targetMesh: 'OuterShell' },
+      side_left: { name: 'Linke Seite', isFront: true, defaultScale: 0.55, rayOrigin: [0.35, 0.25, 0.0], rayDir: [-1, 0, 0], targetMesh: 'OuterShell' },
+      side_right: { name: 'Rechte Seite', isFront: true, defaultScale: 0.55, rayOrigin: [-0.35, 0.25, 0.0], rayDir: [1, 0, 0], targetMesh: 'OuterShell' },
+      back: { name: 'Hinterkopf', isFront: false, defaultScale: 0.45, rayOrigin: [0.0, 0.24, -0.4], rayDir: [0, 0, 1], targetMesh: 'OuterShell' }
     }
   },
   {
@@ -322,15 +324,16 @@ export const DEFAULT_PRODUCTS = [
     leftPreview: resolveAssetUrl('/previews/worker-side.png'),
     rightPreview: resolveAssetUrl('/previews/worker-side.png'),
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    smoothDecalNormals: true,
     zones: {
       crown: { name: 'Schutzhelm Front (KASK)', isFront: true, defaultScale: 0.22, rayOrigin: [0.0, 0.375, 0.35], rayDir: [0, 0, -1], targetMesh: 'worker_helmet' },
       helmet_back: { name: 'Schutzhelm Hinten', isFront: false, defaultScale: 0.25, rayOrigin: [0.0, 0.370, -0.35], rayDir: [0, 0, 1], targetMesh: 'worker_helmet' },
       helmet_left: { name: 'Schutzhelm Links', isFront: true, defaultScale: 0.22, rayOrigin: [0.35, 0.375, 0.005], rayDir: [-1, 0, 0], targetMesh: 'worker_helmet' },
       helmet_right: { name: 'Schutzhelm Rechts', isFront: true, defaultScale: 0.22, rayOrigin: [-0.35, 0.375, 0.005], rayDir: [1, 0, 0], targetMesh: 'worker_helmet' },
-      chest_center: { name: 'Brustmitte (Jacke)', isFront: true, defaultScale: 0.85, rayOrigin: [0.0, 0.12, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
-      chest_left: { name: 'Linke Brust (Logo)', isFront: true, defaultScale: 0.95, rayOrigin: [0.038, 0.11, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
+      chest_center: { name: 'Brustmitte (Jacke)', isFront: true, defaultScale: 0.78, rayOrigin: [0.0, 0.175, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
+      chest_left: { name: 'Linke Brust (Logo)', isFront: true, defaultScale: 0.60, rayOrigin: [0.030, 0.218, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
       chest_right: { name: 'Rechte Brust', isFront: true, defaultScale: 0.55, rayOrigin: [-0.06, 0.14, 0.5], rayDir: [0.05, 0, -1], targetMesh: 'worker_fabric_primary' },
-      back_center: { name: 'Rückenprint (Jacke)', isFront: false, defaultScale: 0.95, rayOrigin: [0.0, 0.12, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
+      back_center: { name: 'Rückenprint (Jacke)', isFront: false, defaultScale: 0.82, rayOrigin: [0.0, 0.165, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
       sleeve_left: { name: 'Linker Ärmel (Jacke)', isFront: true, defaultScale: 0.50, rayOrigin: [0.18, 0.15, 0.0], rayDir: [-1, 0, 0], targetMesh: 'worker_fabric_primary' },
       sleeve_right: { name: 'Rechter Ärmel (Jacke)', isFront: true, defaultScale: 0.50, rayOrigin: [-0.18, 0.15, 0.0], rayDir: [1, 0, 0], targetMesh: 'worker_fabric_primary' },
       thigh_left: { name: 'Linkes Hosenbein (Front)', isFront: true, defaultScale: 0.60, rayOrigin: [0.05, -0.08, 0.4], rayDir: [0, 0, -1], targetMesh: 'worker_trousers' },
@@ -346,6 +349,9 @@ export const DEFAULT_PRODUCTS = [
 for (const product of DEFAULT_PRODUCTS) {
   if (product.modelUrl.includes('-klein.glb')) {
     product.colorMaterials = { primary: [product.silhouette === 'helmet' ? 'helm' : 'Material_0'] };
+    if (product.silhouette !== 'helmet') {
+      product.smoothDecalNormals = true;
+    }
   }
 }
 
@@ -378,6 +384,13 @@ DEFAULT_PRODUCTS.push(
     sku: 'HAKRO-POLO',
     price: 'Auf Anfrage',
     silhouette: 'polo',
+    baseColor: '#284282',
+    colors: {
+      primary: '#284282',
+      accent: '#ff4400',
+      collar: '#284282',
+      secondary: '#ffffff'
+    },
     frontPreview: resolveAssetUrl('/previews/hakro-polo-front.png'),
     modelUrl: resolveAssetUrl('/models/sobral-hakro-polo-klein.glb')
   })
@@ -385,18 +398,20 @@ DEFAULT_PRODUCTS.push(
 
 // Figure scans split into the worker mannequin's mesh roles by
 // scripts/build_scan_figure.py, so they use the same colouring and decal logic.
-const scanZones = ({ helmet = false, helmetScale = 1, helmetLift = 0 } = {}) => ({
+const scanZones = ({ helmet = false, helmetScale = 1, helmetLift = 0, chestCenter = true } = {}) => ({
   ...(helmet ? {
     helmet_front: { name: 'Vorne (Stirn)', isFront: true, defaultScale: 0.7 * helmetScale, rayOrigin: [0.0, 0.385 + helmetLift, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_helmet' },
     helmet_back: { name: 'Hinten (Nacken)', isFront: false, defaultScale: 0.7 * helmetScale, rayOrigin: [0.0, 0.38 + helmetLift, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_helmet' },
     helmet_left: { name: 'Links', isFront: true, defaultScale: 0.6 * helmetScale, rayOrigin: [0.5, 0.38 + helmetLift, 0.0], rayDir: [-1, 0, 0], targetMesh: 'worker_helmet' },
     helmet_right: { name: 'Rechts', isFront: true, defaultScale: 0.6 * helmetScale, rayOrigin: [-0.5, 0.38 + helmetLift, 0.0], rayDir: [1, 0, 0], targetMesh: 'worker_helmet' }
   } : {}),
-  chest_left: { name: 'Linke Brust (Logo)', isFront: true, defaultScale: 0.95, rayOrigin: [0.045, 0.2, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
-  chest_right: { name: 'Rechte Brust', isFront: true, defaultScale: 0.55, rayOrigin: [-0.045, 0.2, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
-  chest_center: { name: 'Brustmitte', isFront: true, defaultScale: 0.85, rayOrigin: [0.0, 0.18, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
-  back_top: { name: 'Rücken oben', isFront: false, defaultScale: 0.8, rayOrigin: [0.0, 0.23, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
-  back_center: { name: 'Rücken groß', isFront: false, defaultScale: 0.95, rayOrigin: [0.0, 0.15, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
+  chest_left: { name: 'Linke Brust (Logo)', isFront: true, defaultScale: 0.65, rayOrigin: [0.052, 0.222, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
+  chest_right: { name: 'Rechte Brust', isFront: true, defaultScale: 0.55, rayOrigin: [-0.052, 0.222, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' },
+  ...(chestCenter ? {
+    chest_center: { name: 'Brustmitte', isFront: true, defaultScale: 0.85, rayOrigin: [0.0, 0.18, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_fabric_primary' }
+  } : {}),
+  back_top: { name: 'Rücken oben', isFront: false, defaultScale: 0.75, rayOrigin: [0.0, 0.22, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
+  back_center: { name: 'Rücken groß', isFront: false, defaultScale: 0.80, rayOrigin: [0.0, 0.165, -0.5], rayDir: [0, 0, 1], targetMesh: 'worker_fabric_primary' },
   sleeve_left: { name: 'Ärmel links', isFront: true, defaultScale: 0.5, rayOrigin: [0.5, 0.16, 0.0], rayDir: [-1, 0, 0], targetMesh: 'worker_fabric_primary' },
   sleeve_right: { name: 'Ärmel rechts', isFront: true, defaultScale: 0.5, rayOrigin: [-0.5, 0.16, 0.0], rayDir: [1, 0, 0], targetMesh: 'worker_fabric_primary' },
   trousers_thigh_left: { name: 'Oberschenkel links', isFront: true, defaultScale: 0.6, rayOrigin: [0.045, -0.07, 0.5], rayDir: [0, 0, -1], targetMesh: 'worker_trousers' },
@@ -428,17 +443,39 @@ DEFAULT_PRODUCTS.push(
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
     outfitNames: { helmet: 'Mütze' },
-    outfitBrands: { helmet: 'Strickmütze', primary: 'Arbeitsjacke mit Kapuze', trousers: 'Arbeitshose mit Holstertaschen', boots: 'Sicherheitsschuh' },
+    outfitBrands: {
+      helmet: 'Helly Hansen · Classic Wool Beanie',
+      primary: 'Helly Hansen · Oxford Winter-Softshelljacke',
+      trousers: 'Helly Hansen · OXFORD 4X Arbeitshose',
+      boots: 'Helly Hansen · Kensington MXR Mid BOA S7S'
+    },
     colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#3E4B3C', trousers: '#3E4B3C', boots: '#1D1D1B' },
     palettes: {
-      helmet: [{ name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Marineblau', hex: '#121624' }, { name: 'Grau', hex: '#5A6069' },
-        { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Sobral Orange', hex: '#FF4400' }, { name: 'Rot', hex: '#B82934' }],
-      primary: [{ name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Waldgrün', hex: '#2D4436' }, { name: 'Schwarz', hex: '#1D1D1B' },
-        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Grau', hex: '#6E747C' }, { name: 'Rot', hex: '#B82934' }],
-      trousers: [{ name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Waldgrün', hex: '#2D4436' }, { name: 'Schwarz', hex: '#1D1D1B' },
-        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Grau', hex: '#6E747C' }, { name: 'Nougat', hex: '#7D6246' }]
+      helmet: [
+        { name: 'Schwarz', hex: '#1D1D1B' },
+        { name: 'Marineblau', hex: '#1C1F24' },
+        { name: 'Dunkelgrau', hex: '#49494D' }
+      ],
+      primary: [
+        { name: 'Spruce (474)', hex: '#3E4B3C' },
+        { name: 'Marineblau / Steinblau', hex: '#242939' },
+        { name: 'Marineblau', hex: '#1F2A3C' },
+        { name: 'Schwarz / Bony', hex: '#323232' },
+        { name: 'Schwarz', hex: '#1D1D1B' }
+      ],
+      trousers: [
+        { name: 'Spruce (474)', hex: '#3E4B3C' },
+        { name: 'Marineblau', hex: '#2D2F36' },
+        { name: 'Saddle (Braun)', hex: '#4E3C26' },
+        { name: 'Ebony (Anthrazit)', hex: '#3B3D40' },
+        { name: 'Schwarz / Bony', hex: '#2D2D2D' },
+        { name: 'Schwarz', hex: '#1D1D1B' }
+      ],
+      boots: [
+        { name: 'Schwarz', hex: '#1D1D1B' }
+      ]
     },
-    zones: scanZones({ helmet: true })
+    zones: scanZones({ helmet: true, chestCenter: false })
   }),
   scanFigure(workerTemplate, {
     id: 'sobral_scan_strassenbau',
@@ -450,13 +487,34 @@ DEFAULT_PRODUCTS.push(
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile.glb'),
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
-    outfitBrands: { helmet: 'KASK · Schutzhelm', primary: 'Warnschutzjacke', trousers: 'Warnschutzhose', boots: 'Sicherheitsschuh S3' },
+    outfitBrands: {
+      helmet: 'KASK · PRIMERO AIR HI VIZ',
+      primary: 'Sioen · Jacke QRUX (High-Vis)',
+      trousers: 'Sioen · Hose BEAQON (High-Vis)',
+      boots: 'Lowa / Elten · RENEGADE Work'
+    },
     colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', trousers: '#E4F21C', boots: '#1D1D1B' },
     palettes: {
-      primary: [{ name: 'Warn-Gelb', hex: '#E4F21C' }, { name: 'Warn-Orange', hex: '#FF6A1F' }, { name: 'Warn-Rot', hex: '#E5262B' },
-        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Grau', hex: '#5A6069' }],
-      trousers: [{ name: 'Warn-Gelb', hex: '#E4F21C' }, { name: 'Warn-Orange', hex: '#FF6A1F' }, { name: 'Warn-Rot', hex: '#E5262B' },
-        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Grau', hex: '#5A6069' }]
+      helmet: [
+        { name: 'Orange Fluo', hex: '#FF6B00' },
+        { name: 'Yellow Fluo', hex: '#E4F21C' },
+        { name: 'Weiss', hex: '#F5F6F7' }
+      ],
+      primary: [
+        { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C' },
+        { name: 'Leuchtgelb / Schwarz', hex: '#EDF801' },
+        { name: 'Leuchtorange / Marineblau', hex: '#FE5500' },
+        { name: 'Leuchtrot / Schwarz', hex: '#FD062B' }
+      ],
+      trousers: [
+        { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C' },
+        { name: 'Leuchtgelb / Schwarz', hex: '#D5E80C' },
+        { name: 'Leuchtorange / Marineblau', hex: '#FF6D32' },
+        { name: 'Leuchtrot / Schwarz', hex: '#FE3F45' }
+      ],
+      boots: [
+        { name: 'Schwarz', hex: '#1D1D1B' }
+      ]
     },
     zones: scanZones({ helmet: true })
   }),
@@ -472,18 +530,47 @@ DEFAULT_PRODUCTS.push(
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
     outfitNames: { helmet: 'Kappe' },
-    outfitBrands: { helmet: 'Basecap', primary: 'Softshelljacke mit Kapuze', trousers: 'Arbeitshose mit Holstertaschen', boots: 'Sicherheitsschuh' },
+    outfitBrands: {
+      helmet: 'Carhartt · Twill Mesh-Back Cap',
+      primary: 'Blåkläder · Funktionsjacke 4890',
+      trousers: 'Blåkläder · Arbeitshose 1751',
+      boots: 'Elten · ANTONIO ESD S3S'
+    },
     colors: { ...workerTemplate.colors, helmet: '#6E747C', primary: '#1A2232', trousers: '#1A2232', boots: '#1D1D1B' },
     palettes: {
-      helmet: [{ name: 'Grau', hex: '#6E747C' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Marineblau', hex: '#121624' },
-        { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Sobral Orange', hex: '#FF4400' }, { name: 'Rot', hex: '#B82934' }],
-      primary: [{ name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Dunkelgrau', hex: '#4A5058' },
-        { name: 'Grau', hex: '#6E747C' }, { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Royalblau', hex: '#24489A' }, { name: 'Rot', hex: '#B82934' }],
-      trousers: [{ name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Dunkelgrau', hex: '#4A5058' },
-        { name: 'Grau', hex: '#6E747C' }, { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Royalblau', hex: '#24489A' }]
+      helmet: [
+        { name: 'APH Asphalt', hex: '#6E747C' },
+        { name: 'N04 Black', hex: '#1D1D1B' }
+      ],
+      primary: [
+        { name: 'Dunkel Marineblau / Schwarz', hex: '#1A2232' },
+        { name: 'Schwarz (9900)', hex: '#1D1D1B' },
+        { name: 'Dunkelgrau / Schwarz (9899)', hex: '#3F454E' },
+        { name: 'Grau / Schwarz (9699)', hex: '#747785' },
+        { name: 'Schwarz / Grau (9994)', hex: '#28272C' },
+        { name: 'Weiss / Dunkelgrau (1098)', hex: '#DDDCE1' },
+        { name: 'Olivegrün / Schwarz', hex: '#4B5343' },
+        { name: 'Schwarz / Kornblumenblau', hex: '#284282' },
+        { name: 'Schwarz / Rot (9956)', hex: '#B82934' },
+        { name: 'Schwarz / High-Vis Rot', hex: '#DC2626' },
+        { name: 'Schwarz / Gelb (9933)', hex: '#F5CE32' },
+        { name: 'Dunkel Marineblau / High-Vis Gelb', hex: '#243B55' }
+      ],
+      trousers: [
+        { name: 'Marineblau (8600)', hex: '#1A2232' },
+        { name: 'Marineblau / Schwarz (8999)', hex: '#2E3035' },
+        { name: 'Schwarz (9900)', hex: '#1D1D1B' },
+        { name: 'Grau (9600)', hex: '#5A6069' },
+        { name: 'Waldgrün / Schwarz', hex: '#2D4436' },
+        { name: 'Kornblau / Schwarz', hex: '#314678' },
+        { name: 'Nougat / Schwarz', hex: '#7D6246' }
+      ],
+      boots: [
+        { name: 'Schwarz', hex: '#1D1D1B' }
+      ]
     },
     // The cap is smaller than a helmet and its crown sits above the brim.
-    zones: scanZones({ helmet: true, helmetScale: 0.4, helmetLift: 0.012 })
+    zones: scanZones({ helmet: true, helmetScale: 0.4, helmetLift: 0.012, chestCenter: false })
   }),
   scanFigure(workerTemplate, {
     id: 'sobral_scan_schreiner',
@@ -496,20 +583,49 @@ DEFAULT_PRODUCTS.push(
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
     outfitNames: { helmet: 'Kappe' },
-    outfitBrands: { helmet: 'Basecap', primary: 'Kapuzenjacke / Weste', trousers: 'Arbeitshose mit Holstertaschen', boots: 'Sicherheitsschuh' },
+    outfitBrands: {
+      helmet: 'Yupoong · Flexfit 6506',
+      primary: 'FHB · JUSTUS Softshellweste',
+      trousers: 'FHB · MAXI Zunfthose elastisch',
+      boots: 'Elten · Terence S3'
+    },
     colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#1D1D1B', trousers: '#1D1D1B', boots: '#1D1D1B' },
     palettes: {
       helmet: [
-        { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Beige / Sand', hex: '#B89B72' }, { name: 'Dunkelbraun', hex: '#4A3B32' },
-        { name: 'Marineblau', hex: '#121624' }, { name: 'Grau', hex: '#5A6069' }, { name: 'Sobral Orange', hex: '#FF4400' }
+        { name: 'Schwarz', hex: '#1D1D1B' },
+        { name: 'Schwarz / Weiss', hex: '#2C292C' },
+        { name: 'Charcoal', hex: '#5A6069' },
+        { name: 'Charcoal / Weiss', hex: '#7A7E85' },
+        { name: 'Weiss', hex: '#F5F6F7' },
+        { name: 'Khaki', hex: '#9C9076' },
+        { name: 'Braun / Khaki', hex: '#76635C' },
+        { name: 'Braun / Graubraun', hex: '#4B4F3C' },
+        { name: 'Navy', hex: '#2A3A54' },
+        { name: 'Dark Navy / Navy', hex: '#1E2430' },
+        { name: 'Navy / Weiss', hex: '#475167' },
+        { name: 'Kobaltblau', hex: '#28609A' },
+        { name: 'Rot', hex: '#D92B3A' },
+        { name: 'Rot / Weiss', hex: '#DE4554' },
+        { name: 'Neon Orange', hex: '#FF6B1A' },
+        { name: 'Neon Gelb', hex: '#D9E546' }
       ],
       primary: [
-        { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Beige / Sand', hex: '#B89B72' }, { name: 'Nougat / Braun', hex: '#7D6246' },
-        { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Marineblau', hex: '#1A2232' }, { name: 'Olivegrün', hex: '#3E4B3C' }, { name: 'Rot', hex: '#B82934' }
+        { name: 'Schwarz / Schwarz', hex: '#1D1D1B' },
+        { name: 'Beige / Schwarz', hex: '#B89B72' },
+        { name: 'Anthrazit / Schwarz', hex: '#3B4048' },
+        { name: 'Grau / Schwarz', hex: '#5C6D74' },
+        { name: 'Weiss / Anthrazit', hex: '#E8EAED' },
+        { name: 'Marine / Schwarz', hex: '#1A2232' },
+        { name: 'Royalblau / Schwarz', hex: '#24489A' },
+        { name: 'Grün / Schwarz', hex: '#225937' },
+        { name: 'Oliv / Schwarz', hex: '#3E4B3C' },
+        { name: 'Rot / Schwarz', hex: '#B82934' }
       ],
       trousers: [
-        { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Beige / Sand', hex: '#B89B72' }, { name: 'Nougat / Braun', hex: '#7D6246' },
-        { name: 'Dunkelgrau', hex: '#4A5058' }, { name: 'Marineblau', hex: '#1A2232' }, { name: 'Olivegrün', hex: '#3E4B3C' }
+        { name: 'Schwarz', hex: '#1D1D1B' }
+      ],
+      boots: [
+        { name: 'Schwarz', hex: '#1D1D1B' }
       ]
     },
     zones: scanZones({ helmet: true, helmetScale: 0.4, helmetLift: 0.012 })
@@ -524,20 +640,52 @@ DEFAULT_PRODUCTS.push(
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-elektriker-mobile.glb'),
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
-    outfitBrands: { helmet: 'KASK · Schutzhelm', primary: 'Softshelljacke mit Kapuze', trousers: 'Arbeitshose zweifarbig', boots: 'Sicherheitsschuh' },
+    outfitBrands: {
+      helmet: 'KASK · PRIMERO AIR EN 397',
+      primary: 'FHB · ADRIAN Winterjacke',
+      trousers: 'FHB · LEO Arbeitshose elastisch',
+      boots: 'Lowa / Elten · RENEGADE Work'
+    },
     colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#1A2232', trousers: '#4A5058', boots: '#1D1D1B' },
     palettes: {
       helmet: [
-        { name: 'Sobral Orange', hex: '#FF6B00' }, { name: 'Weiß', hex: '#EBEBEB' }, { name: 'Gelb', hex: '#F0C300' },
-        { name: 'Blau', hex: '#1B5B9E' }, { name: 'Rot', hex: '#C22328' }, { name: 'Schwarz', hex: '#1D1D1B' }
+        { name: 'Orange', hex: '#FF6B00' },
+        { name: 'Weiss', hex: '#EBEBEB' },
+        { name: 'Gelb', hex: '#F0C300' },
+        { name: 'Blau', hex: '#1B5B9E' },
+        { name: 'Royal', hex: '#21409A' },
+        { name: 'Rot', hex: '#C22328' },
+        { name: 'Grün', hex: '#1E5E1E' },
+        { name: 'Britisch-Grün', hex: '#1D3B2A' },
+        { name: 'Anthrazit', hex: '#3B4048' },
+        { name: 'Light-Grey', hex: '#B8BDC4' }
       ],
       primary: [
-        { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' }, { name: 'Dunkelgrau', hex: '#4A5058' },
-        { name: 'Grau', hex: '#6E747C' }, { name: 'Royalblau', hex: '#24489A' }, { name: 'Rot', hex: '#B82934' }, { name: 'Olivegrün', hex: '#3E4B3C' }
+        { name: 'Marine / Schwarz', hex: '#1A2232' },
+        { name: 'Grau / Schwarz', hex: '#5C6D74' },
+        { name: 'Schwarz', hex: '#1D1D1B' },
+        { name: 'Anthrazit / Schwarz', hex: '#2F353D' },
+        { name: 'Weiss / Anthrazit', hex: '#E8EAED' },
+        { name: 'Beige / Schwarz', hex: '#B89B72' },
+        { name: 'Royalblau / Schwarz', hex: '#24489A' },
+        { name: 'Grün / Schwarz', hex: '#225937' },
+        { name: 'Oliv / Schwarz', hex: '#3E4B3C' },
+        { name: 'Rot / Schwarz', hex: '#B82934' }
       ],
       trousers: [
-        { name: 'Dunkelgrau / Schwarz', hex: '#4A5058' }, { name: 'Marineblau', hex: '#1A2232' }, { name: 'Schwarz', hex: '#1D1D1B' },
-        { name: 'Grau', hex: '#6E747C' }, { name: 'Royalblau', hex: '#24489A' }
+        { name: 'Grau / Schwarz', hex: '#4A5058' },
+        { name: 'Marine / Schwarz', hex: '#1A2232' },
+        { name: 'Schwarz', hex: '#1D1D1B' },
+        { name: 'Anthrazit / Schwarz', hex: '#2F353D' },
+        { name: 'Weiss / Anthrazit', hex: '#E8EAED' },
+        { name: 'Beige / Schwarz', hex: '#B89B72' },
+        { name: 'Royalblau / Schwarz', hex: '#24489A' },
+        { name: 'Grün / Schwarz', hex: '#225937' },
+        { name: 'Oliv / Schwarz', hex: '#3E4B3C' },
+        { name: 'Rot / Schwarz', hex: '#B82934' }
+      ],
+      boots: [
+        { name: 'Schwarz', hex: '#1D1D1B' }
       ]
     },
     zones: scanZones({ helmet: true })

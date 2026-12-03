@@ -174,12 +174,12 @@ export class ElementsPanel {
       <div class="figma-subpanel-wrapper elements-panel">
         <div class="figma-panel-header">
           <h3 class="figma-panel-title">DEINE ELEMENTE</h3>
-          <p class="figma-panel-subtitle">Texte und Logos hinzufügen. Element anklicken, um es zu bearbeiten.</p>
+          <p class="figma-panel-subtitle">Texte und Bilder hinzufügen. Element anklicken, um es zu bearbeiten.</p>
         </div>
 
         <div class="figma-logo-actions-row">
           <button type="button" class="btn-figma-black-action" id="btn-add-text">+ Text</button>
-          <button type="button" class="btn-figma-black-action" id="btn-add-logo">+ Logo</button>
+          <button type="button" class="btn-figma-black-action" id="btn-add-logo">+ Bild</button>
         </div>
 
         <input type="file" id="element-logo-file" accept="image/png,image/svg+xml,image/jpeg,image/webp" style="display:none">
@@ -189,7 +189,7 @@ export class ElementsPanel {
           ${elements.length === 0 ? `
             <div class="el-empty">
               <strong>Noch keine Elemente</strong>
-              <span>Füge oben einen Text oder ein Logo hinzu.</span>
+              <span>Füge oben einen Text oder ein Bild hinzu.</span>
             </div>
           ` : elements.map(({ type, item }) => this.renderLayerRow(type, item, selected?.item.id === item.id)).join('')}
         </div>
@@ -203,7 +203,7 @@ export class ElementsPanel {
 
   renderLayerRow(type, item, isActive) {
     const isText = type === 'text';
-    const name = isText ? (item.text || 'Leerer Text') : (item.name || 'Logo');
+    const name = isText ? (item.text || 'Leerer Text') : (item.name || 'Bild');
     const visible = item.visible !== false;
     return `
       <div class="el-layer-row ${isActive ? 'active' : ''} ${visible ? '' : 'is-hidden'}" data-id="${item.id}" role="button" tabindex="0">
@@ -212,7 +212,7 @@ export class ElementsPanel {
         </span>
         <span class="el-layer-text">
           <span class="el-layer-name">${escapeHtml(name)}</span>
-          <span class="el-layer-meta">${isText ? 'Text' : 'Logo'} · ${this.resolveArticleName(item)} · ${this.resolveZoneName(item)}</span>
+          <span class="el-layer-meta">${isText ? 'Text' : 'Bild'} · ${this.resolveArticleName(item)} · ${this.resolveZoneName(item)}</span>
         </span>
         <button type="button" class="btn-figma-icon el-btn-visibility" data-id="${item.id}" title="${visible ? 'Ausblenden' : 'Einblenden'}" aria-label="${visible ? 'Ausblenden' : 'Einblenden'}">
           ${visible ? ICON_EYE : ICON_EYE_OFF}
@@ -230,17 +230,17 @@ export class ElementsPanel {
     for (const logo of this.state.logos || []) {
       if (logo.src && !seen.has(logo.src)) {
         seen.add(logo.src);
-        ownLogos.push({ id: logo.id, name: logo.name || 'Logo', src: logo.src });
+        ownLogos.push({ id: logo.id, name: logo.name || 'Bild', src: logo.src });
       }
     }
     const library = [...ownLogos, ...SOBRAL_PRESET_LOGOS];
     return `
       <div class="el-logo-picker">
         <div class="el-logo-picker-head">
-          <span class="figma-label">${this.logoPickerMode === 'replace' ? 'LOGO ERSETZEN' : 'LOGO HINZUFÜGEN'}</span>
+          <span class="figma-label">${this.logoPickerMode === 'replace' ? 'BILD ERSETZEN' : 'BILD HINZUFÜGEN'}</span>
           <button type="button" class="btn-figma-icon" id="btn-close-logo-picker" aria-label="Schließen">✕</button>
         </div>
-        <button type="button" class="btn-figma-white-action el-upload-btn" id="btn-upload-logo">Datei hochladen (PNG, SVG, JPG, WebP)</button>
+        <button type="button" class="btn-figma-white-action el-upload-btn" id="btn-upload-logo">Eigenes Bild hochladen (PNG, SVG, JPG, WebP)</button>
         <div class="el-logo-library">
           ${library.map(logo => `
             <button type="button" class="el-logo-option" data-src-id="${escapeHtml(logo.id)}" title="${escapeHtml(logo.name)}">
@@ -284,7 +284,7 @@ export class ElementsPanel {
 
     return `
       <div class="figma-form-body el-settings">
-        <div class="el-settings-title">EINSTELLUNGEN · ${isText ? 'TEXT' : 'LOGO'}</div>
+        <div class="el-settings-title">EINSTELLUNGEN · ${isText ? 'TEXT' : 'BILD'}</div>
 
         ${isText ? `
           <div class="figma-field-group">
@@ -308,7 +308,7 @@ export class ElementsPanel {
         ` : `
           <div class="el-logo-current">
             <span class="el-logo-current-preview"><img src="${escapeHtml(item.src)}" alt=""></span>
-            <button type="button" class="btn-figma-white-action" id="btn-replace-logo">Logo ersetzen</button>
+            <button type="button" class="btn-figma-white-action" id="btn-replace-logo">Bild ersetzen</button>
           </div>
         `}
 
@@ -402,7 +402,7 @@ export class ElementsPanel {
     if (!file || !/^image\//.test(file.type)) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      this.applyLogo(e.target.result, file.name.replace(/\.[^/.]+$/, '') || 'Eigenes Logo');
+      this.applyLogo(e.target.result, file.name.replace(/\.[^/.]+$/, '') || 'Eigenes Bild');
     };
     reader.readAsDataURL(file);
   }

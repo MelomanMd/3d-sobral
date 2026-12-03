@@ -245,6 +245,7 @@ export class ShirtViewer {
       this.shirtGroup = null;
       this.shirtMesh = null;
     }
+    this.shirtMaterial = null;
     this.productMeshes = [];
     this.loadedModelUrl = null;
     this.materialGroups.clear();
@@ -819,9 +820,9 @@ export class ShirtViewer {
           }
           const orient = new THREE.Euler().setFromQuaternion(q);
 
-          const isHelmet = hit.object.name === 'Worker_helmet';
+          const isHelmet = hit.object.name === 'Worker_helmet' || activeProduct?.silhouette === 'helmet';
           const baseScale = (zoneDef?.defaultScale || 1.0) * (logo.scale || 1.0);
-          const depth = isHelmet ? 0.025 : Math.min(activeProduct?.smoothDecalNormals ? 0.1 : 0.06, 0.12 * baseScale);
+          const depth = isHelmet ? 0.025 : (activeProduct?.smoothDecalNormals ? Math.max(0.06, Math.min(0.12, 0.15 * baseScale)) : Math.min(0.06, 0.12 * baseScale));
           const imgW = img.naturalWidth || img.width || 1;
           const imgH = img.naturalHeight || img.height || 1;
           const imgAspect = imgW / Math.max(1, imgH);
@@ -918,7 +919,7 @@ export class ShirtViewer {
           }
           const orient = new THREE.Euler().setFromQuaternion(q);
 
-          const isHelmet = hit.object.name === 'Worker_helmet';
+          const isHelmet = hit.object.name === 'Worker_helmet' || activeProduct?.silhouette === 'helmet';
           const baseScale = (zoneDef?.defaultScale || 1.0);
           const depth = isHelmet ? 0.025 : Math.min(activeProduct?.smoothDecalNormals ? 0.1 : 0.06, 0.12 * baseScale);
           const size = new THREE.Vector3(0.28 * baseScale, 0.14 * baseScale, depth);
