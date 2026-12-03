@@ -64,6 +64,20 @@ let state = {
   ]
 };
 
+const frontDefaultLogoId = 'logo_firmenlogo';
+const rearDefaultLogoId = 'logo_rueckenlogo';
+
+function getSingleLogoZone(product) {
+  if (product.category === 'bottoms') return 'leg_left';
+  if (product.id === 'sobral_2003') return 'front';
+  return null;
+}
+
+function getHiddenDefaultLogoId(product) {
+  if (product.id === 'sobral_whe00113') return frontDefaultLogoId;
+  return getSingleLogoZone(product) ? rearDefaultLogoId : null;
+}
+
 // Initialize Application
 document.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('.stage-watermark-logo, .hud-sobral-logo').forEach((img) => {
@@ -234,6 +248,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (initialProd?.id) {
     catalog.activeProductId = initialProd.id;
   }
+  let parkedDefaultLogo;
+  const syncDefaultLogos = (product) => {
+    const hiddenLogoId = getHiddenDefaultLogoId(product);
+    if (parkedDefaultLogo && parkedDefaultLogo.id !== hiddenLogoId) {
+      if (!state.logos.some(logo => logo.id === parkedDefaultLogo.id)) {
+        if (parkedDefaultLogo.id === frontDefaultLogoId) state.logos.unshift(parkedDefaultLogo);
+        else state.logos.push(parkedDefaultLogo);
+      }
+      parkedDefaultLogo = undefined;
+    }
+    const hiddenLogo = state.logos.find(logo => logo.id === hiddenLogoId);
+    if (hiddenLogo) {
+      parkedDefaultLogo = hiddenLogo;
+      state.logos = state.logos.filter(logo => logo.id !== hiddenLogoId);
+    }
+  };
+  syncDefaultLogos(initialProd);
+  const initialFrontZone = getSingleLogoZone(initialProd);
+  if (initialProd.zones?.[initialFrontZone]) {
+    state.logos.find(logo => logo.id === frontDefaultLogoId).zone = initialFrontZone;
+  }
+  if (initialProd.id === 'sobral_whe00113') {
+    state.logos.find(logo => logo.id === rearDefaultLogoId).zone = 'back';
+  }
   state.activeProduct = initialProd;
   state.silhouette = initialProd.silhouette || 'tshirt';
   state.patternId = initialProd.patternId || 'raglan_shoulder';
@@ -322,6 +360,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const onProductSwitched = async (prod) => {
+    syncDefaultLogos(prod);
+
     state.activeProduct = prod;
     state.productFrontPhoto = prod.frontPreview || null;
     state.productBackPhoto = prod.backPreview || null;
@@ -369,9 +409,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         return candidates.find(z => validZones.includes(z)) || defaultZone;
       };
 
+      const singleLogoZone = getSingleLogoZone(prod);
       items.forEach(item => {
         if (!validZones.includes(item.zone)) {
-          item.zone = pickMappedZone(item.zone);
+          item.zone = item.id === frontDefaultLogoId && prod.zones[singleLogoZone]
+            ? singleLogoZone
+            : pickMappedZone(item.zone);
+          usedZones.add(item.zone);
           item.offsetX = 0;
           item.offsetY = 0;
         }
