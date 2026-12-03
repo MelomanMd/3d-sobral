@@ -53,7 +53,7 @@ export const DEFAULT_PRODUCTS = [
     price: '34.00 CHF',
     sku: 'SOB-3300',
     silhouette: 'tshirt',
-    modelUrl: resolveAssetUrl('/models/sobral-3300.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-3300-v2.glb'),
     isMultiMesh: true,
     baseColor: '#243249',
     accentColor: '#ff4400',

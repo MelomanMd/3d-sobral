@@ -70,3 +70,11 @@ Rules (presets in the script): height bands for head/helmet, jacket, trousers an
 | sobral-scan-elektriker | 4.3 MB | 380k | 1.4 MB, textures 2048/1024 | ~159k |
 
 Catalog: `sobral_scan_gaertner` (beanie as the helmet role, card "Mütze"; jacket, trousers, shoes; the beanie's leather labels keep their texture), `sobral_scan_strassenbau` (helmet, jacket, trousers, shoes), `sobral_scan_sanitaer` (cap as the helmet role, card "Kappe"; cap zones via `scanZones({ helmetScale: 0.4, helmetLift: 0.012 })`), `sobral_scan_schreiner` (cap as helmet role, card "Kappe"; cap zones via `scanZones({ helmetScale: 0.4, helmetLift: 0.012 })`), and `sobral_scan_elektriker` (helmet, jacket, trousers, shoes; helmet zones via `scanZones({ helmet: true })`), all `silhouette: 'worker'`. Scan products set `smoothDecalNormals`: the viewer averages the face normals of a cross of nine rays around the hit and uses a 10 cm decal depth, so prints on folded scan surfaces are not tilted or clipped. Text/logo zones use the panel keys (`chest_left`, `helmet_front`, `trousers_thigh_left`, …) with rays aimed at the matching `Worker_*` mesh; checked visually for helmet front/side/back, chest, back, sleeve, thighs and back pocket.
+
+# 3300 T-shirt neck rib — 2026-12-03
+
+The original `3300__neck_rib` was a flat single-sided ribbon lying exactly on the body's neckline: the body showed through it and broke it up at the shoulder seams (visible in grey/contrast trim colours). `scripts/rebuild_3300_neck_rib.py` replaces it with a continuous rounded band (outer face 1.5 mm above the body, rolled crest over the cut edge, 14 mm neck tape inside), sampled from the body with rays and smoothed around the neck. The shoulder seams are sharp ridges in the body, so the band kinked over them: the body faces around the neck are now subdivided (body ~8.4k → ~18k vertices per panel, GLB 1.7 → 2.7 MB) and pressed below the band, fading out over 3 cm along the shoulder. The neck topstitch that poked out as broken pieces along the edge is removed; the shoulder topstitch is pressed under the band. Sleeves, hems, materials and textures are unchanged; the catalog now loads `sobral-3300-v2.glb`, the original stays for rollback and is the script's input.
+
+```sh
+blender --background --python scripts/rebuild_3300_neck_rib.py -- public/models/sobral-3300.glb public/models/sobral-3300-v2.glb
+```
