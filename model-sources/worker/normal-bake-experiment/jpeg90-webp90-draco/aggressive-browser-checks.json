@@ -1,0 +1,396 @@
+{
+  "trials": [
+    {
+      "ratio": "5",
+      "url": "http://localhost:5173/?product=sobral_worker&workerTrial=5",
+      "result": {
+        "url": "/models/sobral-worker-desktop-crease-baked-05pct-normal1024-draco-jpeg90-webp90.glb",
+        "meshes": [
+          {
+            "name": "Worker_boots",
+            "material": "boots",
+            "triangles": 2449,
+            "vertices": 1700,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_fabric_primary",
+            "material": "fabric_primary",
+            "triangles": 13668,
+            "vertices": 11052,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_helmet",
+            "material": "helmet",
+            "triangles": 2648,
+            "vertices": 2250,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_neutral",
+            "material": "neutral",
+            "triangles": 6422,
+            "vertices": 5750,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_trousers",
+            "material": "trousers",
+            "triangles": 13305,
+            "vertices": 10783,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "recolor": [
+          {
+            "control": "helmet",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "primary",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "trousers",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "boots",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          }
+        ],
+        "logoTriangles": 88
+      },
+      "errors": []
+    },
+    {
+      "ratio": "2.5",
+      "url": "http://localhost:5173/?product=sobral_worker&workerTrial=2.5",
+      "result": {
+        "url": "/models/sobral-worker-desktop-crease-baked-02p5pct-normal1024-draco-jpeg90-webp90.glb",
+        "meshes": [
+          {
+            "name": "Worker_boots",
+            "material": "boots",
+            "triangles": 1224,
+            "vertices": 956,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_fabric_primary",
+            "material": "fabric_primary",
+            "triangles": 6833,
+            "vertices": 6482,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_helmet",
+            "material": "helmet",
+            "triangles": 1324,
+            "vertices": 1327,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_neutral",
+            "material": "neutral",
+            "triangles": 3210,
+            "vertices": 3397,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_trousers",
+            "material": "trousers",
+            "triangles": 6651,
+            "vertices": 6329,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "recolor": [
+          {
+            "control": "helmet",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "primary",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "trousers",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "boots",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          }
+        ],
+        "logoTriangles": 60
+      },
+      "errors": []
+    },
+    {
+      "ratio": "1",
+      "url": "http://localhost:5173/?product=sobral_worker&workerTrial=1",
+      "result": {
+        "url": "/models/sobral-worker-desktop-crease-baked-01pct-normal1024-draco-jpeg90-webp90.glb",
+        "meshes": [
+          {
+            "name": "Worker_boots",
+            "material": "boots",
+            "triangles": 488,
+            "vertices": 480,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_fabric_primary",
+            "material": "fabric_primary",
+            "triangles": 2733,
+            "vertices": 3302,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_helmet",
+            "material": "helmet",
+            "triangles": 528,
+            "vertices": 710,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_neutral",
+            "material": "neutral",
+            "triangles": 1283,
+            "vertices": 1768,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_trousers",
+            "material": "trousers",
+            "triangles": 2660,
+            "vertices": 3214,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "recolor": [
+          {
+            "control": "helmet",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "primary",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "trousers",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "boots",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          }
+        ],
+        "logoTriangles": 29
+      },
+      "errors": []
+    },
+    {
+      "ratio": "0.5",
+      "url": "http://localhost:5173/?product=sobral_worker&workerTrial=0.5",
+      "result": {
+        "url": "/models/sobral-worker-desktop-crease-baked-00p5pct-normal1024-draco-jpeg90-webp90.glb",
+        "meshes": [
+          {
+            "name": "Worker_boots",
+            "material": "boots",
+            "triangles": 244,
+            "vertices": 285,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_fabric_primary",
+            "material": "fabric_primary",
+            "triangles": 1365,
+            "vertices": 2022,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_helmet",
+            "material": "helmet",
+            "triangles": 264,
+            "vertices": 458,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_neutral",
+            "material": "neutral",
+            "triangles": 641,
+            "vertices": 1063,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          },
+          {
+            "name": "Worker_trousers",
+            "material": "trousers",
+            "triangles": 1330,
+            "vertices": 1979,
+            "uv": true,
+            "normalSize": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "recolor": [
+          {
+            "control": "helmet",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "primary",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "trousers",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          },
+          {
+            "control": "boots",
+            "redWorks": true,
+            "blueWorks": true,
+            "independent": true,
+            "pixelsChange": true
+          }
+        ],
+        "logoTriangles": 28
+      },
+      "errors": []
+    }
+  ],
+  "unknownQueryFallsBack": true,
+  "unrelatedProductsUnchanged": true,
+  "mobileRequests": [
+    {
+      "url": "http://localhost:5173/models/sobral-worker-mobile-simplified-draco-webp-q90.glb",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "tag": "reference",
+    "views": {
+      "front": {
+        "foreground_ssim_vs_plain": 0.9209169652053071,
+        "mae_255": 3.904104424631444
+      },
+      "back": {
+        "foreground_ssim_vs_plain": 0.9317243285249408,
+        "mae_255": 2.8561223640467484
+      },
+      "side": {
+        "foreground_ssim_vs_plain": 0.9204419695541683,
+        "mae_255": 3.3282563196965236
+      },
+      "closeup": {
+        "foreground_ssim_vs_plain": 0.9179635279824392,
+        "mae_255": 3.6347803278266437
+      }
+    }
+  },
+  {
+    "tag": "meshopt",
+    "views": {
+      "front": {
+        "foreground_ssim_vs_plain": 0.9981821795696082,
+        "mae_255": 0.25910028566248705
+      },
+      "back": {
+        "foreground_ssim_vs_plain": 0.9982079581145289,
+        "mae_255": 0.215911095431293
+      },
+      "side": {
+        "foreground_ssim_vs_plain": 0.9979542522829806,
+        "mae_255": 0.24407728377482632
+      },
+      "closeup": {
+        "foreground_ssim_vs_plain": 0.9979313067879404,
+        "mae_255": 0.23841951982844806
+      }
+    }
+  },
+  {
+    "tag": "uastc-normal",
+    "views": {
+      "front": {
+        "foreground_ssim_vs_plain": 0.9962242139591786,
+        "mae_255": 0.5802806687442426
+      },
+      "back": {
+        "foreground_ssim_vs_plain": 0.9964312358814795,
+        "mae_255": 0.45960486858352445
+      },
+      "side": {
+        "foreground_ssim_vs_plain": 0.9956314630950935,
+        "mae_255": 0.5741700013911735
+      },
+      "closeup": {
+        "foreground_ssim_vs_plain": 0.9944064583800004,
+        "mae_255": 0.5893286066624165
+      }
+    }
+  },
+  {
+    "tag": "uastc-all",
+    "views": {
+      "front": {
+        "foreground_ssim_vs_plain": 0.9878314291562283,
+        "mae_255": 1.2604232508685023
+      },
+      "back": {
+        "foreground_ssim_vs_plain": 0.9898414922026494,
+        "mae_255": 0.8832686540836127
+      },
+      "side": {
+        "foreground_ssim_vs_plain": 0.9886545411896762,
+        "mae_255": 1.0567680586584178
+      },
+      "closeup": {
+        "foreground_ssim_vs_plain": 0.9894835671743669,
+        "mae_255": 0.9291501853792669
+      }
+    }
+  },
+  {
+    "tag": "selected-meshopt",
+    "views": {
+      "front": {
+        "foreground_ssim_vs_plain": 0.9976266828749519,
+        "mae_255": 0.30407156469383656
+      },
+      "back": {
+        "foreground_ssim_vs_plain": 0.9974073499546318,
+        "mae_255": 0.24538867414277105
+      },
+      "side": {
+        "foreground_ssim_vs_plain": 0.9976732003955469,
+        "mae_255": 0.2914917127071823
+      },
+      "closeup": {
+        "foreground_ssim_vs_plain": 0.9978006390248036,
+        "mae_255": 0.2485103162911263
+      }
+    }
+  },
+  {
+    "tag": "selected-uastc-normal",
+    "views": {
+      "front": {
+        "foreground_ssim_vs_plain": 0.9967467872110983,
+        "mae_255": 0.46220661072000707
+      },
+      "back": {
+        "foreground_ssim_vs_plain": 0.9965589669119261,
+        "mae_255": 0.36566283063145155
+      },
+      "side": {
+        "foreground_ssim_vs_plain": 0.9967515119702851,
+        "mae_255": 0.44893799877225293
+      },
+      "closeup": {
+        "foreground_ssim_vs_plain": 0.9959603548162281,
+        "mae_255": 0.4563586365012204
+      }
+    }
+  }
+]

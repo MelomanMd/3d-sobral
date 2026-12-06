@@ -1,0 +1,16 @@
+{
+  "nextId": 12,
+  "tasks": [
+    {
+      "id": "11",
+      "subject": "Create reusable model-optimization skill",
+      "description": "Created project-shared .agents/skills/model-optimization/SKILL.md plus Blender, compression/validation and accepted-worker case-study references. No global skill installed. Pi skill loader recognizes it as project scope with zero diagnostics; all8relative links,4Python snippets and Markdown fences validated; git diff --check passes. Documents user's accepted2.5% worker, sequential JPEG90->WebP90 and Draco settings, runtime/color/logo checks, provenance, rollback and known limitations.",
+      "status": "completed",
+      "metadata": {},
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1796572836511,
+      "updatedAt": 1796573349630
+    }
+  ]
+}

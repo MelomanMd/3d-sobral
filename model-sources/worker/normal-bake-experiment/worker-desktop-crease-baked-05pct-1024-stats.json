@@ -1,0 +1,37 @@
+{
+  "ratio": 0.05,
+  "resolution": 1024,
+  "missed_texels": 7111,
+  "meshes": [
+    {
+      "name": "Worker_fabric_primary",
+      "triangles": 13668,
+      "vertices": 7120,
+      "source_triangles": 273394
+    },
+    {
+      "name": "Worker_helmet",
+      "triangles": 2648,
+      "vertices": 1310,
+      "source_triangles": 52972
+    },
+    {
+      "name": "Worker_neutral",
+      "triangles": 6422,
+      "vertices": 3790,
+      "source_triangles": 128475
+    },
+    {
+      "name": "Worker_trousers",
+      "triangles": 13305,
+      "vertices": 7315,
+      "source_triangles": 266107
+    },
+    {
+      "name": "Worker_boots",
+      "triangles": 2449,
+      "vertices": 1280,
+      "source_triangles": 48998
+    }
+  ]
+}

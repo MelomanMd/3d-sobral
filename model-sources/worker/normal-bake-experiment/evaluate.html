@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {DecalGeometry} from 'three/addons/geometries/DecalGeometry.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,640);renderer.setPixelRatio(1);document.body.appendChild(renderer.domElement);
+renderer.setClearColor(0x808080);renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x888888,2));
+for(const [p,e] of [[[ -3,4,4],3],[[3,2,1],1.2],[[1,3,-3],2]]){const l=new THREE.DirectionalLight(0xffffff,e);l.position.set(...p);scene.add(l);}
+const camera=new THREE.OrthographicCamera(-1.06,1.06,1.06,-1.06,.01,20);
+const ktx=new KTX2Loader().setTranscoderPath('/node_modules/three/examples/jsm/libs/basis/').detectSupport(renderer);
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
+let model;let meshes=[];
+const render=()=>{renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png');};
+window.loadWorker=async(path)=>{
+ if(model){scene.remove(model);model.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of [o.material].flat()){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}});}
+ model=(await loader.loadAsync(path)).scene;scene.add(model);model.updateMatrixWorld(true);meshes=[];model.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ window.setView('front');
+ const geoBuffers=new Set(), textures=new Map();let bytes=0;
+ for(const o of meshes){for(const a of [...Object.values(o.geometry.attributes),o.geometry.index].filter(Boolean)){const ar=a.isInterleavedBufferAttribute?a.data.array:a.array;const key=a.isInterleavedBufferAttribute?a.data:a;if(!geoBuffers.has(key)){geoBuffers.add(key);bytes+=ar.byteLength;}}for(const m of [o.material].flat())for(const v of Object.values(m))if(v?.isTexture)textures.set(v.uuid,{name:v.name,compressed:!!v.isCompressedTexture,format:v.format,width:v.image?.width,height:v.image?.height,mipByteLengths:v.mipmaps?.map(x=>x.data?.byteLength||0)});}
+ return {meshes:meshes.map(o=>({name:o.name,material:o.material.name,vertices:o.geometry.attributes.position.count,triangles:o.geometry.index.count/3,uv:!!o.geometry.attributes.uv})),geometryBufferBytes:bytes,textures:[...textures.values()],renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER)};
+};
+window.setView=(v)=>{
+ const views={front:[[0,0,4],[0,0,0],2.12],back:[[0,0,-4],[0,0,0],2.12],side:[[4,0,0],[0,0,0],2.12],closeup:[[1.1,.55,3],[0,.36,0],.92]};
+ const [p,t,s]=views[v];camera.left=-s/2;camera.right=s/2;camera.top=s/2;camera.bottom=-s/2;camera.position.set(...p);camera.lookAt(...t);camera.updateProjectionMatrix();return render();
+};
+window.testCustomization=()=>{
+ window.setView('front');
+ const results=[];
+ for(const o of meshes){const colors=meshes.map(x=>x.material.color.clone());o.material.color.set('#ff0000');const red=render();const independent=meshes.every((x,i)=>x===o||x.material.color.equals(colors[i]));o.material.color.set('#0000ff');const blue=render();meshes.forEach((x,i)=>x.material.color.copy(colors[i]));results.push({name:o.name,independent,renderChanges:red!==blue});}
+ window.setView('closeup');
+ const fabric=meshes.find(o=>o.name==='Worker_fabric_primary');const ray=new THREE.Raycaster(new THREE.Vector3(-.12,.43,3),new THREE.Vector3(0,0,-1));const hit=ray.intersectObject(fabric)[0];
+ if(!hit)throw Error('No chest logo ray hit');
+ const decal=new DecalGeometry(fabric,hit.point,new THREE.Euler(0,0,0),new THREE.Vector3(.09,.045,.04));
+ const c=document.createElement('canvas');c.width=256;c.height=128;const cx=c.getContext('2d');cx.fillStyle='#ffdd00';cx.fillRect(0,0,256,128);cx.fillStyle='black';cx.font='bold 65px sans-serif';cx.fillText('TEST',30,88);
+ const material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});const logo=new THREE.Mesh(decal,material);scene.add(logo);const logoRender=render();scene.remove(logo);decal.dispose();material.map.dispose();material.dispose();
+ // Test the app's UV/canvas workflow as well as surface decal projection.
+ const originalMap=fabric.material.map;
+ if(originalMap.isCompressedTexture)return {recolor:results,logo:{uv:hit.uv.toArray(),point:hit.point.toArray(),decalTriangles:decal.attributes.position.count/3,image:logoRender,uvCanvasWorks:false,reason:'Compressed base-color image is not a CanvasImageSource; needs an alternate logo-compositing path.'},uvSamples:sampleUVs()};
+ const uvCanvas=document.createElement('canvas');uvCanvas.width=originalMap.image.width;uvCanvas.height=originalMap.image.height;
+ const uvContext=uvCanvas.getContext('2d');uvContext.drawImage(originalMap.image,0,0);uvContext.fillStyle='#ff0000';uvContext.fillRect(hit.uv.x*uvCanvas.width-12,(1-hit.uv.y)*uvCanvas.height-6,24,12);
+ const uvTexture=new THREE.CanvasTexture(uvCanvas);uvTexture.flipY=false;uvTexture.colorSpace=THREE.SRGBColorSpace;fabric.material.map=uvTexture;fabric.material.needsUpdate=true;const uvLogoRender=render();fabric.material.map=originalMap;fabric.material.needsUpdate=true;uvTexture.dispose();
+ return {recolor:results,logo:{uv:hit.uv.toArray(),point:hit.point.toArray(),decalTriangles:decal.attributes.position.count/3,image:logoRender,uvImage:uvLogoRender,uvCanvasWorks:uvLogoRender!==render()},uvSamples:sampleUVs()};
+};
+function sampleUVs(){const rays=[];for(const [name,y] of [['Worker_fabric_primary',.4],['Worker_trousers',-.5],['Worker_helmet',.87]])for(const x of (name==='Worker_trousers'?[-.16,.16]:[-.06,0,.06])){const o=meshes.find(m=>m.name===name),ray=new THREE.Raycaster(new THREE.Vector3(x,y,3),new THREE.Vector3(0,0,-1)),h=ray.intersectObject(o)[0];if(h)rays.push({name,x,y,uv:h.uv.toArray(),point:h.point.toArray()});}return rays;}
+window.ready=true;
+</script>

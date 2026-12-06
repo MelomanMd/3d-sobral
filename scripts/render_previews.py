@@ -5,7 +5,7 @@ import mathutils
 
 MODELS = [
     {
-        "path": "public/models/sobral-worker.glb",
+        "path": "public/models/sobral-worker-desktop-simplified-draco-webp-q90.glb",
         "out": "public/previews/worker-front.png",
         "colors": {
             "Worker_helmet": "#ffcf24",

@@ -2,7 +2,7 @@
 
 Run with:
     blender --background --python scripts/build_mobile_worker.py -- \
-      public/models/sobral-worker.glb public/models/sobral-worker-mobile-hq.glb
+      model-sources/worker/sobral-worker-desktop-raw.glb /tmp/sobral-worker-mobile-generated.glb
 The geometry is moderately reduced in Blender. Original 2048px textures are
 retained to keep logos, face and fabric detail sharp on high-density screens.
 """

@@ -1,0 +1,3243 @@
+[
+  {
+    "tag": "reference",
+    "path": "/model-sources/worker/sobral-worker-desktop-raw.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 152892,
+          "triangles": 273394,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 29219,
+          "triangles": 52972,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 71755,
+          "triangles": 128475,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 146012,
+          "triangles": 266107,
+          "uv": true
+        },
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 26239,
+          "triangles": 48998,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 22263276,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_2",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9726757663872834,
+          0.15820686410749557
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11330283673734476
+        ],
+        "decalTriangles": 499,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5965348944605637,
+            0.8149208117954027
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.14848548751617496
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8938947780019617,
+            0.11852033741155124
+          ],
+          "point": [
+            0,
+            0.4,
+            0.13992520011651077
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5314417927685299,
+            0.07441933015504813
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.1424173077733779
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16778699319076656,
+            0.37788470081837144
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03893838762878987
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.40048863379154703,
+            0.2645604090645711
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.04514259437218282
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11347359889818212,
+            0.8542494438613727
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.1126463219443945
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13442226489113426,
+            0.7241265295690421
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13091522359932295
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16890558391573926,
+            0.7052853272501706
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.11274772133393629
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "plain",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-05pct-1024.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 1700,
+          "triangles": 2449,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 11052,
+          "triangles": 13668,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 2250,
+          "triangles": 2648,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 5750,
+          "triangles": 6422,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 10783,
+          "triangles": 13305,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 1744632,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-05pct-1024-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9693669421657957,
+          0.15593897915028698
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11295272413562785
+        ],
+        "decalTriangles": 62,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5964340145768785,
+            0.8148119778317975
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.14824378241819547
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8937044151342188,
+            0.11846281743630559
+          ],
+          "point": [
+            0,
+            0.4,
+            0.14012174442130299
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5307719715759596,
+            0.07533173745069774
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14233345471740488
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.1678339117310558,
+            0.3778237904149741
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03911585150208641
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4003370493368389,
+            0.2649538630422764
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.044567567545368725
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11336627683975327,
+            0.8542053106105836
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.1125796912669772
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.5167128754134948,
+            0.31886786718930815
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13033714381284467
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16911102523713062,
+            0.7052796003526738
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.1120016941799169
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "meshopt",
+    "path": "/model-sources/worker/normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-1024-meshopt.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 1700,
+          "triangles": 2449,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 11052,
+          "triangles": 13668,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 2250,
+          "triangles": 2648,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 5750,
+          "triangles": 6422,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 10783,
+          "triangles": 13305,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 861652,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-05pct-1024-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9693680636136803,
+          0.15593329859790675
+        ],
+        "point": [
+          -0.12000000000000001,
+          0.43000000000000005,
+          0.11295023390392189
+        ],
+        "decalTriangles": 61,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5964253917491871,
+            0.8148230085851036
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.1482696576091295
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8937030824781873,
+            0.11846449529628927
+          ],
+          "point": [
+            0,
+            0.4,
+            0.1401211850547935
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5307765330396953,
+            0.07533331415101877
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14233099391320064
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16783016475554485,
+            0.37780924106384683
+          ],
+          "point": [
+            -0.16,
+            -0.49999999999999994,
+            0.03910679255086591
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4003432925521064,
+            0.26495404258807087
+          ],
+          "point": [
+            0.16,
+            -0.49999999999999994,
+            0.04458366130226339
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.1133720760294958,
+            0.8542068228958553
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.11256952656007774
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.5167191082482803,
+            0.3188699478062094
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13034095390231948
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16911064024553837,
+            0.7052817038805264
+          ],
+          "point": [
+            0.05999999999999999,
+            0.87,
+            0.11200839995007111
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "uastc-normal",
+    "path": "/model-sources/worker/normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-1024-meshopt-uastc-normal.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 1700,
+          "triangles": 2449,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 11052,
+          "triangles": 13668,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 2250,
+          "triangles": 2648,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 5750,
+          "triangles": 6422,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 10783,
+          "triangles": 13305,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 861652,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-05pct-1024-normal",
+          "compressed": true,
+          "format": 37808,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": [
+            1048576,
+            262144,
+            65536,
+            16384,
+            4096,
+            1024,
+            256,
+            64,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9693680636136803,
+          0.15593329859790675
+        ],
+        "point": [
+          -0.12000000000000001,
+          0.43000000000000005,
+          0.11295023390392189
+        ],
+        "decalTriangles": 61,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5964253917491871,
+            0.8148230085851036
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.1482696576091295
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8937030824781873,
+            0.11846449529628927
+          ],
+          "point": [
+            0,
+            0.4,
+            0.1401211850547935
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5307765330396953,
+            0.07533331415101877
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14233099391320064
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16783016475554485,
+            0.37780924106384683
+          ],
+          "point": [
+            -0.16,
+            -0.49999999999999994,
+            0.03910679255086591
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4003432925521064,
+            0.26495404258807087
+          ],
+          "point": [
+            0.16,
+            -0.49999999999999994,
+            0.04458366130226339
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.1133720760294958,
+            0.8542068228958553
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.11256952656007774
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.5167191082482803,
+            0.3188699478062094
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13034095390231948
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16911064024553837,
+            0.7052817038805264
+          ],
+          "point": [
+            0.05999999999999999,
+            0.87,
+            0.11200839995007111
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "uastc-all",
+    "path": "/model-sources/worker/normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-1024-meshopt-uastc-all.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 1700,
+          "triangles": 2449,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 11052,
+          "triangles": 13668,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 2250,
+          "triangles": 2648,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 5750,
+          "triangles": 6422,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 10783,
+          "triangles": 13305,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 861652,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": true,
+          "format": 37808,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": [
+            4194304,
+            1048576,
+            262144,
+            65536,
+            16384,
+            4096,
+            1024,
+            256,
+            64,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "name": "worker-desktop-crease-baked-05pct-1024-normal",
+          "compressed": true,
+          "format": 37808,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": [
+            1048576,
+            262144,
+            65536,
+            16384,
+            4096,
+            1024,
+            256,
+            64,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "name": "Image_1",
+          "compressed": true,
+          "format": 37808,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": [
+            4194304,
+            1048576,
+            262144,
+            65536,
+            16384,
+            4096,
+            1024,
+            256,
+            64,
+            16,
+            16,
+            16
+          ]
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9693680636136803,
+          0.15593329859790675
+        ],
+        "point": [
+          -0.12000000000000001,
+          0.43000000000000005,
+          0.11295023390392189
+        ],
+        "decalTriangles": 61,
+        "uvCanvasWorks": false,
+        "reason": "Compressed base-color image is not a CanvasImageSource; needs an alternate logo-compositing path."
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5964253917491871,
+            0.8148230085851036
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.1482696576091295
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8937030824781873,
+            0.11846449529628927
+          ],
+          "point": [
+            0,
+            0.4,
+            0.1401211850547935
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5307765330396953,
+            0.07533331415101877
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14233099391320064
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16783016475554485,
+            0.37780924106384683
+          ],
+          "point": [
+            -0.16,
+            -0.49999999999999994,
+            0.03910679255086591
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4003432925521064,
+            0.26495404258807087
+          ],
+          "point": [
+            0.16,
+            -0.49999999999999994,
+            0.04458366130226339
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.1133720760294958,
+            0.8542068228958553
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.11256952656007774
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.5167191082482803,
+            0.3188699478062094
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13034095390231948
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16911064024553837,
+            0.7052817038805264
+          ],
+          "point": [
+            0.05999999999999999,
+            0.87,
+            0.11200839995007111
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "05pct-2048",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-05pct-2048.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 1700,
+          "triangles": 2449,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 11052,
+          "triangles": 13668,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 2250,
+          "triangles": 2648,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 5750,
+          "triangles": 6422,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 10783,
+          "triangles": 13305,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 1744632,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-05pct-2048-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9693669421657957,
+          0.15593897915028698
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11295272413562785
+        ],
+        "decalTriangles": 62,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5964340145768785,
+            0.8148119778317975
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.14824378241819547
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8937044151342188,
+            0.11846281743630559
+          ],
+          "point": [
+            0,
+            0.4,
+            0.14012174442130299
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5307719715759596,
+            0.07533173745069774
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14233345471740488
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.1678339117310558,
+            0.3778237904149741
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03911585150208641
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4003370493368389,
+            0.2649538630422764
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.044567567545368725
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11336627683975327,
+            0.8542053106105836
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.1125796912669772
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.5167128754134948,
+            0.31886786718930815
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13033714381284467
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16911102523713062,
+            0.7052796003526738
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.1120016941799169
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "10pct-1024",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-10pct-1024.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 3119,
+          "triangles": 4899,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 19478,
+          "triangles": 27339,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 3893,
+          "triangles": 5296,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 9767,
+          "triangles": 12846,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 18689,
+          "triangles": 26609,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 3099342,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-10pct-1024-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.970748533540096,
+          0.15785866107104918
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11341477740399064
+        ],
+        "decalTriangles": 100,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5965296855942435,
+            0.8149004326885665
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.1484164719987464
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8937499320230315,
+            0.11845537571757153
+          ],
+          "point": [
+            0,
+            0.4,
+            0.1400992861092356
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5307712492583097,
+            0.07515784678691831
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14217276685164792
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.1678439836455542,
+            0.37791086833793563
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03908406093988592
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4003815767260936,
+            0.26470819262503886
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.04477969282502947
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11358646778962271,
+            0.8541370488249651
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.1126054093957296
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13511440998577967,
+            0.7255804955757117
+          ],
+          "point": [
+            0,
+            0.87,
+            0.1306403840886894
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.1687323946241836,
+            0.7053419314853775
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.11220701249544263
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "10pct-2048",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-10pct-2048.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 3119,
+          "triangles": 4899,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 19478,
+          "triangles": 27339,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 3893,
+          "triangles": 5296,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 9767,
+          "triangles": 12846,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 18689,
+          "triangles": 26609,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 3099342,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-10pct-2048-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.970748533540096,
+          0.15785866107104918
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11341477740399064
+        ],
+        "decalTriangles": 100,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5965296855942435,
+            0.8149004326885665
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.1484164719987464
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8937499320230315,
+            0.11845537571757153
+          ],
+          "point": [
+            0,
+            0.4,
+            0.1400992861092356
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5307712492583097,
+            0.07515784678691831
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14217276685164792
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.1678439836455542,
+            0.37791086833793563
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03908406093988592
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4003815767260936,
+            0.26470819262503886
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.04477969282502947
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11358646778962271,
+            0.8541370488249651
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.1126054093957296
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13511440998577967,
+            0.7255804955757117
+          ],
+          "point": [
+            0,
+            0.87,
+            0.1306403840886894
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.1687323946241836,
+            0.7053419314853775
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.11220701249544263
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "20pct-1024",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-20pct-1024.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 5797,
+          "triangles": 9798,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 34993,
+          "triangles": 54677,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 6915,
+          "triangles": 10594,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 17171,
+          "triangles": 25694,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 33631,
+          "triangles": 53220,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 5652234,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-20pct-1024-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9714660854129832,
+          0.15820939286504032
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11330084701496546
+        ],
+        "decalTriangles": 145,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5965287527421145,
+            0.8148863599837014
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.14841673479990458
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.893849137299388,
+            0.11849467316120271
+          ],
+          "point": [
+            0,
+            0.4,
+            0.1400466985728026
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5310873211553544,
+            0.07497003366521914
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14238921370040813
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16796277791852865,
+            0.37770401049958785
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.039009659644720696
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.40051568614866195,
+            0.2645811887870579
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.045031931944631065
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11348323948714437,
+            0.8541549380185897
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.11262796196055724
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13504062334917827,
+            0.7246513617441477
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13083371065095628
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16889335704291655,
+            0.7052931849487833
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.11241656526354182
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "20pct-2048",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-20pct-2048.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 5797,
+          "triangles": 9798,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 34993,
+          "triangles": 54677,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 6915,
+          "triangles": 10594,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 17171,
+          "triangles": 25694,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 33631,
+          "triangles": 53220,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 5652234,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-20pct-2048-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9714660854129832,
+          0.15820939286504032
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11330084701496546
+        ],
+        "decalTriangles": 145,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5965287527421145,
+            0.8148863599837014
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.14841673479990458
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.893849137299388,
+            0.11849467316120271
+          ],
+          "point": [
+            0,
+            0.4,
+            0.1400466985728026
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5310873211553544,
+            0.07497003366521914
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14238921370040813
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16796277791852865,
+            0.37770401049958785
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.039009659644720696
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.40051568614866195,
+            0.2645811887870579
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.045031931944631065
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11348323948714437,
+            0.8541549380185897
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.11262796196055724
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13504062334917827,
+            0.7246513617441477
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13083371065095628
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16889335704291655,
+            0.7052931849487833
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.11241656526354182
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "30pct-1024",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-30pct-1024.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 8384,
+          "triangles": 14699,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 50083,
+          "triangles": 82018,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 9822,
+          "triangles": 15890,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 24174,
+          "triangles": 38542,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 48193,
+          "triangles": 79832,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 8137374,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-30pct-1024-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9720739041837381,
+          0.1585609159920906
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11334068915335616
+        ],
+        "decalTriangles": 205,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5965868022263732,
+            0.8148656715172611
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.14842256843550672
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8939020014663197,
+            0.11850405758472057
+          ],
+          "point": [
+            0,
+            0.4,
+            0.14000331919049236
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5314016347236715,
+            0.07432030456039061
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14241390081498073
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16780892582066756,
+            0.3776384627728522
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03897014931921694
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4004835172679053,
+            0.2645750380207946
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.045099205416943455
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11357060135624482,
+            0.8540142551024602
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.11263198254672258
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13488646554495287,
+            0.7242628727085727
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13086791247014062
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16895431807862976,
+            0.7052239918330424
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.11257320325520226
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "30pct-2048",
+    "path": "/model-sources/worker/normal-bake-experiment/variants/worker-desktop-crease-baked-30pct-2048.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 8384,
+          "triangles": 14699,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 50083,
+          "triangles": 82018,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 9822,
+          "triangles": 15890,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 24174,
+          "triangles": 38542,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 48193,
+          "triangles": 79832,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 8137374,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-30pct-2048-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9720739041837381,
+          0.1585609159920906
+        ],
+        "point": [
+          -0.12,
+          0.43,
+          0.11334068915335616
+        ],
+        "decalTriangles": 205,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.5965868022263732,
+            0.8148656715172611
+          ],
+          "point": [
+            -0.06,
+            0.4,
+            0.14842256843550672
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8939020014663197,
+            0.11850405758472057
+          ],
+          "point": [
+            0,
+            0.4,
+            0.14000331919049236
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5314016347236715,
+            0.07432030456039061
+          ],
+          "point": [
+            0.06,
+            0.4,
+            0.14241390081498073
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.16780892582066756,
+            0.3776384627728522
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03897014931921694
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.4004835172679053,
+            0.2645750380207946
+          ],
+          "point": [
+            0.16,
+            -0.5,
+            0.045099205416943455
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11357060135624482,
+            0.8540142551024602
+          ],
+          "point": [
+            -0.06,
+            0.87,
+            0.11263198254672258
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13488646554495287,
+            0.7242628727085727
+          ],
+          "point": [
+            0,
+            0.87,
+            0.13086791247014062
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16895431807862976,
+            0.7052239918330424
+          ],
+          "point": [
+            0.06,
+            0.87,
+            0.11257320325520226
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "selected-meshopt",
+    "path": "/model-sources/worker/normal-bake-experiment/compressed/worker-desktop-crease-baked-20pct-1024-meshopt.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 5797,
+          "triangles": 9798,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 34993,
+          "triangles": 54677,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 6915,
+          "triangles": 10594,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 17171,
+          "triangles": 25694,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 33631,
+          "triangles": 53220,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 2894038,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-20pct-1024-normal",
+          "compressed": false,
+          "format": 1023,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": []
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9714658613242488,
+          0.15820925947782694
+        ],
+        "point": [
+          -0.11999999999999997,
+          0.42999999999999994,
+          0.11331497272631914
+        ],
+        "decalTriangles": 146,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.596522931778135,
+            0.8148799248445302
+          ],
+          "point": [
+            -0.05999999999999999,
+            0.3999999999999999,
+            0.1483926684691398
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8938575344994089,
+            0.11849778803747642
+          ],
+          "point": [
+            0,
+            0.3999999999999999,
+            0.14003518278301788
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5310873230434046,
+            0.07497785132127456
+          ],
+          "point": [
+            0.059999999999999984,
+            0.3999999999999999,
+            0.14238817566642467
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.1679643873030972,
+            0.3777155948052258
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03900730248146931
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.40052125167146585,
+            0.26458488546584663
+          ],
+          "point": [
+            0.15999999999999998,
+            -0.5,
+            0.045037370273252796
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11348565794560218,
+            0.8541532807720521
+          ],
+          "point": [
+            -0.06,
+            0.8700000000000001,
+            0.11263205112062313
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13503836849824835,
+            0.7246512069262274
+          ],
+          "point": [
+            -6.776263578034403e-21,
+            0.8700000000000001,
+            0.1308404813703094
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16889652456585044,
+            0.7052903578031281
+          ],
+          "point": [
+            0.05999999999999999,
+            0.8700000000000001,
+            0.11241579822198974
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tag": "selected-uastc-normal",
+    "path": "/model-sources/worker/normal-bake-experiment/compressed/worker-desktop-crease-baked-20pct-1024-meshopt-uastc-normal.glb",
+    "info": {
+      "meshes": [
+        {
+          "name": "Worker_boots",
+          "material": "boots",
+          "vertices": 5797,
+          "triangles": 9798,
+          "uv": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "material": "fabric_primary",
+          "vertices": 34993,
+          "triangles": 54677,
+          "uv": true
+        },
+        {
+          "name": "Worker_helmet",
+          "material": "helmet",
+          "vertices": 6915,
+          "triangles": 10594,
+          "uv": true
+        },
+        {
+          "name": "Worker_neutral",
+          "material": "neutral",
+          "vertices": 17171,
+          "triangles": 25694,
+          "uv": true
+        },
+        {
+          "name": "Worker_trousers",
+          "material": "trousers",
+          "vertices": 33631,
+          "triangles": 53220,
+          "uv": true
+        }
+      ],
+      "geometryBufferBytes": 2894038,
+      "textures": [
+        {
+          "name": "Image_0",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        },
+        {
+          "name": "worker-desktop-crease-baked-20pct-1024-normal",
+          "compressed": true,
+          "format": 37808,
+          "width": 1024,
+          "height": 1024,
+          "mipByteLengths": [
+            1048576,
+            262144,
+            65536,
+            16384,
+            4096,
+            1024,
+            256,
+            64,
+            16,
+            16,
+            16
+          ]
+        },
+        {
+          "name": "Image_1",
+          "compressed": false,
+          "format": 1023,
+          "width": 2048,
+          "height": 2048,
+          "mipByteLengths": []
+        }
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    "custom": {
+      "recolor": [
+        {
+          "name": "Worker_boots",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_helmet",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_neutral",
+          "independent": true,
+          "renderChanges": true
+        },
+        {
+          "name": "Worker_trousers",
+          "independent": true,
+          "renderChanges": true
+        }
+      ],
+      "logo": {
+        "uv": [
+          0.9714658613242488,
+          0.15820925947782694
+        ],
+        "point": [
+          -0.11999999999999997,
+          0.42999999999999994,
+          0.11331497272631914
+        ],
+        "decalTriangles": 146,
+        "uvCanvasWorks": true
+      },
+      "uvSamples": [
+        {
+          "name": "Worker_fabric_primary",
+          "x": -0.06,
+          "y": 0.4,
+          "uv": [
+            0.596522931778135,
+            0.8148799248445302
+          ],
+          "point": [
+            -0.05999999999999999,
+            0.3999999999999999,
+            0.1483926684691398
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0,
+          "y": 0.4,
+          "uv": [
+            0.8938575344994089,
+            0.11849778803747642
+          ],
+          "point": [
+            0,
+            0.3999999999999999,
+            0.14003518278301788
+          ]
+        },
+        {
+          "name": "Worker_fabric_primary",
+          "x": 0.06,
+          "y": 0.4,
+          "uv": [
+            0.5310873230434046,
+            0.07497785132127456
+          ],
+          "point": [
+            0.059999999999999984,
+            0.3999999999999999,
+            0.14238817566642467
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": -0.16,
+          "y": -0.5,
+          "uv": [
+            0.1679643873030972,
+            0.3777155948052258
+          ],
+          "point": [
+            -0.16,
+            -0.5,
+            0.03900730248146931
+          ]
+        },
+        {
+          "name": "Worker_trousers",
+          "x": 0.16,
+          "y": -0.5,
+          "uv": [
+            0.40052125167146585,
+            0.26458488546584663
+          ],
+          "point": [
+            0.15999999999999998,
+            -0.5,
+            0.045037370273252796
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": -0.06,
+          "y": 0.87,
+          "uv": [
+            0.11348565794560218,
+            0.8541532807720521
+          ],
+          "point": [
+            -0.06,
+            0.8700000000000001,
+            0.11263205112062313
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0,
+          "y": 0.87,
+          "uv": [
+            0.13503836849824835,
+            0.7246512069262274
+          ],
+          "point": [
+            -6.776263578034403e-21,
+            0.8700000000000001,
+            0.1308404813703094
+          ]
+        },
+        {
+          "name": "Worker_helmet",
+          "x": 0.06,
+          "y": 0.87,
+          "uv": [
+            0.16889652456585044,
+            0.7052903578031281
+          ],
+          "point": [
+            0.05999999999999999,
+            0.8700000000000001,
+            0.11241579822198974
+          ]
+        }
+      ]
+    }
+  }
+]

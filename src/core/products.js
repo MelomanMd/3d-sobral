@@ -305,8 +305,8 @@ export const DEFAULT_PRODUCTS = [
     price: 'Komplett-Look',
     sku: 'SOB-WORKER-PRO',
     silhouette: 'worker',
-    modelUrl: resolveAssetUrl('/models/sobral-worker.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-worker-mobile-hq.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-worker-desktop-crease-baked-02p5pct-normal1024-draco-jpeg90-webp90.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-worker-mobile-simplified-draco-webp-q90.glb'),
     isMultiMesh: true,
     baseColor: '#243249',
     accentColor: '#ff4400',
@@ -691,6 +691,17 @@ DEFAULT_PRODUCTS.push(
     zones: scanZones({ helmet: true })
   })
 );
+
+// Local-only comparison links for the worker bake trials. Keep this after scan
+// templates are copied so the query cannot alter another product's model.
+if (import.meta.env?.DEV && typeof window !== 'undefined') {
+  const workerTrials = { '20': '20', '10': '10', '5': '05', '2.5': '02p5', '1': '01', '0.5': '00p5' };
+  const trial = new URLSearchParams(window.location.search).get('workerTrial');
+  if (Object.hasOwn(workerTrials, trial)) {
+    const worker = DEFAULT_PRODUCTS.find(product => product.id === 'sobral_worker');
+    worker.modelUrl = resolveAssetUrl(`/models/sobral-worker-desktop-crease-baked-${workerTrials[trial]}pct-normal1024-draco-jpeg90-webp90.glb`);
+  }
+}
 
 export class ProductCatalog {
   constructor() {

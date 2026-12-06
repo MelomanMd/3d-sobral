@@ -1,0 +1,1076 @@
+[
+  {
+    "file": "sobral-worker-desktop-raw.glb",
+    "triangles": 769946,
+    "vertices": 426117,
+    "file_bytes": 28664972,
+    "geometry_gpu_bytes": 22263276,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 89372136,
+    "extensions": [],
+    "images": [
+      {
+        "name": "Image_2",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2078043,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-05pct-1024.glb",
+    "triangles": 38492,
+    "vertices": 31535,
+    "file_bytes": 7610164,
+    "geometry_gpu_bytes": 1744632,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 52076276,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-05pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1541107,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-05pct-2048.glb",
+    "triangles": 38492,
+    "vertices": 31535,
+    "file_bytes": 10923236,
+    "geometry_gpu_bytes": 1744632,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 68853492,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-05pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4854165,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-10pct-1024.glb",
+    "triangles": 76989,
+    "vertices": 54946,
+    "file_bytes": 8936168,
+    "geometry_gpu_bytes": 3099342,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 53430986,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-10pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1512379,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-10pct-2048.glb",
+    "triangles": 76989,
+    "vertices": 54946,
+    "file_bytes": 12262640,
+    "geometry_gpu_bytes": 3099342,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 70208202,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-10pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4838829,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-20pct-1024.glb",
+    "triangles": 153983,
+    "vertices": 98507,
+    "file_bytes": 11434940,
+    "geometry_gpu_bytes": 5652234,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 55983878,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-20pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1458251,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-20pct-2048.glb",
+    "triangles": 153983,
+    "vertices": 98507,
+    "file_bytes": 14747960,
+    "geometry_gpu_bytes": 5652234,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 72761094,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-20pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4771255,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-30pct-1024.glb",
+    "triangles": 230981,
+    "vertices": 140656,
+    "file_bytes": 13886196,
+    "geometry_gpu_bytes": 8137374,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 58469018,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-30pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1424353,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/variants/worker-desktop-crease-baked-30pct-2048.glb",
+    "triangles": 230981,
+    "vertices": 140656,
+    "file_bytes": 17192708,
+    "geometry_gpu_bytes": 8137374,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 75246234,
+    "extensions": [],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-30pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4730854,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-1024-meshopt-uastc-all.glb",
+    "triangles": 38492,
+    "vertices": 31535,
+    "file_bytes": 7182180,
+    "geometry_gpu_bytes": 861652,
+    "texture_gpu_bytes": 12582992,
+    "total_gpu_bytes": 13444644,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-05pct-1024-normal",
+        "mime": "image/ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1045012,
+        "gpu_bytes": 1398128,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/ktx2",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 3758937,
+        "gpu_bytes": 5592432,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/ktx2",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1950993,
+        "gpu_bytes": 5592432,
+        "original_bytes_preserved": false
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-1024-meshopt-uastc-normal.glb",
+    "triangles": 38492,
+    "vertices": 31535,
+    "file_bytes": 5789784,
+    "geometry_gpu_bytes": 861652,
+    "texture_gpu_bytes": 46137368,
+    "total_gpu_bytes": 46999020,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-05pct-1024-normal",
+        "mime": "image/ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1045012,
+        "gpu_bytes": 1398128,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-1024-meshopt.glb",
+    "triangles": 38492,
+    "vertices": 31535,
+    "file_bytes": 6285800,
+    "geometry_gpu_bytes": 861652,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 51193296,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-05pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1541107,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-2048-meshopt-uastc-normal.glb",
+    "triangles": 38492,
+    "vertices": 31535,
+    "file_bytes": 8416024,
+    "geometry_gpu_bytes": 861652,
+    "texture_gpu_bytes": 50331672,
+    "total_gpu_bytes": 51193324,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-05pct-2048-normal",
+        "mime": "image/ktx2",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 3671250,
+        "gpu_bytes": 5592432,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-05pct-2048-meshopt.glb",
+    "triangles": 38492,
+    "vertices": 31535,
+    "file_bytes": 9598856,
+    "geometry_gpu_bytes": 861652,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 67970512,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-05pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4854165,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-10pct-1024-meshopt-uastc-normal.glb",
+    "triangles": 76989,
+    "vertices": 54946,
+    "file_bytes": 6071736,
+    "geometry_gpu_bytes": 1560854,
+    "texture_gpu_bytes": 46137368,
+    "total_gpu_bytes": 47698222,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-10pct-1024-normal",
+        "mime": "image/ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1031126,
+        "gpu_bytes": 1398128,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-10pct-1024-meshopt.glb",
+    "triangles": 76989,
+    "vertices": 54946,
+    "file_bytes": 6552912,
+    "geometry_gpu_bytes": 1560854,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 51892498,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-10pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1512379,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-10pct-2048-meshopt-uastc-normal.glb",
+    "triangles": 76989,
+    "vertices": 54946,
+    "file_bytes": 8692912,
+    "geometry_gpu_bytes": 1560854,
+    "texture_gpu_bytes": 50331672,
+    "total_gpu_bytes": 51892526,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-10pct-2048-normal",
+        "mime": "image/ktx2",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 3652304,
+        "gpu_bytes": 5592432,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-10pct-2048-meshopt.glb",
+    "triangles": 76989,
+    "vertices": 54946,
+    "file_bytes": 9879360,
+    "geometry_gpu_bytes": 1560854,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 68669714,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-10pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4838829,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-20pct-1024-meshopt-uastc-normal.glb",
+    "triangles": 153983,
+    "vertices": 98507,
+    "file_bytes": 6578972,
+    "geometry_gpu_bytes": 2894038,
+    "texture_gpu_bytes": 46137368,
+    "total_gpu_bytes": 49031406,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-20pct-1024-normal",
+        "mime": "image/ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 999265,
+        "gpu_bytes": 1398128,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-20pct-1024-meshopt.glb",
+    "triangles": 153983,
+    "vertices": 98507,
+    "file_bytes": 7037876,
+    "geometry_gpu_bytes": 2894038,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 53225682,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-20pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1458251,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-20pct-2048-meshopt-uastc-normal.glb",
+    "triangles": 153983,
+    "vertices": 98507,
+    "file_bytes": 9141724,
+    "geometry_gpu_bytes": 2894038,
+    "texture_gpu_bytes": 50331672,
+    "total_gpu_bytes": 53225710,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-20pct-2048-normal",
+        "mime": "image/ktx2",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 3562022,
+        "gpu_bytes": 5592432,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-20pct-2048-meshopt.glb",
+    "triangles": 153983,
+    "vertices": 98507,
+    "file_bytes": 10350880,
+    "geometry_gpu_bytes": 2894038,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 70002898,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-20pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4771255,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-30pct-1024-meshopt-uastc-normal.glb",
+    "triangles": 230981,
+    "vertices": 140656,
+    "file_bytes": 7071856,
+    "geometry_gpu_bytes": 4199006,
+    "texture_gpu_bytes": 46137368,
+    "total_gpu_bytes": 50336374,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-30pct-1024-normal",
+        "mime": "image/ktx2",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 977540,
+        "gpu_bytes": 1398128,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-30pct-1024-meshopt.glb",
+    "triangles": 230981,
+    "vertices": 140656,
+    "file_bytes": 7518596,
+    "geometry_gpu_bytes": 4199006,
+    "texture_gpu_bytes": 50331644,
+    "total_gpu_bytes": 54530650,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-30pct-1024-normal",
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1424353,
+        "gpu_bytes": 5592404,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-30pct-2048-meshopt-uastc-normal.glb",
+    "triangles": 230981,
+    "vertices": 140656,
+    "file_bytes": 9588796,
+    "geometry_gpu_bytes": 4199006,
+    "texture_gpu_bytes": 50331672,
+    "total_gpu_bytes": 54530678,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization",
+      "KHR_texture_basisu"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-30pct-2048-normal",
+        "mime": "image/ktx2",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 3494478,
+        "gpu_bytes": 5592432,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  },
+  {
+    "file": "normal-bake-experiment/compressed/worker-desktop-crease-baked-30pct-2048-meshopt.glb",
+    "triangles": 230981,
+    "vertices": 140656,
+    "file_bytes": 10825100,
+    "geometry_gpu_bytes": 4199006,
+    "texture_gpu_bytes": 67108860,
+    "total_gpu_bytes": 71307866,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "images": [
+      {
+        "name": "worker-desktop-crease-baked-30pct-2048-normal",
+        "mime": "image/png",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4730854,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": false
+      },
+      {
+        "name": "Image_0",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2777062,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      },
+      {
+        "name": "Image_1",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 1540553,
+        "gpu_bytes": 22369620,
+        "original_bytes_preserved": true
+      }
+    ]
+  }
+]

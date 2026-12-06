@@ -1,0 +1,64 @@
+{
+  "result": {
+    "url": "/models/sobral-worker-desktop-crease-baked-20pct-normal1024-draco-jpeg90-webp90.glb",
+    "meshes": [
+      {
+        "name": "Worker_boots",
+        "triangles": 9798,
+        "material": "boots",
+        "normalSize": [
+          1024,
+          1024
+        ],
+        "recolorWorks": true,
+        "hasUV": true
+      },
+      {
+        "name": "Worker_fabric_primary",
+        "triangles": 54677,
+        "material": "fabric_primary",
+        "normalSize": [
+          1024,
+          1024
+        ],
+        "recolorWorks": true,
+        "hasUV": true
+      },
+      {
+        "name": "Worker_helmet",
+        "triangles": 10594,
+        "material": "helmet",
+        "normalSize": [
+          1024,
+          1024
+        ],
+        "recolorWorks": true,
+        "hasUV": true
+      },
+      {
+        "name": "Worker_neutral",
+        "triangles": 25694,
+        "material": "neutral",
+        "normalSize": [
+          1024,
+          1024
+        ],
+        "recolorWorks": true,
+        "hasUV": true
+      },
+      {
+        "name": "Worker_trousers",
+        "triangles": 53220,
+        "material": "trousers",
+        "normalSize": [
+          1024,
+          1024
+        ],
+        "recolorWorks": true,
+        "hasUV": true
+      }
+    ],
+    "normalCanvasCompatible": true
+  },
+  "errors": []
+}
