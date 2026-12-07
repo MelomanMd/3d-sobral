@@ -483,8 +483,22 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Strassenbau (Warnschutz)',
     sku: 'SOB-SCAN-STRASSENBAU',
     frontPreview: resolveAssetUrl('/previews/scan-strassenbau-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-uv1.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile-uv1.glb'),
+    // Jacket and trousers keep the scan geometry; their colour comes from a
+    // zone map in a clean second UV layout (TEXCOORD_1): primary fabric,
+    // secondary (navy/black contrast panels), reflective tape, and a fold
+    // shading map. Palette entries carry the secondary colour. See
+    // scripts/unwrap_scan_garments.py and scripts/author_garment_mask.py.
+    fabricMask: {
+      format: 'zones',
+      url: resolveAssetUrl('/models/masks/strassenbau-zones.png?v=36'),
+      shadeUrl: resolveAssetUrl('/models/masks/strassenbau-zones-shade.png?v=36'),
+      uvChannel: 1,
+      roles: ['fabric_primary', 'trousers'],
+      tapeColor: '#A9AAA6',
+      shadeScale: 1.25
+    },
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
     outfitBrands: {
@@ -501,16 +515,17 @@ DEFAULT_PRODUCTS.push(
         { name: 'Weiss', hex: '#F5F6F7' }
       ],
       primary: [
-        { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C' },
-        { name: 'Leuchtgelb / Schwarz', hex: '#EDF801' },
-        { name: 'Leuchtorange / Marineblau', hex: '#FE5500' },
-        { name: 'Leuchtrot / Schwarz', hex: '#FD062B' }
+        { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C', secondary: '#1E2740' },
+        { name: 'Leuchtgelb / Schwarz', hex: '#EDF801', secondary: '#1D1D1B' },
+        { name: 'Leuchtorange / Marineblau', hex: '#FE5500', secondary: '#1E2740' },
+        { name: 'Leuchtrot / Schwarz', hex: '#FD062B', secondary: '#1D1D1B' }
       ],
+      // same entries as the jacket: one look, one colour per name
       trousers: [
-        { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C' },
-        { name: 'Leuchtgelb / Schwarz', hex: '#D5E80C' },
-        { name: 'Leuchtorange / Marineblau', hex: '#FF6D32' },
-        { name: 'Leuchtrot / Schwarz', hex: '#FE3F45' }
+        { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C', secondary: '#1E2740' },
+        { name: 'Leuchtgelb / Schwarz', hex: '#EDF801', secondary: '#1D1D1B' },
+        { name: 'Leuchtorange / Marineblau', hex: '#FE5500', secondary: '#1E2740' },
+        { name: 'Leuchtrot / Schwarz', hex: '#FD062B', secondary: '#1D1D1B' }
       ],
       boots: [
         { name: 'Schwarz', hex: '#1D1D1B' }

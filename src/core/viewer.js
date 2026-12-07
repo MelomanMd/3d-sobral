@@ -606,6 +606,138 @@ export class ShirtViewer {
     material.needsUpdate = true;
   }
 
+  // Keep the scan photo as the material and recolour by the baked mask
+  // (scripts/bake_scan_fabric_mask.py): R = fabric (tint, shading from the
+  // photo), G = reflective tape (uniform silver incl. its pattern),
+  // B = large dark patches (tint with flat shading).
+  loadFabricMaskTexture(url) {
+    this._fabricMaskTextures = this._fabricMaskTextures || new Map();
+    let tex = this._fabricMaskTextures.get(url);
+    if (!tex) {
+      tex = new THREE.TextureLoader().load(url, () => this.requestRender());
+      tex.flipY = false; // same orientation as glTF textures
+      tex.colorSpace = THREE.NoColorSpace;
+      if (this.renderer) tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+      this._fabricMaskTextures.set(url, tex);
+    }
+    return tex;
+  }
+
+  // Zone map (scripts/author_garment_mask.py) in the clean SobralUV layout:
+  // RGB = primary fabric, reflective tape, secondary contrast panels; the
+  // rest (1 - R - G - B) keeps the scan photo (small prints). A separate
+  // grey map carries the folds, normalised per zone, so the photo's own
+  // colours and lighting never show through the recoloured surface.
+  applyFabricZones(material, fabricMask, hex, secondaryHex) {
+    let uniforms = material.userData.sobralZones;
+    if (!uniforms) {
+      uniforms = {
+        sobralZones: { value: this.loadFabricMaskTexture(fabricMask.url) },
+        sobralShade: { value: this.loadFabricMaskTexture(fabricMask.shadeUrl) },
+        sobralTint: { value: new THREE.Color() },
+        sobralTint2: { value: new THREE.Color() },
+        sobralUseTint2: { value: 0 },
+        sobralTape: { value: new THREE.Color(fabricMask.tapeColor || '#a9aaa6') },
+        sobralShadeScale: { value: fabricMask.shadeScale || 1.25 }
+      };
+      material.userData.sobralZones = uniforms;
+      material.color.set(0xffffff);
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vSobralUv;')
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSobralUv = uv1;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `#include <common>
+uniform sampler2D sobralZones;
+uniform sampler2D sobralShade;
+uniform vec3 sobralTint;
+uniform vec3 sobralTint2;
+uniform float sobralUseTint2;
+uniform vec3 sobralTape;
+uniform float sobralShadeScale;
+varying vec2 vSobralUv;`)
+          .replace('#include <map_fragment>', `
+#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+  vec3 sbZ = texture2D( sobralZones, vSobralUv ).rgb;
+  float sbKeep = clamp( 1.0 - sbZ.r - sbZ.g - sbZ.b, 0.0, 1.0 );
+  float sbShade = texture2D( sobralShade, vSobralUv ).r * sobralShadeScale;
+  vec3 sbSecondary = mix( sampledDiffuseColor.rgb, sobralTint2 * sbShade, sobralUseTint2 );
+  vec3 sbColor = sbZ.r * sobralTint * sbShade
+    + sbZ.g * sobralTape * clamp( sbShade, 0.75, 1.25 )
+    + sbZ.b * sbSecondary
+    + sbKeep * sampledDiffuseColor.rgb;
+  diffuseColor.rgb *= sbColor;
+  diffuseColor.a *= sampledDiffuseColor.a;
+#endif`);
+      };
+      material.customProgramCacheKey = () => 'sobral-fabric-zones-v1';
+      material.needsUpdate = true;
+    }
+    uniforms.sobralTint.value.set(hex);
+    // Without a secondary colour the contrast panels keep the scan photo.
+    uniforms.sobralUseTint2.value = secondaryHex ? 1 : 0;
+    if (secondaryHex) uniforms.sobralTint2.value.set(secondaryHex);
+  }
+
+  applyFabricMaskTint(material, fabricMask, hex, secondaryHex) {
+    if (fabricMask.format === 'zones') return this.applyFabricZones(material, fabricMask, hex, secondaryHex);
+    let uniforms = material.userData.sobralMask;
+    if (!uniforms) {
+      this._fabricMaskTextures = this._fabricMaskTextures || new Map();
+      let maskTex = this._fabricMaskTextures.get(fabricMask.url);
+      if (!maskTex) {
+        maskTex = new THREE.TextureLoader().load(fabricMask.url, () => this.requestRender());
+        maskTex.flipY = false; // same orientation as glTF textures
+        maskTex.colorSpace = THREE.NoColorSpace;
+        if (this.renderer) maskTex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+        this._fabricMaskTextures.set(fabricMask.url, maskTex);
+      }
+      uniforms = {
+        sobralMask: { value: maskTex },
+        sobralTint: { value: new THREE.Color() },
+        sobralRef: { value: fabricMask.refLuminance || 0.8 },
+        sobralTapeRef: { value: fabricMask.tapeLuminance || 0.35 },
+        sobralFill: { value: fabricMask.fillShade || 0.8 }
+      };
+      material.userData.sobralMask = uniforms;
+      material.color.set(0xffffff);
+      // Masks authored in the clean SobralUV layout (TEXCOORD_1, see
+      // scripts/unwrap_scan_garments.py) are sampled with uv1; older masks
+      // live in the photo atlas UVs.
+      const maskUv = fabricMask.uvChannel === 1 ? 'vSobralUv' : 'vMapUv';
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, uniforms);
+        if (maskUv === 'vSobralUv') {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vSobralUv;')
+            .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSobralUv = uv1;');
+        }
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `#include <common>\nuniform sampler2D sobralMask;\nuniform vec3 sobralTint;\nuniform float sobralRef;\nuniform float sobralTapeRef;\nuniform float sobralFill;${maskUv === 'vSobralUv' ? '\nvarying vec2 vSobralUv;' : ''}`)
+          .replace('#include <map_fragment>', `
+#ifdef USE_MAP
+  vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+  vec3 sbMask = texture2D( sobralMask, ${maskUv} ).rgb;
+  float sbLum = dot( sampledDiffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+  float sbShade = mix( clamp( sbLum / sobralRef, 0.4, 1.25 ), sobralFill, sbMask.b );
+  vec3 sbTape = vec3( sobralTapeRef * clamp( sbLum / sobralTapeRef, 0.95, 1.05 ) );
+  // Kept photo detail only where the photo really is dark: the mask and the
+  // photo atlas differ in resolution, so a kept texel can overlap fabric.
+  float sbRecolour = 1.0 - ( 1.0 - sbMask.r ) * ( 1.0 - smoothstep( 0.08, 0.2, sbLum ) );
+  vec3 sbColor = mix( sampledDiffuseColor.rgb, sobralTint * sbShade, sbRecolour );
+  sbColor = mix( sbColor, sbTape, sbMask.g );
+  diffuseColor.rgb *= sbColor;
+  diffuseColor.a *= sampledDiffuseColor.a;
+#endif`);
+      };
+      material.customProgramCacheKey = () => `sobral-fabric-mask-v7-${maskUv}`;
+      material.needsUpdate = true;
+    }
+    uniforms.sobralTint.value.set(hex);
+  }
+
   updateMaterialColor(colors) {
     if (!colors) return;
     if (this.isMultiMesh) {
@@ -614,6 +746,12 @@ export class ShirtViewer {
       for (const control of this.getColorControls()) {
         for (const role of control.roles) {
           for (const material of this.materialGroups.get(role) || []) {
+            if (product.fabricMask?.roles.includes(role) && material.map) {
+              const hex = colors[control.id] || '#ffffff';
+              const entry = product.palettes?.[control.id]?.find(p => p.hex.toLowerCase() === hex.toLowerCase());
+              this.applyFabricMaskTint(material, product.fabricMask, hex, entry?.secondary);
+              continue;
+            }
             if (product.colorMaterials) {
               this.prepareTintTexture(material);
             } else if (product.silhouette === 'worker' && material.map) {
