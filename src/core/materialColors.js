@@ -17,6 +17,7 @@ export function getMaterialColorControls(product, availableRoles) {
     return [
       { id: 'helmet', name: 'Schutzhelm', sub: 'Helmschale', icon: 'shield', roles: ['helmet'] },
       { id: 'primary', name: 'Arbeitsjacke', sub: 'Jacke & Ärmel', icon: 'shirt', roles: ['fabric_primary'] },
+      { id: 'torso', name: 'Innenoberteil', sub: 'Separater Torso', icon: 'shirt', roles: ['torso'] },
       { id: 'trousers', name: 'Arbeitshose', sub: 'Hose & Beine', icon: 'scissors', roles: ['trousers'] },
       { id: 'boots', name: 'Arbeitsschuhe', sub: 'Sicherheitsschuhe', icon: 'footprints', roles: ['boots'] }
     ].map(control => ({ ...control, roles: control.roles.filter(role => available.has(role)) }))

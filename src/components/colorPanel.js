@@ -26,6 +26,12 @@ export const OUTFIT_ELEMENTS = [
     palette: PRIMARY_PALETTE
   },
   {
+    id: 'torso',
+    name: 'Innenoberteil',
+    brandModel: 'Separates Torso-Innenoberteil',
+    defaultColorName: 'Schwarz'
+  },
+  {
     id: 'trousers',
     name: 'Arbeitshose',
     brandModel: 'BLÅKLÄDER · Handwerker Arbeitshose',
@@ -72,7 +78,10 @@ export class ColorPanel {
     if (isWorker) {
       // Hide cards whose part the loaded model does not have (e.g. no helmet).
       const loadedIds = this.viewer?.getColorControls?.().map(control => control.id) || [];
-      const elements = loadedIds.length ? OUTFIT_ELEMENTS.filter(el => loadedIds.includes(el.id)) : OUTFIT_ELEMENTS;
+      const elements = OUTFIT_ELEMENTS.filter(el =>
+        (el.id !== 'torso' || activeProduct.materialRoles?.includes('torso')) &&
+        (!loadedIds.length || loadedIds.includes(el.id))
+      );
       return elements.map(el => {
         const palette = getProductZonePalette(activeProduct, el.id);
         return {

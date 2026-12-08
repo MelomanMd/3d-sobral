@@ -74,6 +74,7 @@ function getSingleLogoZone(product) {
 }
 
 function getHiddenDefaultLogoId(product) {
+  if (product.hideDefaultBackLogo) return rearDefaultLogoId;
   if (product.id === 'sobral_whe00113') return frontDefaultLogoId;
   return getSingleLogoZone(product) ? rearDefaultLogoId : null;
 }
@@ -281,6 +282,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     collar: initialProd.colors?.collar || '#1b2034',
     secondary: initialProd.colors?.secondary || '#ffffff',
     helmet: initialProd.colors?.helmet || '#ffffff',
+    torso: initialProd.colors?.torso || '#1B1A19',
     trousers: initialProd.colors?.trousers || '#1b2034',
     boots: initialProd.colors?.boots || '#1a1a1a'
   };
@@ -437,6 +439,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.colors.collar = collarCol;
     state.colors.secondary = prod.colors?.secondary || '#ffffff';
     state.colors.helmet = prod.colors?.helmet || '#ffffff';
+    state.colors.torso = prod.colors?.torso || '#1B1A19';
     state.colors.trousers = prod.colors?.trousers || '#1b2034';
     state.colors.boots = prod.colors?.boots || '#1a1a1a';
 

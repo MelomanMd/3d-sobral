@@ -305,7 +305,7 @@ export const DEFAULT_PRODUCTS = [
     price: 'Komplett-Look',
     sku: 'SOB-WORKER-PRO',
     silhouette: 'worker',
-    modelUrl: resolveAssetUrl('/models/sobral-worker-desktop-crease-baked-02p5pct-normal1024-draco-jpeg90-webp90.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-worker-desktop-crease-baked-02p5pct-hidden-faces-removed-normal1024-draco-jpeg90-webp90.glb'),
     mobileModelUrl: resolveAssetUrl('/models/sobral-worker-mobile-simplified-draco-webp-q90.glb'),
     isMultiMesh: true,
     baseColor: '#243249',
@@ -483,18 +483,28 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Strassenbau (Warnschutz)',
     sku: 'SOB-SCAN-STRASSENBAU',
     frontPreview: resolveAssetUrl('/previews/scan-strassenbau-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile.glb'),
-    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-regions-v3.glb'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile-regions-v3.glb'),
+    materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
+    outfitNames: { torso: 'Innenoberteil' },
     articles: ['primary', 'helmet', 'trousers'],
     outfitBrands: {
       helmet: 'KASK · PRIMERO AIR HI VIZ',
       primary: 'Sioen · Jacke QRUX (High-Vis)',
+      torso: 'Separates Torso-Innenoberteil',
       trousers: 'Sioen · Hose BEAQON (High-Vis)',
       boots: 'Lowa / Elten · RENEGADE Work'
     },
-    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', trousers: '#E4F21C', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', torso: '#1B1A19', trousers: '#E4F21C', boots: '#1D1D1B' },
     palettes: {
+      torso: [
+        { name: 'Schwarz', hex: '#1B1A19' },
+        { name: 'Weiss', hex: '#F5F6F7' },
+        { name: 'Marineblau', hex: '#243249' },
+        { name: 'Grau', hex: '#6E747C' },
+        { name: 'Leuchtgelb', hex: '#E4F21C' },
+        { name: 'Rot', hex: '#B82934' }
+      ],
       helmet: [
         { name: 'Orange Fluo', hex: '#FF6B00' },
         { name: 'Yellow Fluo', hex: '#E4F21C' },
@@ -691,6 +701,44 @@ DEFAULT_PRODUCTS.push(
     zones: scanZones({ helmet: true })
   })
 );
+
+// Independent reference-textured Qrux outfit. Never mutate the plain Strassenbau
+// product: it keeps its existing region colors and independently editable torso.
+const strassenbauTemplate = DEFAULT_PRODUCTS.find(product => product.id === 'sobral_scan_strassenbau');
+const qruxTexture = name => ({
+  desktop: resolveAssetUrl(`/textures/qrux/qrux-${name}.jpg`),
+  mobile: resolveAssetUrl(`/textures/qrux/qrux-${name}-mobile.jpg`)
+});
+DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
+  id: 'sobral_scan_qrux',
+  name: 'Komplett-Look SYNQ Qrux (Originaldesign)',
+  sku: 'SOB-SCAN-QRUX',
+  sourceProductUrl: 'https://sobral.ch/de/160-0019-9554-0.html',
+  jacketArticleNumber: '708WA2L2N',
+  hideDefaultBackLogo: true,
+  modelUrl: resolveAssetUrl('/models/sobral-scan-qrux.glb'),
+  mobileModelUrl: resolveAssetUrl('/models/sobral-scan-qrux-mobile.glb'),
+  frontPreview: resolveAssetUrl('/previews/scan-qrux-front.png'),
+  outfitBrands: { ...strassenbauTemplate.outfitBrands, primary: 'SYNQ · Qrux Warnschutz-Winterjacke' },
+  colors: { ...strassenbauTemplate.colors, primary: '#E4F21C' },
+  palettes: {
+    ...strassenbauTemplate.palettes,
+    primary: [
+      { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C' },
+      { name: 'Leuchtgelb / Schwarz', hex: '#EDF801' },
+      { name: 'Leuchtrot / Schwarz', hex: '#FD062B' },
+      { name: 'Leuchtorange / Marineblau', hex: '#FE5500' }
+    ]
+  },
+  materialColorways: {
+    primary: {
+      '#e4f21c': { desktop: null, mobile: null }, // Default texture is embedded in the GLB.
+      '#edf801': qruxTexture('yellow-black'),
+      '#fd062b': qruxTexture('red-black'),
+      '#fe5500': qruxTexture('orange-navy')
+    }
+  }
+}));
 
 // Local-only comparison links for the worker bake trials. Keep this after scan
 // templates are copied so the query cannot alter another product's model.

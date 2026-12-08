@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { resolveAssetUrl } from './products.js';
 import { getMaterialColorControls } from './materialColors.js';
+import { applyMaterialColorway, disposeMaterialColorway } from './materialColorways.js';
 import { ModelLoadingIndicator } from '../components/modelLoading.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { FabricTextureGenerator } from './fabricTexture.js';
@@ -236,6 +237,7 @@ export class ShirtViewer {
           if (node.material) {
             const mats = Array.isArray(node.material) ? node.material : [node.material];
             mats.forEach(m => {
+              disposeMaterialColorway(m);
               m._sobralTintMap?.dispose();
               m.dispose();
             });
@@ -614,6 +616,15 @@ export class ShirtViewer {
       for (const control of this.getColorControls()) {
         for (const role of control.roles) {
           for (const material of this.materialGroups.get(role) || []) {
+            const colorways = product.materialColorways?.[control.id];
+            if (colorways) {
+              const defaultHex = product.colors[control.id].toLowerCase();
+              const colorway = colorways[(colors[control.id] || defaultHex).toLowerCase()] || colorways[defaultHex];
+              const mobile = window.matchMedia('(max-width: 860px)').matches;
+              material.color.set(0xffffff);
+              applyMaterialColorway(material, mobile ? colorway.mobile : colorway.desktop, () => this.requestRender());
+              continue;
+            }
             if (product.colorMaterials) {
               this.prepareTintTexture(material);
             } else if (product.silhouette === 'worker' && material.map) {
