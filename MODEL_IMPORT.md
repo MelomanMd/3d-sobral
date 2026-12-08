@@ -245,3 +245,73 @@ The figure must look like the Sioen products shown on sobral.ch: jacket QRUX, tr
   - Its reach and height are averaged over both legs.
 - **Trousers palette:** uses the same hex per colour name as the jacket (`src/core/products.js`).
 - **QA check:** the «Leuchtrot / Schwarz» palette shows any scan yellow or navy left over.
+
+## Garment pipeline v2 (2026-12-07, pilot: Strassenbau)
+
+This pipeline replaces the rule-based zone passes above (`unwrap_scan_garments.py`, `author_garment_mask.py`) for the looks it has been run on. Each step is a script in `scripts/garments/`:
+
+1. **`build_garments.py`** (headless, ~40 s). Turns the scan garments into clean closed shells: solidify 3 mm, voxel remesh 2.5 mm, decimate, smooth. Then it makes one shared layout (`PaintUV`) for jacket and trousers and bakes three maps from the scan onto it: `photo`, `guess` (a first zone map taken from the old build) and `shade` (folds). Output goes to `assets-src/<look>-v2/<look>.blend` plus the PNGs.
+2. **`author_zones.py`** (headless, ~35 s). Writes `<look>-zones.png` with no hand painting. The scan wears the real products, so its colours already mark the tapes and panels. Each shell vertex reads the guess, and the labels are smoothed over the surface: secondary panels by about 1.4–1.8 cm (`GARMENT_RULES`), so their borders follow the panel and not the noise. Tapes are rebuilt as clean bands. Each scan tape, with both shell sides as one piece, gets a plane fitted to it (level, or upright for the hood and shoulder tapes). The band is the tape's measured width around that plane, and it ends on a smooth line a little past the scan tape. Neighbouring bands go to different channels, so a long triangle never blends two of them. Product details the scan lacks are added as distance fields: QRUX navy cuffs (`CUFF`) and hem band (`HEM`), with the scan's navy cleared just above them. Also from `GARMENT_RULES`: the QRUX chest panel becomes its convex outline seen from the front, and the BEAQON navy stops 3 cm above the upper tape. Every field is linear across a triangle, so the edges stay straight at any zoom. `paint_zones.py` (Blender GUI) stays available to touch the map up by hand: Texture Paint, `Zones` palette, Alt+S to save.
+3. **`build_web.py`** (headless). Writes `public/models/sobral-scan-<look>-v2.glb`, the `-v2-mobile.glb`, and `masks/<look>-v2-zones.png` / `-v2-shade.png`. Desktop and mobile share one layout and one zone/shade map, so mobile matching isn't needed. Bump `?v=` in `products.js` afterwards.
+4. **`render_sheet.py`** (headless, after `paint_zones.py` in the same call). Renders front, left, back and right for each palette into `qa-shots/<look>/` and writes `compare.html`, which puts the renders next to the sobral.ch product photos listed in `scripts/garments/refs/<look>.json`. Open it via the dev server: `/qa-shots/<look>/compare.html`. `qa-shots/` is never committed.
+
+```
+blender -b --python scripts/garments/build_garments.py -- public/models/sobral-scan-strassenbau-uv1.glb "$PWD/assets-src/strassenbau-v2" strassenbau
+blender -b assets-src/strassenbau-v2/strassenbau.blend --python scripts/garments/author_zones.py -- strassenbau
+blender -b assets-src/strassenbau-v2/strassenbau.blend --python scripts/garments/build_web.py -- strassenbau
+blender -b assets-src/strassenbau-v2/strassenbau.blend --python scripts/garments/paint_zones.py --python scripts/garments/render_sheet.py -- strassenbau
+```
+
+## Garment pipeline v3 (2026-12-07, Strassenbau)
+
+Replaces the merged-voxel / `Smart UV` zone-guessing pipeline with a modular CAD/vector-driven pipeline in `scripts/garments/v3/` tailored to match the `sobral.ch` SKU references (`Vorlage Outfits für Konfigurator.docx`):
+
+1. **`unwrap_panel_shells.py`**: Splits the raw scan jacket (`torso`, `sleeve_negX`, `sleeve_posX`, `hood`) BEFORE remeshing so arms never fuse to the torso, cleans each shell separately, unwraps onto distortion-free cylindrical sewing-pattern charts (`PaintUV`), isolates true collar/hem/waistband interiors into `lining`, removes hidden inner-body faces below the collar, trims stray boot spikes, and cleans yellow-green scan spill on the hair nape and boot collar.
+2. **`fit_helmet.py`**: Replaces the scan helmet with the clean CAD KASK PRIMERO AIR (`public/models/sobral-whe00113.glb`), aligns the chinstrap to the jawline, and adds HI-VIZ reflective decals and the front `KASK` logo (`sobralRole: kask_fixed`, shell `helmet`).
+3. **`looks/strassenbau/hardware.py`** (was `add_hardware_strassenbau.py`): Generates real 3D garment details conformed onto the shells via raycasting (`PaintUV` mapped to swatch tiles in `extra`): protruding ribbed storm cuffs, Velcro cuff tabs, chest & trouser D-rings, cyan `Q` zipper pullers, collar snap button, hood cord locks, 8 belt loops, angled back pocket flaps, bellows cargo pocket + flap + `SYNQ`/`Q` badges, and right ruler pocket.
+4. **`looks/strassenbau/blueprint_3d.py` + `finish.py`** (was `author_blueprint_3d.py` + `author_blueprint_strassenbau.py`): Draws 4K vector semantic/PBR maps directly in sewing-pattern UV space (`zones.png` RGBA = primary / Sioen Y-triad mosaic tape / secondary / fixed-detail blend; `detail.png` RGBA = un-tinted `SYNQ`/`Q`/zippers/hardware; `shade.png` = clean shell AO + seam occlusion; `pbr.png` = roughness/metalness; `scan-normal.png` = clean procedural twill weave).
+5. **`build_web_v3.py`** & **`qa_render.mjs`**: Exports `public/models/sobral-scan-strassenbau-v3.glb` + `-v3-mobile.glb` + `public/models/masks/strassenbau-v3-*.png`, wired in `src/core/products.js` and `src/core/viewer.js` (`applyFabricZones` v4 + `preserveTextureRoles: ['boots']`). `qa_render.mjs` renders all 4 colorways in headless Three.js WebGL into `qa-shots/strassenbau-v3/compare.html`.
+
+### One command per look (2026-12-08)
+
+The steps above now run from one script, and every step takes the look as its argument:
+
+```sh
+scripts/garments/v3/run_look.sh strassenbau                  # full run: labels -> qa
+scripts/garments/v3/run_look.sh strassenbau --from blueprint # paint-only change, no geometry rebuild
+scripts/garments/v3/run_look.sh gaertner --only web          # one step
+```
+
+Steps, in order: `labels`, `unwrap`, `helmet`, `hardware`, `bake`, `blueprint`, `finish`, `web`, `bump`, `qa`.
+
+- `labels` runs only when `assets-src/<look>-labels.npz` is missing.
+- `bump` raises `?v=N` on the look's `-v3` URLs in `src/core/products.js`.
+- `qa` renders into `qa-shots/<look>-v3/`. It uses the dev server on 127.0.0.1:5173 when one is running (`QA_URL` changes the address), else `vite preview`.
+
+Layout:
+
+```
+scripts/garments/v3/
+  run_look.sh               the driver
+  v3_common.py              ROOT, paths, DEFAULT_CONFIG (Strassenbau numbers), load_config(look)
+  unwrap_panel_shells.py    shared: shells, flat hems, PaintUV, scan clean-up (reads config.json)
+  fit_helmet.py             shared: CAD KASK helmet (config "helmet": "kask")
+  bake_atlas_3d.py          shared: 3D position/normal atlas of the PaintUV layout
+  build_web_v3.py           shared: GLBs + masks into public/models
+  qa_render.mjs             4 views x palettes next to the sobral.ch photos (refs/<look>.json)
+  tools/qa_shots.mjs        close-ups: <look> <ver> <outDir> '[[label,target,pos],...]'
+  tools/qa_pick.mjs         ray picks: what mesh/UV/material sits under a screen point
+  tools/sheet.py            Blender contact sheet of PNGs
+  looks/<look>/
+    config.json             numbers measured on that scan (keys of DEFAULT_CONFIG)
+    blueprint_3d.py         required: paints zones/detail/seam/pbr in 3D scan coordinates
+    finish.py               required (python3): logos, shade/pbr/normal outputs
+    hardware.py             optional: 3D details (cuffs, pockets, pullers)
+    labels.py / unwrap.py / helmet.py / bake.py / web.py   optional overrides of the shared steps
+```
+
+A look's own script always wins over the shared one, so a look that needs a different unwrap copies `unwrap_panel_shells.py` to `looks/<look>/unwrap.py` and leaves the shared file alone.
+
+Before the first `bump`/`qa`, a new look needs its `products.js` block pointed at `/models/sobral-scan-<look>-v3.glb?v=1` (and `-v3-mobile.glb`), plus a `fabricMask` with `format: 'zones'`, the four `masks/<look>-v3-{zones,detail,shade,pbr}.png?v=1` URLs, `uvChannel: 1` and `roles`. The Strassenbau block is the example.
+
+Product photos for the comparison go in `scripts/garments/refs/<look>.json` (product URLs and palettes with photo URLs). Downloaded copies stay in `assets-src/<look>-v3/refs/`, which is not committed.

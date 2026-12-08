@@ -437,8 +437,23 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Garten- & Landschaftsbau',
     sku: 'SOB-SCAN-GAERTNER',
     frontPreview: resolveAssetUrl('/previews/scan-gaertner-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-gaertner.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-mobile.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-v3.glb?v=2'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-v3-mobile.glb?v=2'),
+    preserveTextureRoles: ['boots'],
+    // Garment pipeline v3 (scripts/garments/v3/looks/gaertner): clean shells with
+    // panel UVs (PaintUV = SobralUV) and 4K zone maps of the HH Oxford colour
+    // blocking: R = primary, G = black rib knit (hem band, cuffs), B = secondary.
+    fabricMask: {
+      format: 'zones',
+      url: resolveAssetUrl('/models/masks/gaertner-v3-zones.png?v=2'),
+      detailUrl: resolveAssetUrl('/models/masks/gaertner-v3-detail.png?v=2'),
+      shadeUrl: resolveAssetUrl('/models/masks/gaertner-v3-shade.png?v=2'),
+      pbrUrl: resolveAssetUrl('/models/masks/gaertner-v3-pbr.png?v=2'),
+      uvChannel: 1,
+      roles: ['fabric_primary', 'trousers'],
+      tapeColor: '#1E1F1D',
+      shadeScale: 1.08
+    },
     // The beanie is split into the helmet role, so it recolours like a helmet.
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
@@ -456,20 +471,22 @@ DEFAULT_PRODUCTS.push(
         { name: 'Marineblau', hex: '#1C1F24' },
         { name: 'Dunkelgrau', hex: '#49494D' }
       ],
+      // secondary = contrast panels (yoke, upper sleeves, hood / knee and lower-back
+      // panels), sampled from the sobral.ch photos of each colour variant
       primary: [
-        { name: 'Spruce (474)', hex: '#3E4B3C' },
-        { name: 'Marineblau / Steinblau', hex: '#242939' },
-        { name: 'Marineblau', hex: '#1F2A3C' },
-        { name: 'Schwarz / Bony', hex: '#323232' },
-        { name: 'Schwarz', hex: '#1D1D1B' }
+        { name: 'Spruce (474)', hex: '#3E4B3C', secondary: '#24302F' },
+        { name: 'Marineblau / Steinblau', hex: '#242939', secondary: '#587CB8' },
+        { name: 'Marineblau', hex: '#1F2A3C', secondary: '#1A2130' },
+        { name: 'Schwarz / Bony', hex: '#323232', secondary: '#1D1D1B' },
+        { name: 'Schwarz', hex: '#1D1D1B', secondary: '#161616' }
       ],
       trousers: [
-        { name: 'Spruce (474)', hex: '#3E4B3C' },
-        { name: 'Marineblau', hex: '#2D2F36' },
-        { name: 'Saddle (Braun)', hex: '#4E3C26' },
-        { name: 'Ebony (Anthrazit)', hex: '#3B3D40' },
-        { name: 'Schwarz / Bony', hex: '#2D2D2D' },
-        { name: 'Schwarz', hex: '#1D1D1B' }
+        { name: 'Spruce (474)', hex: '#3E4B3C', secondary: '#232D27' },
+        { name: 'Marineblau', hex: '#2D2F36', secondary: '#333436' },
+        { name: 'Saddle (Braun)', hex: '#4E3C26', secondary: '#2D2A2B' },
+        { name: 'Ebony (Anthrazit)', hex: '#3B3D40', secondary: '#252525' },
+        { name: 'Schwarz / Bony', hex: '#2D2D2D', secondary: '#3A3A3A' },
+        { name: 'Schwarz', hex: '#1D1D1B', secondary: '#252525' }
       ],
       boots: [
         { name: 'Schwarz', hex: '#1D1D1B' }
@@ -483,21 +500,22 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Strassenbau (Warnschutz)',
     sku: 'SOB-SCAN-STRASSENBAU',
     frontPreview: resolveAssetUrl('/previews/scan-strassenbau-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-uv1.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-mobile-uv1.glb'),
-    // Jacket and trousers keep the scan geometry; their colour comes from a
-    // zone map in a clean second UV layout (TEXCOORD_1): primary fabric,
-    // secondary (navy/black contrast panels), reflective tape, and a fold
-    // shading map. Palette entries carry the secondary colour. See
-    // scripts/unwrap_scan_garments.py and scripts/author_garment_mask.py.
+    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3.glb?v=24'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3-mobile.glb?v=24'),
+    preserveTextureRoles: ['boots'],
+    // Clean per-part shells with sewing-pattern panel UVs (PaintUV = SobralUV),
+    // real 3D hardware (cuffs, D-rings, cyan Q pullers, cargo/ruler pockets, belt loops),
+    // CAD KASK helmet + HI-VIZ decals, and 4K vector semantic/PBR maps.
     fabricMask: {
       format: 'zones',
-      url: resolveAssetUrl('/models/masks/strassenbau-zones.png?v=36'),
-      shadeUrl: resolveAssetUrl('/models/masks/strassenbau-zones-shade.png?v=36'),
+      url: resolveAssetUrl('/models/masks/strassenbau-v3-zones.png?v=24'),
+      detailUrl: resolveAssetUrl('/models/masks/strassenbau-v3-detail.png?v=24'),
+      shadeUrl: resolveAssetUrl('/models/masks/strassenbau-v3-shade.png?v=24'),
+      pbrUrl: resolveAssetUrl('/models/masks/strassenbau-v3-pbr.png?v=24'),
       uvChannel: 1,
       roles: ['fabric_primary', 'trousers'],
-      tapeColor: '#A9AAA6',
-      shadeScale: 1.25
+      tapeColor: '#B8BCB8',
+      shadeScale: 1.05
     },
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
@@ -531,7 +549,14 @@ DEFAULT_PRODUCTS.push(
         { name: 'Schwarz', hex: '#1D1D1B' }
       ]
     },
-    zones: scanZones({ helmet: true })
+    zones: (() => {
+      const z = scanZones({ helmet: true });
+      z.chest_left.rayOrigin = [0.068, 0.220, 0.5];
+      z.chest_left.defaultScale = 0.55;
+      z.back_center.rayOrigin = [0.0, 0.205, -0.5];
+      z.back_center.defaultScale = 0.64;
+      return z;
+    })()
   }),
   scanFigure(workerTemplate, {
     id: 'sobral_scan_sanitaer',
@@ -539,8 +564,25 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Sanitär & Heizung',
     sku: 'SOB-SCAN-SANITAER',
     frontPreview: resolveAssetUrl('/previews/scan-sanitaer-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-mobile.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3.glb?v=8'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3-mobile.glb?v=8'),
+    preserveTextureRoles: ['boots'],
+    // Garment pipeline v3 (scripts/garments/v3/looks/sanitaer): clean shells with
+    // PaintUV (SobralUV), Blåkläder 4890 side panels / zips / reflective piping and
+    // 1751 knee + back stretch panels as zones; secondary = the second colour name.
+    // The cap has its own SobralUV islands too (helmet palette = tint, the
+    // Carhartt patch stays as fixed detail).
+    fabricMask: {
+      format: 'zones',
+      url: resolveAssetUrl('/models/masks/sanitaer-v3-zones.png?v=8'),
+      detailUrl: resolveAssetUrl('/models/masks/sanitaer-v3-detail.png?v=8'),
+      shadeUrl: resolveAssetUrl('/models/masks/sanitaer-v3-shade.png?v=8'),
+      pbrUrl: resolveAssetUrl('/models/masks/sanitaer-v3-pbr.png?v=8'),
+      uvChannel: 1,
+      roles: ['fabric_primary', 'trousers', 'helmet'],
+      tapeColor: '#B9BCC0',
+      shadeScale: 1.05
+    },
     // The cap is split into the helmet role; the grey hoodie under the jacket stays neutral.
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
@@ -558,27 +600,31 @@ DEFAULT_PRODUCTS.push(
         { name: 'N04 Black', hex: '#1D1D1B' }
       ],
       primary: [
-        { name: 'Dunkel Marineblau / Schwarz', hex: '#1A2232' },
-        { name: 'Schwarz (9900)', hex: '#1D1D1B' },
-        { name: 'Dunkelgrau / Schwarz (9899)', hex: '#3F454E' },
-        { name: 'Grau / Schwarz (9699)', hex: '#747785' },
-        { name: 'Schwarz / Grau (9994)', hex: '#28272C' },
-        { name: 'Weiss / Dunkelgrau (1098)', hex: '#DDDCE1' },
-        { name: 'Olivegrün / Schwarz', hex: '#4B5343' },
-        { name: 'Schwarz / Kornblumenblau', hex: '#284282' },
-        { name: 'Schwarz / Rot (9956)', hex: '#B82934' },
-        { name: 'Schwarz / High-Vis Rot', hex: '#DC2626' },
-        { name: 'Schwarz / Gelb (9933)', hex: '#F5CE32' },
-        { name: 'Dunkel Marineblau / High-Vis Gelb', hex: '#243B55' }
+        // 4890 on sobral.ch: the second colour is the side panels + zip tapes.
+        // "Schwarz / X" variants are black jackets with X accents (unique
+        // near-black hexes: the viewer finds the secondary by hex).
+        { name: 'Dunkel Marineblau / Schwarz', hex: '#1A2232', secondary: '#1D1D1B' },
+        { name: 'Schwarz (9900)', hex: '#1D1D1B', secondary: '#1D1D1B' },
+        { name: 'Dunkelgrau / Schwarz (9899)', hex: '#3F454E', secondary: '#1D1D1B' },
+        { name: 'Grau / Schwarz (9699)', hex: '#747785', secondary: '#1D1D1B' },
+        { name: 'Schwarz / Grau (9994)', hex: '#28272C', secondary: '#5E6168' },
+        { name: 'Weiss / Dunkelgrau (1098)', hex: '#DDDCE1', secondary: '#4A4D55' },
+        { name: 'Olivegrün / Schwarz', hex: '#4B5343', secondary: '#1D1D1B' },
+        { name: 'Schwarz / Kornblumenblau', hex: '#1F1F21', secondary: '#284282' },
+        { name: 'Schwarz / Rot (9956)', hex: '#201F21', secondary: '#B82934' },
+        { name: 'Schwarz / High-Vis Rot', hex: '#1E1E20', secondary: '#DC2626' },
+        { name: 'Schwarz / Gelb (9933)', hex: '#1C1C1E', secondary: '#F5CE32' },
+        { name: 'Dunkel Marineblau / High-Vis Gelb', hex: '#243B55', secondary: '#E6EF1F' }
       ],
+      // 1751: knee pads and back stretch panels are black on every colour
       trousers: [
-        { name: 'Marineblau (8600)', hex: '#1A2232' },
-        { name: 'Marineblau / Schwarz (8999)', hex: '#2E3035' },
-        { name: 'Schwarz (9900)', hex: '#1D1D1B' },
-        { name: 'Grau (9600)', hex: '#5A6069' },
-        { name: 'Waldgrün / Schwarz', hex: '#2D4436' },
-        { name: 'Kornblau / Schwarz', hex: '#314678' },
-        { name: 'Nougat / Schwarz', hex: '#7D6246' }
+        { name: 'Marineblau (8600)', hex: '#1A2232', secondary: '#1D1D1B' },
+        { name: 'Marineblau / Schwarz (8999)', hex: '#2E3035', secondary: '#1D1D1B' },
+        { name: 'Schwarz (9900)', hex: '#1D1D1B', secondary: '#1D1D1B' },
+        { name: 'Grau (9600)', hex: '#5A6069', secondary: '#1D1D1B' },
+        { name: 'Waldgrün / Schwarz', hex: '#2D4436', secondary: '#1D1D1B' },
+        { name: 'Kornblau / Schwarz', hex: '#314678', secondary: '#1D1D1B' },
+        { name: 'Nougat / Schwarz', hex: '#7D6246', secondary: '#1D1D1B' }
       ],
       boots: [
         { name: 'Schwarz', hex: '#1D1D1B' }
@@ -593,8 +639,25 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Schreiner & Holzbau',
     sku: 'SOB-SCAN-SCHREINER',
     frontPreview: resolveAssetUrl('/previews/scan-schreiner-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-schreiner.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-mobile.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-v3.glb?v=2'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-v3-mobile.glb?v=2'),
+    preserveTextureRoles: ['boots'],
+    // v3 garment pipeline (scripts/garments/v3/looks/schreiner): clean vest and
+    // trouser shells with PaintUV charts and 4K zone maps. JUSTUS colour names
+    // are accent / body: the palette hex tints the side/back panels and the
+    // chest-zip trim (R), `secondary` the body, yoke and hood (B). The BENNET
+    // hoodie under the vest is its own product and stays neutral (scan photo).
+    fabricMask: {
+      format: 'zones',
+      url: resolveAssetUrl('/models/masks/schreiner-v3-zones.png?v=2'),
+      detailUrl: resolveAssetUrl('/models/masks/schreiner-v3-detail.png?v=2'),
+      shadeUrl: resolveAssetUrl('/models/masks/schreiner-v3-shade.png?v=2'),
+      pbrUrl: resolveAssetUrl('/models/masks/schreiner-v3-pbr.png?v=2'),
+      uvChannel: 1,
+      roles: ['fabric_primary', 'trousers'],
+      tapeColor: '#8A8C8E',
+      shadeScale: 1.05
+    },
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
     outfitNames: { helmet: 'Kappe' },
@@ -604,7 +667,8 @@ DEFAULT_PRODUCTS.push(
       trousers: 'FHB · MAXI Zunfthose elastisch',
       boots: 'Elten · Terence S3'
     },
-    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#1D1D1B', trousers: '#1D1D1B', boots: '#1D1D1B' },
+    // default = the scanned SKU, JUSTUS 1320 beige-schwarz
+    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#B89B72', trousers: '#1D1D1B', boots: '#1D1D1B' },
     palettes: {
       helmet: [
         { name: 'Schwarz', hex: '#1D1D1B' },
@@ -625,16 +689,16 @@ DEFAULT_PRODUCTS.push(
         { name: 'Neon Gelb', hex: '#D9E546' }
       ],
       primary: [
-        { name: 'Schwarz / Schwarz', hex: '#1D1D1B' },
-        { name: 'Beige / Schwarz', hex: '#B89B72' },
-        { name: 'Anthrazit / Schwarz', hex: '#3B4048' },
-        { name: 'Grau / Schwarz', hex: '#5C6D74' },
-        { name: 'Weiss / Anthrazit', hex: '#E8EAED' },
-        { name: 'Marine / Schwarz', hex: '#1A2232' },
-        { name: 'Royalblau / Schwarz', hex: '#24489A' },
-        { name: 'Grün / Schwarz', hex: '#225937' },
-        { name: 'Oliv / Schwarz', hex: '#3E4B3C' },
-        { name: 'Rot / Schwarz', hex: '#B82934' }
+        { name: 'Schwarz / Schwarz', hex: '#1D1D1B', secondary: '#1D1D1B' },
+        { name: 'Beige / Schwarz', hex: '#B89B72', secondary: '#1D1D1B' },
+        { name: 'Anthrazit / Schwarz', hex: '#3B4048', secondary: '#1D1D1B' },
+        { name: 'Grau / Schwarz', hex: '#5C6D74', secondary: '#1D1D1B' },
+        { name: 'Weiss / Anthrazit', hex: '#E8EAED', secondary: '#3B4048' },
+        { name: 'Marine / Schwarz', hex: '#1A2232', secondary: '#1D1D1B' },
+        { name: 'Royalblau / Schwarz', hex: '#24489A', secondary: '#1D1D1B' },
+        { name: 'Grün / Schwarz', hex: '#225937', secondary: '#1D1D1B' },
+        { name: 'Oliv / Schwarz', hex: '#3E4B3C', secondary: '#1D1D1B' },
+        { name: 'Rot / Schwarz', hex: '#B82934', secondary: '#1D1D1B' }
       ],
       trousers: [
         { name: 'Schwarz', hex: '#1D1D1B' }
@@ -651,8 +715,23 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Elektriker & Handwerk',
     sku: 'SOB-SCAN-ELEKTRIKER',
     frontPreview: resolveAssetUrl('/previews/scan-elektriker-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-elektriker.glb'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-elektriker-mobile.glb'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-elektriker-v3.glb?v=7'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-elektriker-v3-mobile.glb?v=7'),
+    preserveTextureRoles: ['boots'],
+    // Garment pipeline v3 (scripts/garments/v3/looks/elektriker): clean shells
+    // with PaintUV, CAD KASK PRIMERO AIR (no HI-VIZ decals), ADRIAN yoke /
+    // storm flap / sleeve bands and LEO panels as 4K zone maps.
+    fabricMask: {
+      format: 'zones',
+      url: resolveAssetUrl('/models/masks/elektriker-v3-zones.png?v=7'),
+      detailUrl: resolveAssetUrl('/models/masks/elektriker-v3-detail.png?v=7'),
+      shadeUrl: resolveAssetUrl('/models/masks/elektriker-v3-shade.png?v=7'),
+      pbrUrl: resolveAssetUrl('/models/masks/elektriker-v3-pbr.png?v=7'),
+      uvChannel: 1,
+      roles: ['fabric_primary', 'trousers'],
+      tapeColor: '#8E9491',
+      shadeScale: 1.05
+    },
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
     outfitBrands: {
@@ -661,7 +740,7 @@ DEFAULT_PRODUCTS.push(
       trousers: 'FHB · LEO Arbeitshose elastisch',
       boots: 'Lowa / Elten · RENEGADE Work'
     },
-    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#1A2232', trousers: '#4A5058', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#5C6D74', trousers: '#63656A', boots: '#1D1D1B' },
     palettes: {
       helmet: [
         { name: 'Orange', hex: '#FF6B00' },
@@ -675,29 +754,32 @@ DEFAULT_PRODUCTS.push(
         { name: 'Anthrazit', hex: '#3B4048' },
         { name: 'Light-Grey', hex: '#B8BDC4' }
       ],
+      // two-tone FHB colours: hex = main fabric, secondary = contrast panels
+      // (ADRIAN yoke / upper sleeves, LEO side and knee panels)
       primary: [
-        { name: 'Marine / Schwarz', hex: '#1A2232' },
-        { name: 'Grau / Schwarz', hex: '#5C6D74' },
-        { name: 'Schwarz', hex: '#1D1D1B' },
-        { name: 'Anthrazit / Schwarz', hex: '#2F353D' },
-        { name: 'Weiss / Anthrazit', hex: '#E8EAED' },
-        { name: 'Beige / Schwarz', hex: '#B89B72' },
-        { name: 'Royalblau / Schwarz', hex: '#24489A' },
-        { name: 'Grün / Schwarz', hex: '#225937' },
-        { name: 'Oliv / Schwarz', hex: '#3E4B3C' },
-        { name: 'Rot / Schwarz', hex: '#B82934' }
+        { name: 'Grau / Schwarz', hex: '#5C6D74', secondary: '#1D1D1B' },
+        { name: 'Marine / Schwarz', hex: '#1A2232', secondary: '#1D1D1B' },
+        { name: 'Schwarz', hex: '#1D1D1B', secondary: '#1D1D1B' },
+        { name: 'Anthrazit / Schwarz', hex: '#2F353D', secondary: '#1D1D1B' },
+        { name: 'Weiss / Anthrazit', hex: '#E8EAED', secondary: '#2F353D' },
+        { name: 'Beige / Schwarz', hex: '#B89B72', secondary: '#1D1D1B' },
+        { name: 'Royalblau / Schwarz', hex: '#24489A', secondary: '#1D1D1B' },
+        { name: 'Grün / Schwarz', hex: '#225937', secondary: '#1D1D1B' },
+        { name: 'Oliv / Schwarz', hex: '#3E4B3C', secondary: '#1D1D1B' },
+        { name: 'Rot / Schwarz', hex: '#B82934', secondary: '#1D1D1B' }
       ],
+      // LEO grey from the sobral.ch photo (#6A6B6F, same studio offset as ADRIAN)
       trousers: [
-        { name: 'Grau / Schwarz', hex: '#4A5058' },
-        { name: 'Marine / Schwarz', hex: '#1A2232' },
-        { name: 'Schwarz', hex: '#1D1D1B' },
-        { name: 'Anthrazit / Schwarz', hex: '#2F353D' },
-        { name: 'Weiss / Anthrazit', hex: '#E8EAED' },
-        { name: 'Beige / Schwarz', hex: '#B89B72' },
-        { name: 'Royalblau / Schwarz', hex: '#24489A' },
-        { name: 'Grün / Schwarz', hex: '#225937' },
-        { name: 'Oliv / Schwarz', hex: '#3E4B3C' },
-        { name: 'Rot / Schwarz', hex: '#B82934' }
+        { name: 'Grau / Schwarz', hex: '#63656A', secondary: '#1D1D1B' },
+        { name: 'Marine / Schwarz', hex: '#1A2232', secondary: '#1D1D1B' },
+        { name: 'Schwarz', hex: '#1D1D1B', secondary: '#1D1D1B' },
+        { name: 'Anthrazit / Schwarz', hex: '#2F353D', secondary: '#1D1D1B' },
+        { name: 'Weiss / Anthrazit', hex: '#E8EAED', secondary: '#2F353D' },
+        { name: 'Beige / Schwarz', hex: '#B89B72', secondary: '#1D1D1B' },
+        { name: 'Royalblau / Schwarz', hex: '#24489A', secondary: '#1D1D1B' },
+        { name: 'Grün / Schwarz', hex: '#225937', secondary: '#1D1D1B' },
+        { name: 'Oliv / Schwarz', hex: '#3E4B3C', secondary: '#1D1D1B' },
+        { name: 'Rot / Schwarz', hex: '#B82934', secondary: '#1D1D1B' }
       ],
       boots: [
         { name: 'Schwarz', hex: '#1D1D1B' }

@@ -280,7 +280,11 @@ export class ShirtViewer {
 
         const meshesInGltf = [];
         root.traverse((node) => {
-          if (node.isMesh) meshesInGltf.push(node);
+          if (!node.isMesh) return;
+          meshesInGltf.push(node);
+          // navy share per vertex (glTF _SOBRALSEC) for the zone shader
+          const g = node.geometry, key = g && Object.keys(g.attributes).find(k => /^_?sobralsec$/i.test(k));
+          if (key && key !== 'sobralSec') { g.setAttribute('sobralSec', g.attributes[key]); g.deleteAttribute(key); }
         });
 
         // Modular Worker mannequin splitting: extract Worker_boots from Worker_neutral
@@ -610,30 +614,35 @@ export class ShirtViewer {
   // (scripts/bake_scan_fabric_mask.py): R = fabric (tint, shading from the
   // photo), G = reflective tape (uniform silver incl. its pattern),
   // B = large dark patches (tint with flat shading).
-  loadFabricMaskTexture(url) {
+  loadFabricMaskTexture(url, colorSpace = THREE.NoColorSpace) {
     this._fabricMaskTextures = this._fabricMaskTextures || new Map();
-    let tex = this._fabricMaskTextures.get(url);
+    const key = `${url}|${colorSpace}`;
+    let tex = this._fabricMaskTextures.get(key);
     if (!tex) {
       tex = new THREE.TextureLoader().load(url, () => this.requestRender());
       tex.flipY = false; // same orientation as glTF textures
-      tex.colorSpace = THREE.NoColorSpace;
+      tex.colorSpace = colorSpace;
       if (this.renderer) tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-      this._fabricMaskTextures.set(url, tex);
+      this._fabricMaskTextures.set(key, tex);
     }
     return tex;
   }
 
-  // Zone map (scripts/author_garment_mask.py) in the clean SobralUV layout:
-  // RGB = primary fabric, reflective tape, secondary contrast panels; the
-  // rest (1 - R - G - B) keeps the scan photo (small prints). A separate
-  // grey map carries the folds, normalised per zone, so the photo's own
-  // colours and lighting never show through the recoloured surface.
+  // Zone map (scripts/garments/) in the clean SobralUV layout:
+  // RGBA = primary fabric, reflective tape, secondary contrast panels, fixed detail blend;
+  // detailUrl carries un-tinted logos/tags/hardware; pbrUrl carries roughness & metalness;
+  // shadeUrl carries normalized fold/seam occlusion.
   applyFabricZones(material, fabricMask, hex, secondaryHex) {
     let uniforms = material.userData.sobralZones;
     if (!uniforms) {
+      const zonesTex = this.loadFabricMaskTexture(fabricMask.url);
       uniforms = {
-        sobralZones: { value: this.loadFabricMaskTexture(fabricMask.url) },
+        sobralZones: { value: zonesTex },
         sobralShade: { value: this.loadFabricMaskTexture(fabricMask.shadeUrl) },
+        sobralDetail: { value: fabricMask.detailUrl ? this.loadFabricMaskTexture(fabricMask.detailUrl, THREE.SRGBColorSpace) : zonesTex },
+        sobralPbr: { value: fabricMask.pbrUrl ? this.loadFabricMaskTexture(fabricMask.pbrUrl) : zonesTex },
+        sobralHasDetail: { value: fabricMask.detailUrl ? 1.0 : 0.0 },
+        sobralHasPbr: { value: fabricMask.pbrUrl ? 1.0 : 0.0 },
         sobralTint: { value: new THREE.Color() },
         sobralTint2: { value: new THREE.Color() },
         sobralUseTint2: { value: 0 },
@@ -645,12 +654,17 @@ export class ShirtViewer {
       material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, uniforms);
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vSobralUv;')
-          .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSobralUv = uv1;');
+          .replace('#include <common>', '#include <common>\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nattribute float sobralSec;\nvarying vec2 vSobralUv;\nvarying float vSobralSec;')
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSobralUv = uv1;\nvSobralSec = sobralSec;');
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', `#include <common>
+varying float vSobralSec;
 uniform sampler2D sobralZones;
 uniform sampler2D sobralShade;
+uniform sampler2D sobralDetail;
+uniform sampler2D sobralPbr;
+uniform float sobralHasDetail;
+uniform float sobralHasPbr;
 uniform vec3 sobralTint;
 uniform vec3 sobralTint2;
 uniform float sobralUseTint2;
@@ -660,19 +674,41 @@ varying vec2 vSobralUv;`)
           .replace('#include <map_fragment>', `
 #ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D( map, vMapUv );
-  vec3 sbZ = texture2D( sobralZones, vSobralUv ).rgb;
+  vec4 sbZone4 = texture2D( sobralZones, vSobralUv );
+  vec3 sbZ = sbZone4.rgb;
+  // per-vertex navy share (unwrap_scan_garments.py SEC_FIELD): its 0.5
+  // contour is the panel edge, smooth through the triangles
+  float sbOnly = step( 1.5, vSobralSec );
+  float sbW = vSobralSec - 2.0 * sbOnly;
+  sbZ = vec3( sbZ.r + sbZ.b * sbOnly, sbZ.g, sbZ.b * ( 1.0 - sbOnly ) );
+  float sbFw = max( fwidth( sbW ), 1e-4 );
+  float sbSec = smoothstep( 0.5 - sbFw, 0.5 + sbFw, sbW );
+  sbZ = vec3( sbZ.r * ( 1.0 - sbSec ), sbZ.g, sbZ.b + sbZ.r * sbSec );
   float sbKeep = clamp( 1.0 - sbZ.r - sbZ.g - sbZ.b, 0.0, 1.0 );
   float sbShade = texture2D( sobralShade, vSobralUv ).r * sobralShadeScale;
   vec3 sbSecondary = mix( sampledDiffuseColor.rgb, sobralTint2 * sbShade, sobralUseTint2 );
   vec3 sbColor = sbZ.r * sobralTint * sbShade
-    + sbZ.g * sobralTape * clamp( sbShade, 0.75, 1.25 )
+    + sbZ.g * sobralTape * clamp( sbShade, 0.78, 1.22 )
     + sbZ.b * sbSecondary
     + sbKeep * sampledDiffuseColor.rgb;
+  if ( sobralHasDetail > 0.5 ) {
+    vec4 sbDet = texture2D( sobralDetail, vSobralUv );
+    vec3 sbDetColor = sbDet.rgb * mix( 1.0, sbShade, 0.35 );
+    sbColor = mix( sbColor, sbDetColor, sbZone4.a * sbDet.a );
+  }
   diffuseColor.rgb *= sbColor;
   diffuseColor.a *= sampledDiffuseColor.a;
-#endif`);
+#endif`)
+          .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+if ( sobralHasPbr > 0.5 ) {
+  roughnessFactor = texture2D( sobralPbr, vSobralUv ).r;
+}`)
+          .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+if ( sobralHasPbr > 0.5 ) {
+  metalnessFactor = texture2D( sobralPbr, vSobralUv ).g;
+}`);
       };
-      material.customProgramCacheKey = () => 'sobral-fabric-zones-v1';
+      material.customProgramCacheKey = () => 'sobral-fabric-zones-v4';
       material.needsUpdate = true;
     }
     uniforms.sobralTint.value.set(hex);
@@ -752,6 +788,10 @@ varying vec2 vSobralUv;`)
               this.applyFabricMaskTint(material, product.fabricMask, hex, entry?.secondary);
               continue;
             }
+            if (product.preserveTextureRoles?.includes(role)) {
+              material.color.set(0xffffff);
+              continue;
+            }
             if (product.colorMaterials) {
               this.prepareTintTexture(material);
             } else if (product.silhouette === 'worker' && material.map) {
@@ -763,9 +803,11 @@ varying vec2 vSobralUv;`)
           }
         }
       }
-      // Face, skin and gloves are never recolored.
+      // Face, skin and gloves are never recolored (only reset textured materials; untextured materials keep their glTF baseColor).
       for (const role of ['neutral', 'skin']) {
-        this.materialGroups.get(role)?.forEach(material => material.color.set(0xffffff));
+        this.materialGroups.get(role)?.forEach(material => {
+          if (material.map) material.color.set(0xffffff);
+        });
       }
     } else if (this.shirtMaterial) {
       this.shirtMaterial.color.set(0xffffff);

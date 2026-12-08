@@ -1,0 +1,74 @@
+{
+ "products": [
+  {
+   "name": "FHB ADRIAN Winterjacke, 1120 grau-schwarz (384.7083.8495_0, Ext. 80236)",
+   "url": "https://sobral.ch/de/384-7083-8495-0.html"
+  },
+  {
+   "name": "FHB HAJO Hoodie-Jacke mit Webpelz, 20 schwarz (384.0155.2391_0, Ext. 820140)",
+   "url": "https://sobral.ch/de/384-0155-2391-0.html"
+  },
+  {
+   "name": "FHB LEO Arbeitshose elastisch, 1120 grau-schwarz (384.0147.6215_0, Ext. 122110)",
+   "url": "https://sobral.ch/de/384-0147-6215-0.html"
+  },
+  {
+   "name": "KASK PRIMERO AIR EN 397, orange (570.9929.6649_0, Ext. WHE00113-203)",
+   "url": "https://sobral.ch/de/570-9929-6649-0.html"
+  }
+ ],
+ "palettes": [
+  {
+   "name": "Grau / Schwarz",
+   "primary": "#5C6D74",
+   "trousers": "#63656A",
+   "secondary": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/80/804af084ef12d117404439f062b53914e63175d0c63b3205ff34e46fdf313dde-2329dfef8fd97786371079f1.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/c3/c3409b168d15da6448a2879ae187c42dd0336662a0f05482cf30c6f4b3dfcb32-156a6ed4dcda6c47ad6f9c97.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/e0/e06be2726d1477219f0608ec6b39fc695e6613becd5392f0152a6de7cad2964d-e6e86dd5f0913c405f518c8a.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/84/844eccc5960af7332be73f2cdb7042835a7e06bea514799a7d0df74b3c60dd9c-ed27b41ee7cb7a2bf928edc7.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a8/a8e06fddc264bfdba470e4c74eafd103083c9ba50c35780388db5f555ba9ed74-265f322f5feb72c19cfabd39.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/9f/9f130fea414b69e6fe9a048ee362fb4342e9e4fa8208de7bbafe3770f67aeac2-6b1c37005f49df57318cc17b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/f1/f1dd0a094e956363cfd877e21804f6e164a7478adf5e05c8bf2c52880d17b490-44b8e723790088cf2b583293.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/db/dbf185742da9a24622ecde58e76ce538cbe0d8edff483ae9ae894eba2aae602f-76c5e47c5624491314fdf91a.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/1a/1a07b2e4bbee5dfab20bf8cd87e552411fca10a0e85aa865db9a6863b140c73d-02647a78f1822508081c95a8.webp"
+   ]
+  },
+  {
+   "name": "Anthrazit / Schwarz",
+   "primary": "#2F353D",
+   "trousers": "#2F353D",
+   "secondary": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/e8/e86f435beec5d96d68fd62fb7837de12f1082ff277baa3e7ba75102128ae49b0-53b1a7bb9bff3925c8980374.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/3a/3ab3a96cf90cb8a2c383c36692b72556ee6abe684bfb1dd7e48b09baa5c6fa78-0867064c1418100f1ea3f5ff.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a6/a69d139d4068240e7eff701b75520a29acb70b5da2410ee658b05e7e7f1bba10-6f2f4726a5739617571e4eab.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/7e/7eb02325b75d5e43622fe8bbc52fbbfe2814626f2d60ee19e182ae006b56bceb-4d38665e1fbabb540a536ce6.webp"
+   ]
+  },
+  {
+   "name": "Marine / Schwarz",
+   "primary": "#1A2232",
+   "trousers": "#1A2232",
+   "secondary": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/ca/cad8a4d57e39dd025d0f61defdb4b461ca623167edd2b9679209d6dc0b03341c-d6e0417b24082c9950200085.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/3e/3ed0e07187e79467c6b363f128789eefbcb556c0485ff52fd5e43a8c5d09b05a-1e5943b513c79d2d3510e52d.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/6e/6ec1625ccf878dadc5a0cf965203a02ef86746b1be4ad436fc09d7ea75f94da5-e95926794dd9d2691b52a30b.webp"
+   ]
+  },
+  {
+   "name": "Rot / Schwarz",
+   "primary": "#B82934",
+   "trousers": "#B82934",
+   "secondary": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/46/46dddf63a7c99481c16c4cebc7892e4cbfc0d318480b1d3925832d2ffc3bb3df-d75e11e5feb6c0da5a8e32fe.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/3a/3ab3a96cf90cb8a2c383c36692b72556ee6abe684bfb1dd7e48b09baa5c6fa78-0867064c1418100f1ea3f5ff.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a7/a73f9f89a85e8260049353d73b74e8db43c5a492d3799a52040daafab019e66f-d6d1194be425316c7dde68e0.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/9f/9fcc5e835aafe22db55528a8e48f48ee12a247c6bb90238a9117ec04af055fb6-f48b0714ae8a18142f6f0760.webp"
+   ]
+  }
+ ]
+}

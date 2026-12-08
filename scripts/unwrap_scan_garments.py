@@ -71,6 +71,7 @@ PHOTO_FACE_Z = 0.555     # m (world z): collar / hood rim at the neck counts as 
 PHOTO_FACE_BLUE = 0.005  # very dark navy has only a slight blue excess
 PHOTO_FACE_COVER = 0.005  # m: a surface this close in front = doubled layer, leave it
 PHOTO_FACE_R = 0.012    # m: neighbourhood for the agreement check
+PHOTO_FACE_DARK = 0.22   # collar zone: a photo this dark with more blue than red is the navy lining
 PHOTO_FACE_AGREE = 0.6  # share of neighbours (by area) with the same photo colour
 SMOOTH_FACES = True     # majority filter along navy face-paint edges (desktop)
 SMOOTH_R = 0.010        # m (scan units, the figure is ~0.75 tall): strips / notches narrower than this go
@@ -93,6 +94,11 @@ PLACKET_D = 0.022         # m: jacket faces this close to the shirt (the placket
 PLACKET_Z = (0.30, 0.645) # m (world z): chest height, below the collar
 PLACKET_R = 0.008         # m: neighbourhood of the photo majority
 PLACKET_YEL = 0.5         # share of that neighbourhood (by area) hi-vis yellow in the photo
+SEC_FIELD = True          # navy-spot faces -> per-vertex navy share (_SobralSec): smooth contour in the shader
+SEC_FIELD_R = 0.005       # m: field radius on the desktop scan
+SEC_FIELD_R_MOBILE = 0.008  # m: on the coarse mobile scan
+SEC_FIELD_ONLY = ('Worker_fabric_primary',)  # mobile meshes where the field alone draws navy (the trousers keep the zone map's straight panel edges)
+SEC_FIELD_SHEET = 0.0015  # m: neighbours farther off the vertex's tangent plane are another layer
 PHOTO_FACE_TO_PRIMARY = False  # yellow-photo faces on navy -> primary (off: per-face photo is noisy, specks)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -816,6 +822,9 @@ if PHOTO_FACE and SPIKE_FIX and os.path.exists(zones_png) and not (ref_layout an
         lining = inner_f | (fc_[:, 2] > PHOTO_FACE_Z)
         mxc = rgb.max(1)
         pnavy = seen & (rgb[:, 2] > np.maximum(rgb[:, 0], rgb[:, 1]) + PHOTO_FACE_BLUE) & (mxc < 0.32)
+        # collar lining round the neck: in shadow the navy reads dark grey-green
+        # (more blue than red); a shaded yellow has almost no blue
+        pnavy |= seen & (fc_[:, 2] > PHOTO_FACE_Z) & (mxc < PHOTO_FACE_DARK) & (rgb[:, 2] > rgb[:, 0] + 0.02)
         pyel = seen & (rgb[:, 0] > 0.50) & (rgb[:, 1] > 0.50) & (rgb[:, 2] < 0.45)
         uvl = uv1[name]
         first = np.searchsorted(lface_, np.arange(nf))
@@ -998,6 +1007,7 @@ if SMOOTH_FACES and SPIKE_FIX and os.path.exists(zones_png) and not (ref_layout 
 # nearest desktop faces on the same surface. Faces the desktop puts on a
 # panel edge keep their own texture and its smooth edge.
 desk_glb = argv[1].replace('-mobile', '')
+mobile_field = {}  # mesh name -> desktop navy field read at the mobile vertices
 if ref_layout and MOBILE_FROM_DESKTOP and desk_glb != argv[1] and os.path.exists(desk_glb) and SPIKE_FIX:
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=desk_glb)
@@ -1028,6 +1038,14 @@ if ref_layout and MOBILE_FROM_DESKTOP and desk_glb != argv[1] and os.path.exists
         duv = np.empty(len(d.data.loops) * 2, np.float64); lay.data.foreach_get('uv', duv); duv = duv.reshape(-1, 2)
         dfirst = np.searchsorted(dlf, np.arange(dnf))
         dz, dg, dmixed = zone_of(duv, dlf, dfirst, dnf)
+        # the desktop's navy field (SEC_FIELD): per vertex, and per face as navy
+        dat = next((a for a in d.data.attributes if a.name.lower().lstrip('_') == 'sobralsec'), None)
+        dw = None
+        if dat is not None and dat.domain == 'POINT':
+            dw = np.empty(len(d.data.vertices), np.float32); dat.data.foreach_get('value', dw)
+            dwf = np.zeros(dnf); np.add.at(dwf, dlf, dw[dlv]); dwf /= np.bincount(dlf, minlength=dnf)
+            dz = np.maximum(dz, (dwf > 0.5).astype(np.float64))
+            dmixed |= (np.maximum.reduceat(dw[dlv], dfirst) > 0.5) & (np.minimum.reduceat(dw[dlv], dfirst) < 0.5)
         dtree = KDTree(dnf)
         for k, c in enumerate(dfc):
             dtree.insert(c.tolist(), k)
@@ -1063,6 +1081,24 @@ if ref_layout and MOBILE_FROM_DESKTOP and desk_glb != argv[1] and os.path.exists
             ok = (dfn[idx] @ vn[vi] > 0.3) & (dd < MOBILE_MATCH_M)
             if ok.any():
                 vz[vi] = float(dz[idx[ok]].mean()); vmix[vi] = bool(dmixed[idx[ok]].any())
+        if dw is not None and SEC_FIELD:
+            # the mobile field is the desktop field read at each mobile vertex
+            vt = KDTree(len(dco))
+            for k, c in enumerate(dco):
+                vt.insert(c.tolist(), k)
+            vt.balance()
+            dvn = np.zeros((len(dco), 3)); np.add.at(dvn, dlv, dfn[dlf]); dvn /= np.maximum(np.linalg.norm(dvn, axis=1), 1e-9)[:, None]
+            mw = np.zeros(nv, np.float32)
+            for vi in np.unique(lv_):
+                hits = vt.find_n(co_w[vi].tolist(), 6)
+                idx = np.array([h[1] for h in hits]); dd = np.array([h[2] for h in hits])
+                ok = (dvn[idx] @ vn[vi] > 0.3) & (dd < MOBILE_MATCH_M)
+                if ok.any():
+                    wt = 1.0 / np.maximum(dd[ok], 1e-5)
+                    mw[vi] = float((dw[idx[ok]] * wt).sum() / wt.sum())
+            mobile_field[name] = mw
+            at = obj.data.attributes.get('_SobralSec') or obj.data.attributes.new('_SobralSec', 'FLOAT', 'POINT')
+            at.data.foreach_set('value', mw)   # bmesh welding below keeps it per vertex
         cz_max = np.full(nf, -1.0); cz_min = np.full(nf, 2.0); cmix = np.zeros(nf, bool)
         np.maximum.at(cz_max, lface_, vz[lv_]); np.minimum.at(cz_min, lface_, vz[lv_])
         np.logical_or.at(cmix, lface_, vmix[lv_])
@@ -1161,10 +1197,85 @@ for name in {p['obj'].name for p in parts}:
     me.update()
     print(f'WELD {name}: open edges {nb0} -> {nb1}')
 
+# Smooth navy edges. Faces on the navy spot are whole-face navy, so their
+# edge is a staircase of triangles (coarse on the mobile scan). Instead each
+# vertex gets the area share of navy-spot faces within SEC_FIELD_R on the
+# same surface (attribute _SobralSec); the faces go to the primary spot and
+# the shader draws navy where the interpolated share passes 0.5. That line
+# cuts through the triangles: a smooth contour instead of teeth.
+if SEC_FIELD:
+    from mathutils.kdtree import KDTree as _KD
+    R_ = SEC_FIELD_R_MOBILE if ref_layout else SEC_FIELD_R
+    for name in {p['obj'].name for p in parts}:
+        me = objs[name].data
+        nl = len(me.loops)
+        uvs = np.empty(nl * 2, np.float32); me.uv_layers['SobralUV'].data.foreach_get('uv', uvs); uvs = uvs.reshape(-1, 2)
+        co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        np_ = len(me.polygons)
+        ls = np.empty(np_, np.int64); me.polygons.foreach_get('loop_start', ls)
+        lt = np.empty(np_, np.int64); me.polygons.foreach_get('loop_total', lt)
+        lvi = np.empty(nl, np.int64); me.loops.foreach_get('vertex_index', lvi)
+        lface = np.repeat(np.arange(np_), lt)
+        on = np.ones(np_, bool); np.logical_and.at(on, lface, np.all(np.isclose(uvs, SEC_UV, atol=1e-4), axis=1))
+        if not on.any() and name not in mobile_field:
+            continue
+        spot = on.copy()   # faces moved off the navy spot below
+        if 'Bmap' in globals():
+            # faces reading navy texels count as navy too (else the field dips
+            # inside panels made of both kinds)
+            cu = np.zeros((np_, 2)); np.add.at(cu, lface, uvs); cu /= lt[:, None]
+            cx = np.clip((cu[:, 0] * W_).astype(int), 0, W_ - 1); cy = np.clip((cu[:, 1] * H_).astype(int), 0, H_ - 1)
+            kp = np.ones(np_, bool); np.logical_and.at(kp, lface, np.all(np.isclose(uvs, KEEP_UV, atol=1e-4), axis=1))
+            on = on | ((Bmap[cy, cx] > 0.5) & ~kp)
+        fc = np.empty(np_ * 3); me.polygons.foreach_get('center', fc); fc = fc.reshape(-1, 3)
+        fn = np.empty(np_ * 3); me.polygons.foreach_get('normal', fn); fn = fn.reshape(-1, 3)
+        fa = np.empty(np_); me.polygons.foreach_get('area', fa)
+        vn = np.zeros_like(co); np.add.at(vn, lvi, fn[lface] * fa[lface, None])
+        vn /= np.maximum(np.linalg.norm(vn, axis=1), 1e-12)[:, None]
+        tree = _KD(np_)
+        for k in range(np_):
+            tree.insert(fc[k].tolist(), k)
+        tree.balance()
+        # only vertices near navy faces can be non-zero
+        near = np.zeros(len(co), bool); near[lvi[on[lface]]] = True
+        sec_tree = _KD(int(on.sum()))
+        for j, k in enumerate(np.where(on)[0]):
+            sec_tree.insert(fc[k].tolist(), j)
+        sec_tree.balance()
+        # big faces: the radius always reaches the vertex's own face centres
+        rv = np.full(len(co), R_)
+        np.maximum.at(rv, lvi, 1.2 * np.linalg.norm(fc[lface] - co[lvi], axis=1))
+        w = np.zeros(len(co), np.float32)
+        if name in mobile_field:
+            me.attributes['_SobralSec'].data.foreach_get('value', w)
+        for vi in (range(0) if name in mobile_field else range(len(co))):
+            if not near[vi] and sec_tree.find(co[vi].tolist())[2] > rv[vi]:
+                continue
+            hits = tree.find_range(co[vi].tolist(), rv[vi])
+            if not hits:
+                continue
+            idx = np.array([h[1] for h in hits])
+            ok = (fn[idx] @ vn[vi] > 0.3) & (np.abs((fc[idx] - co[vi]) @ vn[vi]) < SEC_FIELD_SHEET)   # same sheet, not a layer behind
+            idx = idx[ok]
+            if not len(idx):
+                continue
+            a = fa[idx]
+            w[vi] = float((a * on[idx]).sum() / max(a.sum(), 1e-12))
+        # navy-spot faces now read primary; the field draws the navy
+        lm = spot[lface]
+        uvs[lm] = KEEP_UV
+        me.uv_layers['SobralUV'].data.foreach_set('uv', uvs.ravel())
+        at = me.attributes.get('_SobralSec') or me.attributes.new('_SobralSec', 'FLOAT', 'POINT')
+        # mobile jacket: the desktop field is the only navy (+2 tells the shader
+        # to drop the zone map's navy, which the coarse mobile layout makes ragged)
+        at.data.foreach_set('value', w + (2.0 if name in mobile_field and name in SEC_FIELD_ONLY else 0.0))
+        print(f'SEC-FIELD {name}: {int(spot.sum())} navy-spot faces -> field (R {R_ * 1000:.0f} mm), {int((w > 0.5).sum())} vertices navy')
+
 bpy.ops.export_scene.gltf(
     filepath=out_glb, export_format='GLB',
     export_draco_mesh_compression_enable=True,
     export_image_format='AUTO', export_yup=True,
     export_extras=True,  # keeps material extras such as sobralRole
+    export_attributes=True,  # _SobralSec (navy share per vertex)
 )
 print('WROTE', out_glb)

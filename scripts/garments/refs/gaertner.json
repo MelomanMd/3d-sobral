@@ -1,0 +1,79 @@
+{
+ "products": [
+  {
+   "name": "Helly Hansen Oxford Winter-Softshelljacke 74291, 474 Spruce (079.2174.7915_0)",
+   "url": "https://sobral.ch/de/079-2174-7915-0.html"
+  },
+  {
+   "name": "Helly Hansen OXFORD 4X HH Connect Arbeitshose 77395, Spruce (079.2687.1899_0)",
+   "url": "https://sobral.ch/de/079-2687-1899-0.html"
+  }
+ ],
+ "palettes": [
+  {
+   "name": "Spruce (474)",
+   "primary": "#3E4B3C",
+   "secondary": "#24302F",
+   "trousers": "#3E4B3C",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/e8/e8608c84bc6359f7ba749bc843b944812af71fee524212f7ff31cfe2cebd4c02-2c36d0351f460c5b8b429e19.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/01/011d014cffe465c7d4e1ac6a2890e21e1f6b217a6c38136d4a0afdd2db1d06c6-6097db1001d74509e6b5c8b9.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/36/365af36d8b9c4da1b8f59314172f83840d247811241125112722e7534544e32e-5d86504812a8a05bd2aaefdd.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/bb/bb97613a5bd354f13df3db809eeca9bdc26f5ffa91e72d0dbb4c7f3a0bc8fc4e-3bd3c6d13a9a417368433157.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a7/a7ccaeaae51a7fbe3270c4ae5b018bc1bf0543eabb27d094dd493bb4a1198465-0f5467fef0a2926da3b1b23b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/5f/5fd017aca197b9ccb07548389fce97ba76af073df4973f4ea6cbafc4760dffc4-85ee455170494c8f44db92b6.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/9b/9b89b5b17c607459e36b288fa17081e0f3448a13ef6ef2417da92757cffc9a63-abe7a444b7e74b7d0e539da0.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/5d/5d66357cc8493b3fbe27cfdf05b77ea7ab18d347fccd7115fd5196b1713f5693-d3181f19819ab634c9046427.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/2f/2ff773771d437570d6b3851325fb10650bfcc66ac3bcd4794c8160d4109fbdf4-478308fa82aa25cdfd76ebbc.webp"
+   ]
+  },
+  {
+   "name": "Marineblau",
+   "primary": "#1F2A3C",
+   "secondary": "#1A2130",
+   "trousers": "#2D2F36",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/cf/cfb24d3db7ea75c9d3c266b774858fb337aeb0ca619dcff5df1bda26e6bee610-ec6e6bb7be60f6b9decf21be.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/62/62887ec5799bc01960e986e141670d256bce921b3802f7b71ec6cbcaf786f4f3-7b571fdbb0cdd716688da9c4.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/b7/b799ed44ca4cf6e2901df97e3213ff292e98ad03253ce78982d117d5e523791e-af12b1bc7c41cdf12927f47b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ec/ecf651e653b2c9bacf465c07e5e8ee35baef6af12cdeb14f8ee6c571ada390dc-5ef3ee408da215f72ba61c02.webp"
+   ]
+  },
+  {
+   "name": "Schwarz / Bony",
+   "primary": "#323232",
+   "secondary": "#1D1D1B",
+   "trousers": "#2D2D2D",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/ab/ab7a2a3b6c5b5f30c4e1d59d8d3bed4a8d8a856735b5e409fb27b1e7328ab11b-5683aed5fcb79244357f8506.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ad/ad7b2f65887c1e10cd019a3766faedd83c62e1806c59ea67851b42cf7908378d-7104119b58de5284aed473a1.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ba/bab8514022d988ab9340de8c9c088bf2ed97449275ed33165521a28b848d5b01-698a03d5a17dfbfc800217ac.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ab/ab341511fa1349c96dfcf61798734bb566c5e38b43723d9b8eda48069bd63cc6-1f8e4a5fa5a9cc701c2ac39e.webp"
+   ]
+  },
+  {
+   "name": "Schwarz",
+   "primary": "#1D1D1B",
+   "secondary": "#161616",
+   "trousers": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/bc/bc539d499a9abb380b891155043d1393e93bad3a3260969f8626122ad4699ea8-39e1ebf85413beb3514283ca.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ec/ec325fa48c98c41256f0b2c5ea993ccfef178b48f1bd66075a77131935f993b0-ed80bfdfa0320fda66b0cbcb.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/bb/bbf57001ad2853c13579264401edf83d66e9967fe8bcb8c6873212dab35a9a47-7f2da7c868b4c39e29446ad3.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/fa/fa177287d2275d23664049cf7bca9f9e7e2005df98d02493b2ce3a05279254dc-a22ada50e0c90f59406a8a49.webp"
+   ]
+  },
+  {
+   "name": "Marineblau / Steinblau",
+   "primary": "#242939",
+   "secondary": "#587CB8",
+   "trousers": "#2D2F36",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/fc/fcd068764a62b262b0613be57db2d26e8dd46d66b8b98daccf270f13ae455740-1ff6ef736ef0c3e24b561b78.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/2f/2f7b555aeceb9dd1715be5a1648b6e00d386f68ea293e63b372b968eb3f20de0-2ec4926768de54fc562a92ef.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/b7/b799ed44ca4cf6e2901df97e3213ff292e98ad03253ce78982d117d5e523791e-af12b1bc7c41cdf12927f47b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ec/ecf651e653b2c9bacf465c07e5e8ee35baef6af12cdeb14f8ee6c571ada390dc-5ef3ee408da215f72ba61c02.webp"
+   ]
+  }
+ ]
+}

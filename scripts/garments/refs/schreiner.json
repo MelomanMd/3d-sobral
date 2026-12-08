@@ -1,0 +1,46 @@
+{
+ "products": [
+  {"name": "FHB JUSTUS Softshellweste (79110), 1320 beige-schwarz", "url": "https://sobral.ch/de/384-6168-2441-0.html"},
+  {"name": "FHB BENNET Hoodie unisex (820110), 13 beige (under the vest, kept as scanned)", "url": "https://sobral.ch/de/384-0155-2421-0.html"},
+  {"name": "FHB MAXI Zunfthose elastisch (12271), schwarz", "url": "https://sobral.ch/de/384-8536-1698-0.html"}
+ ],
+ "palettes": [
+  {
+   "name": "Beige / Schwarz",
+   "primary": "#B89B72",
+   "secondary": "#1D1D1B",
+   "trousers": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/26/266088125a12a3972bf9beee44dc5f12a9a506c2e1a698629f066786764f72fb-bf5889078e74eaf0cf594fad.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/38/382a0ae97a65a72b46b660ca376b8e444e8c7c27620ddcdbcca8a1f0b231446c-8da51a45d1b42c044139b2cc.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/61/616ddc575608f79aaf490ff83ff558c3958275fbff001a8a8de5172c18fc09cb-1dd84b71fd3959a12764d1c8.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a9/a952c60f828c70453584495da5fbce50487f20561131d5ee1955fc6cdff32eca-2baa470206d15ed6a539d8b8.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/f9/f9734c04e675176ad349bbb6902f8bb1d5f9b94805ed63a3bdbf1bd0f47c8e6f-661784990bf073256e6e1565.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/37/37ec48c6c87cc50c88fce5e946629ed0d59c38f6f0b7711c9d1c7f7ccdb23638-1f789855d33ff48574f54060.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/91/9139e26070734dde89ca1d0ee8f3127a1dfccc3999bc7ac416e11c099f5ca1b4-716932173b81098dad25c24a.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/4a/4a89f11a5b8bba350a2262ff96b2b15b90c38a48ca0a150fb9e8e79f51669e60-e17d11da0316d57148e4ee84.webp"
+   ]
+  },
+  {
+   "name": "Schwarz / Schwarz",
+   "primary": "#1D1D1B",
+   "secondary": "#1D1D1B",
+   "trousers": "#1D1D1B",
+   "photos": ["https://cdn.sobral.ch/catalog/product/erp/cc/cc812d1085f29291cb1155e0e8e421c3c83198096ca1b5d08179840493425e83-b79f144b1fa7107786eb3c1f.webp"]
+  },
+  {
+   "name": "Weiss / Anthrazit",
+   "primary": "#E8EAED",
+   "secondary": "#3B4048",
+   "trousers": "#1D1D1B",
+   "photos": ["https://cdn.sobral.ch/catalog/product/erp/a5/a51f20920f0e36d47d0e5650c3442857e041212050c5971959dde084e76d616f-21bc52713c5499b43c043f69.webp"]
+  },
+  {
+   "name": "Rot / Schwarz",
+   "primary": "#B82934",
+   "secondary": "#1D1D1B",
+   "trousers": "#1D1D1B",
+   "photos": ["https://cdn.sobral.ch/catalog/product/erp/87/87e8c5e50b8c17bf69561407944787b56af7eb5beccf457172d271cb6ad17324-2da577c8fee156de1031f1b9.webp"]
+  }
+ ]
+}
