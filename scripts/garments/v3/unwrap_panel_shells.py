@@ -229,33 +229,7 @@ def smooth_region(obj, centre, radius, iters=30, fac=0.6):
     return int(act.sum())
 
 
-def stretch_jacket_hem(bm, torso_weight):
-    """Lengthen the torso below `pivot_z` so the hem reaches JACKET_HEM_Z when
-    the scan's jacket ends higher (config "jacket_hem_extend": {"pivot_z",
-    "source_z"}). Linear in z: pivot_z stays, source_z lands on JACKET_HEM_Z,
-    and the ragged scan edge below source_z ends under the cut. Only torso
-    vertices move: torso_weight(co) is 1 on the torso, 0 on the sleeves and
-    blends across their seam."""
-    ext = CFG.get('jacket_hem_extend')
-    if not ext:
-        return 0
-    pivot, src = ext['pivot_z'], ext['source_z']
-    scale = (pivot - JACKET_HEM_Z) / (pivot - src)
-    n = 0
-    for v in bm.verts:
-        z = v.co.z
-        if z >= pivot:
-            continue
-        w = torso_weight(v.co)
-        if w <= 0.0:
-            continue
-        v.co.z = z + w * ((pivot - (pivot - z) * scale) - z)
-        n += 1
-    print(f'  HEM extended: z<{pivot} scaled x{scale:.3f} ({src} -> {JACKET_HEM_Z}), {n} vertices')
-    return n
-
-
-def cut_hems_flat(obj, is_sleeve=None, torso_weight=None):
+def cut_hems_flat(obj):
     """Cut the jacket's bottom hem and both sleeve hems with horizontal planes
     and close the cut between the outer and inner wall of the shell with a
     narrow rim. (Pushing the low vertices up onto the plane instead leaves the
@@ -263,13 +237,9 @@ def cut_hems_flat(obj, is_sleeve=None, torso_weight=None):
     act(obj)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     bm = bmesh.new(); bm.from_mesh(obj.data)
-    if torso_weight is not None:
-        stretch_jacket_hem(bm, torso_weight)
     n_faces = 0
-    if is_sleeve is None:
-        is_sleeve = lambda c: abs(c.x) > SLEEVE_MIN_ABS_X
-    for cut, region in ((SLEEVE_HEM_Z, is_sleeve),
-                        (JACKET_HEM_Z, lambda c: not is_sleeve(c))):
+    for cut, region in ((SLEEVE_HEM_Z, lambda c: abs(c.x) > SLEEVE_MIN_ABS_X),
+                        (JACKET_HEM_Z, lambda c: abs(c.x) <= SLEEVE_MIN_ABS_X)):
         faces = [f for f in bm.faces if f.calc_center_median().z < cut + 0.03 and region(f.calc_center_median())]
         geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
         res = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=(0, 0, cut), plane_no=(0, 0, 1),
@@ -535,39 +505,7 @@ def main():
     j_copy.data.materials.clear()
     bpy.context.scene.collection.objects.link(j_copy)
     j_whole = clean_shell(j_copy, 'shell_jacket', JACKET_TARGET_TRIS)
-    if CFG.get('jacket_hem_extend'):
-        # torso vs sleeve from the scan labels (the torso is wider than
-        # SLEEVE_MIN_ABS_X at the hips, so |x| would leave its sides short)
-        tree_lab = KDTree(len(j_fc))
-        for i, c in enumerate(j_fc):
-            tree_lab.insert(c.tolist(), i)
-        tree_lab.balance()
-        is_sleeve_lab = j_lab != 0
-        # the hands hang beside the hips, right where the longer hem would
-        # swallow them: keep the old length within ~4 cm of the hands
-        hands = bpy.data.objects.get('Worker_neutral_hands')
-        tree_hands = None
-        if hands is not None:
-            mw = hands.matrix_world
-            tree_hands = KDTree(len(hands.data.vertices))
-            for i, hv in enumerate(hands.data.vertices):
-                tree_hands.insert(mw @ hv.co, i)
-            tree_hands.balance()
-        def torso_frac(co, k):
-            near = tree_lab.find_n(co, k)
-            return 1.0 - sum(1 for _, i, _ in near if is_sleeve_lab[i]) / len(near)
-        def torso_weight(co):
-            w = torso_frac(co, 16)
-            if tree_hands is not None and w > 0.0:
-                d = tree_hands.find(co)[2]
-                t = min(1.0, max(0.0, (d - 0.015) / 0.025))
-                w *= t * t * (3.0 - 2.0 * t)
-            return w
-        def is_sleeve(c):
-            return torso_frac(c, 8) < 0.5
-        n_bridged = cut_hems_flat(j_whole, is_sleeve, torso_weight)
-    else:
-        n_bridged = cut_hems_flat(j_whole)
+    n_bridged = cut_hems_flat(j_whole)
     # scan puckers whose overhang folds the torso UV where a panel is painted
     # (Strassenbau: right back armhole, x -0.155 z 0.49, under the navy insert)
     for sr in CFG['smooth_regions']:

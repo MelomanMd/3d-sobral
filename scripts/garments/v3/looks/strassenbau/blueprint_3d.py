@@ -25,16 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from v3_common import ROOT  # noqa: E402
 V3_DIR = os.path.join(ROOT, 'assets-src', 'strassenbau-v3')
 TEX = 4096
-from v3_common import load_config  # noqa: E402
-_CFG = load_config('strassenbau')
-JACKET_HEM_Z = _CFG['jacket_hem_z']   # = unwrap_panel_shells.JACKET_HEM_Z
-# where a z of the original (unstretched) jacket ended up after jacket_hem_extend
-_EXT = _CFG.get('jacket_hem_extend')
-def hem_z(z0):
-    if not _EXT or z0 >= _EXT['pivot_z']:
-        return z0
-    p, s = _EXT['pivot_z'], _EXT['source_z']
-    return p - (p - z0) * (p - JACKET_HEM_Z) / (p - s)
+JACKET_HEM_Z = -0.055      # = unwrap_panel_shells.JACKET_HEM_Z
 
 ATLAS_RECTS = {
     'torso':    (0.03, 0.52, 0.47, 0.96),
@@ -269,7 +260,7 @@ def main():
     p_torso = 105.0 / 9.0
 
     # 1a. Torso Hem Band: raised slightly to z=0.062 +/- 0.026 so ~5cm yellow hem skirt shows underneath (qrux-front/back)
-    t_hem = (z - hem_z(0.062 - 0.026)) * 100.0
+    t_hem = (z - (0.062 - 0.026)) * 100.0
     paint_band(m_torso, s_cm_t, t_hem, 5.2, tape, pri, sec, p_cm=p_torso)
 
     # 1b. Torso Chest/Back Band: back z=0.232, pronounced V-arch upward on front y<0 to z=0.302 (qrux-front/34a)
@@ -489,7 +480,7 @@ def main():
         m_lin
         & (
             ((z > 0.42) & (z < 0.55) & (sx_abs < 0.082) & (y < 0.015))
-            | ((z > JACKET_HEM_Z - 0.037) & (z < JACKET_HEM_Z + 0.007))
+            | ((z > -0.092) & (z < -0.048))
             | ((z > -0.065) & (z < -0.010) & (y > -0.04))
         )
     )
