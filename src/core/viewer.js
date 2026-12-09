@@ -7,6 +7,7 @@ import { getMaterialColorControls } from './materialColors.js';
 import { applyMaterialColorway, disposeMaterialColorway } from './materialColorways.js';
 import { ModelLoadingIndicator } from '../components/modelLoading.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FabricTextureGenerator } from './fabricTexture.js';
 import { ModelStorage } from './modelStorage.js';
 import { t } from './i18n.js';
@@ -814,6 +815,14 @@ if ( sobralHasPbr > 0.5 ) {
           }
         }
       }
+      // A small number of two-tone products have a fixed body with a named
+      // colorway exception (JUSTUS white/anthracite). Never tint it as an insert.
+      for (const [role, binding] of Object.entries(product.materialColorOverrides || {})) {
+        const selected = (colors[binding.control] || product.colors[binding.control]).toLowerCase();
+        for (const material of this.materialGroups.get(role) || []) {
+          material.color.set(binding.variants[selected] || binding.default);
+        }
+      }
       // Face, skin and gloves are never recolored (only reset textured materials; untextured materials keep their glTF baseColor).
       for (const role of ['neutral', 'skin']) {
         this.materialGroups.get(role)?.forEach(material => {
@@ -824,6 +833,19 @@ if ( sobralHasPbr > 0.5 ) {
       this.shirtMaterial.color.set(0xffffff);
     }
     this.requestRender();
+  }
+
+  // Multi-material glTF primitives may be one continuous garment surface.
+  // Only explicitly tagged authoring nodes opt into cross-primitive printing.
+  createDecalGeometry(mesh, point, orientation, size) {
+    const surface = mesh.userData?.sobralDecalSurface || mesh.parent?.userData?.sobralDecalSurface;
+    if (!surface) return new DecalGeometry(mesh, point, orientation, size);
+    const parts = this.productMeshes
+      .filter(candidate => (candidate.userData?.sobralDecalSurface || candidate.parent?.userData?.sobralDecalSurface) === surface)
+      .map(candidate => new DecalGeometry(candidate, point, orientation, size));
+    const merged = mergeGeometries(parts, false);
+    parts.forEach(part => part.dispose());
+    return merged;
   }
 
   async updateDecals(stateOverride = null) {
@@ -862,7 +884,7 @@ if ( sobralHasPbr > 0.5 ) {
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       const frame = new THREE.Mesh(
-        new DecalGeometry(hit.object, hit.point, orient, frameSize),
+        this.createDecalGeometry(hit.object, hit.point, orient, frameSize),
         new THREE.MeshBasicMaterial({
           map: tex,
           transparent: true,
@@ -889,7 +911,8 @@ if ( sobralHasPbr > 0.5 ) {
       if (preferredRole) {
         // Try direct raycast against only the preferred meshes first
         const prefMeshes = validMeshes.filter(m => 
-          m.name?.toLowerCase().includes(preferredRole.toLowerCase()) || 
+          m.name?.toLowerCase().includes(preferredRole.toLowerCase()) ||
+          (m.parent?.userData?.sobralDecalSurface && m.parent.name.toLowerCase() === preferredRole.toLowerCase()) ||
           m.material?.name?.toLowerCase() === preferredRole.toLowerCase()
         );
         if (prefMeshes.length > 0) {
@@ -903,7 +926,8 @@ if ( sobralHasPbr > 0.5 ) {
 
       if (preferredRole) {
         const preferred = intersects.find(hit => 
-          hit.object.name?.toLowerCase().includes(preferredRole.toLowerCase()) || 
+          hit.object.name?.toLowerCase().includes(preferredRole.toLowerCase()) ||
+          (hit.object.parent?.userData?.sobralDecalSurface && hit.object.parent.name.toLowerCase() === preferredRole.toLowerCase()) ||
           hit.object.material?.name?.toLowerCase() === preferredRole.toLowerCase()
         );
         if (preferred) return preferred;
@@ -1022,7 +1046,7 @@ if ( sobralHasPbr > 0.5 ) {
           const decalH = imgAspect >= 1 ? maxDim / imgAspect : maxDim;
           const size = new THREE.Vector3(decalW, decalH, depth);
 
-          const decalGeo = new DecalGeometry(hit.object, hit.point, orient, size);
+          const decalGeo = this.createDecalGeometry(hit.object, hit.point, orient, size);
           const decalMat = new THREE.MeshStandardMaterial({
             map: logoTex,
             transparent: true,
@@ -1114,7 +1138,7 @@ if ( sobralHasPbr > 0.5 ) {
           const baseScale = (zoneDef?.defaultScale || 1.0);
           const depth = isHelmet ? 0.025 : Math.min(activeProduct?.smoothDecalNormals ? 0.1 : 0.06, 0.12 * baseScale);
           const size = new THREE.Vector3(0.28 * baseScale, 0.14 * baseScale, depth);
-          const decalGeo = new DecalGeometry(hit.object, hit.point, orient, size);
+          const decalGeo = this.createDecalGeometry(hit.object, hit.point, orient, size);
           const decalMat = new THREE.MeshStandardMaterial({
             map: textTex,
             transparent: true,

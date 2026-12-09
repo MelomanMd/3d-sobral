@@ -631,24 +631,19 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Schreiner & Holzbau',
     sku: 'SOB-SCAN-SCHREINER',
     frontPreview: resolveAssetUrl('/previews/scan-schreiner-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-v3.glb?v=2'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-v3-mobile.glb?v=2'),
-    preserveTextureRoles: ['boots'],
-    // v3 garment pipeline (scripts/garments/v3/looks/schreiner): clean vest and
-    // trouser shells with PaintUV charts and 4K zone maps. JUSTUS colour names
-    // are accent / body: the palette hex tints the side/back panels and the
-    // chest-zip trim (R), `secondary` the body, yoke and hood (B). The BENNET
-    // hoodie under the vest is its own product and stays neutral (scan photo).
-    fabricMask: {
-      format: 'zones',
-      url: resolveAssetUrl('/models/masks/schreiner-v3-zones.png?v=2'),
-      detailUrl: resolveAssetUrl('/models/masks/schreiner-v3-detail.png?v=2'),
-      shadeUrl: resolveAssetUrl('/models/masks/schreiner-v3-shade.png?v=2'),
-      pbrUrl: resolveAssetUrl('/models/masks/schreiner-v3-pbr.png?v=2'),
-      uvChannel: 1,
-      roles: ['fabric_primary', 'trousers'],
-      tapeColor: '#8A8C8E',
-      shadeScale: 1.05
+    // Intact original scan with simple surface-partitioned JUSTUS side inserts.
+    // Only fabric_primary (the inserts) is tinted; the body is black except
+    // for the product's white/anthracite colorway.
+    // Keep v3 geometry/maps archived: they do not match this model.
+    modelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-tapered-panels.glb?v=1'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-schreiner-tapered-panels-mobile.glb?v=1'),
+    fabricMask: null,
+    // JUSTUS 79110: nine black-body variants; white inserts use anthracite.
+    materialColorOverrides: {
+      vest_body_fixed: {
+        control: 'primary', default: '#131313',
+        variants: { '#e8eaed': '#3B4048' }
+      }
     },
     materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
     articles: ['primary', 'helmet', 'trousers'],
