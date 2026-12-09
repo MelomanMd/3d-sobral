@@ -500,24 +500,14 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Strassenbau (Warnschutz)',
     sku: 'SOB-SCAN-STRASSENBAU',
     frontPreview: resolveAssetUrl('/previews/scan-strassenbau-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3.glb?v=24'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3-mobile.glb?v=24'),
-    preserveTextureRoles: ['boots'],
-    // Clean per-part shells with sewing-pattern panel UVs (PaintUV = SobralUV),
-    // real 3D hardware (cuffs, D-rings, cyan Q pullers, cargo/ruler pockets, belt loops),
-    // CAD KASK helmet + HI-VIZ decals, and 4K vector semantic/PBR maps.
-    fabricMask: {
-      format: 'zones',
-      url: resolveAssetUrl('/models/masks/strassenbau-v3-zones.png?v=24'),
-      detailUrl: resolveAssetUrl('/models/masks/strassenbau-v3-detail.png?v=24'),
-      shadeUrl: resolveAssetUrl('/models/masks/strassenbau-v3-shade.png?v=24'),
-      pbrUrl: resolveAssetUrl('/models/masks/strassenbau-v3-pbr.png?v=24'),
-      uvChannel: 1,
-      roles: ['fabric_primary', 'trousers'],
-      tapeColor: '#B8BCB8',
-      shadeScale: 1.05
-    },
-    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    // Approved region-repaired scan, with floating hand fragments removed.
+    // Use the same approved geometry on desktop/mobile; no new mobile reduction.
+    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb?v=1'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb?v=1'),
+    fabricMask: null, // The rebuilt v3 zone maps do not match this scan's UVs.
+    preserveTextureRoles: [],
+    materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
+    outfitNames: { torso: 'Innenoberteil' },
     articles: ['primary', 'helmet', 'trousers'],
     outfitBrands: {
       helmet: 'KASK · PRIMERO AIR HI VIZ',
@@ -558,14 +548,7 @@ DEFAULT_PRODUCTS.push(
         { name: 'Schwarz', hex: '#1D1D1B' }
       ]
     },
-    zones: (() => {
-      const z = scanZones({ helmet: true });
-      z.chest_left.rayOrigin = [0.068, 0.220, 0.5];
-      z.chest_left.defaultScale = 0.55;
-      z.back_center.rayOrigin = [0.0, 0.205, -0.5];
-      z.back_center.defaultScale = 0.64;
-      return z;
-    })()
+    zones: scanZones({ helmet: true })
   }),
   scanFigure(workerTemplate, {
     id: 'sobral_scan_sanitaer',
@@ -798,8 +781,8 @@ DEFAULT_PRODUCTS.push(
   })
 );
 
-// Independent reference-textured Qrux outfit. It keeps the older region layout
-// and editable torso rather than inheriting Strassenbau's v3 fabric-zone maps.
+// Independent reference-textured Qrux outfit. Its texture colorways and asset
+// URLs remain separate from the approved cleaned Strassenbau scan.
 const strassenbauTemplate = DEFAULT_PRODUCTS.find(product => product.id === 'sobral_scan_strassenbau');
 const qruxTexture = name => ({
   desktop: resolveAssetUrl(`/textures/qrux/qrux-${name}.jpg`),
@@ -813,11 +796,11 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
   jacketArticleNumber: '708WA2L2N',
   hideDefaultBackLogo: true,
   fabricMask: null,
-  preserveTextureRoles: [],
+  preserveTextureRoles: ['trousers'],
   materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
   outfitNames: { ...strassenbauTemplate.outfitNames, torso: 'Innenoberteil' },
-  modelUrl: resolveAssetUrl('/models/sobral-scan-qrux.glb'),
-  mobileModelUrl: resolveAssetUrl('/models/sobral-scan-qrux-mobile.glb'),
+  modelUrl: resolveAssetUrl('/models/sobral-scan-qrux-clean-hands.glb?v=1'),
+  mobileModelUrl: resolveAssetUrl('/models/sobral-scan-qrux-mobile-clean-hands.glb?v=1'),
   frontPreview: resolveAssetUrl('/previews/scan-qrux-front.png'),
   outfitBrands: { ...strassenbauTemplate.outfitBrands, primary: 'SYNQ · Qrux Warnschutz-Winterjacke' },
   colors: { ...strassenbauTemplate.colors, primary: '#E4F21C' },
@@ -836,6 +819,13 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
       '#edf801': qruxTexture('yellow-black'),
       '#fd062b': qruxTexture('red-black'),
       '#fe5500': qruxTexture('orange-navy')
+    },
+    // Beaqon panels follow the product photos, not dark scan/crease artifacts.
+    trousers: {
+      '#e4f21c': {
+        desktop: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-clean.webp?v=1'),
+        mobile: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-clean-mobile.webp?v=1')
+      }
     }
   }
 }));

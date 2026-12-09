@@ -1,6 +1,6 @@
 # Headless Blender high-to-low normal transfer
 
-This is a procedure to adapt to the inspected model, not an assumption that every model has the worker's topology, scale or image names. Use a small model-specific script in an isolated experiment directory. Do not bake from an already simplified model.
+This is a procedure to adapt to the inspected model, not an assumption that every model has the worker's topology, scale or image names. Use the shared pipeline or model-specific scripts under `model-optimization/`, with generated assets in an ignored experiment directory. Do not bake from an already simplified model.
 
 ## 1. Immutable reference and inspection
 

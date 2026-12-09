@@ -1,7 +1,7 @@
 """Build a mobile worker mannequin while keeping its editable mesh roles.
 
 Run with:
-    blender --background --python scripts/build_mobile_worker.py -- \
+    blender --background --python model-optimization/worker/build_mobile_worker.py -- \
       model-sources/worker/sobral-worker-desktop-raw.glb /tmp/sobral-worker-mobile-generated.glb
 The geometry is moderately reduced in Blender. Original 2048px textures are
 retained to keep logos, face and fabric detail sharp on high-density screens.

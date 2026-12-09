@@ -41,6 +41,7 @@ venv/
 
 # Local model-optimization experiments and verification tooling
 /model-sources/worker/normal-bake-experiment/
+/model-sources/optimization-runs/
 /blender_scripts/
 /scripts/fix_strassenbau_regions.py
 /tests/capture-model.mjs

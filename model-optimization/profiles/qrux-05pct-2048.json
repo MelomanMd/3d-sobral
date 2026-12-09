@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "defaults": {
+    "source_kind": "approved_cleaned_scan_runtime_reference",
+    "reduce_nodes": ["*"],
+    "node_ratios": {},
+    "normal_size": 2048,
+    "texture_size": 2048,
+    "weld_distance": 0.001,
+    "enforce_triangle_budget": true,
+    "node_weld_distances": {
+      "Worker_neutral_hands": 0.0000001,
+      "Worker_boots_edge": 0.0000001,
+      "Worker_helmet": 0.0000001,
+      "Worker_boots": 0.0000001
+    },
+    "cage_fraction": 0.0015,
+    "ray_fraction": 0.0125,
+    "map_size": null
+  },
+  "models": {
+    "qrux": {
+      "product_id": "sobral_scan_qrux",
+      "sources": {
+        "desktop": "model-sources/optimization-runs/qrux-reference-archive/sobral-scan-qrux-clean-hands.glb"
+      },
+      "fabric_maps": {},
+      "colorway_sources": {
+        "primary": {
+          "#edf801": {"desktop": "model-sources/optimization-runs/qrux-reference-archive/colorways/qrux-yellow-black.jpg"},
+          "#fd062b": {"desktop": "model-sources/optimization-runs/qrux-reference-archive/colorways/qrux-red-black.jpg"},
+          "#fe5500": {"desktop": "model-sources/optimization-runs/qrux-reference-archive/colorways/qrux-orange-navy.jpg"}
+        }
+      }
+    }
+  }
+}

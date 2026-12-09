@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "defaults": {
+    "source_kind": "runtime_baseline",
+    "reduce_nodes": ["Worker_fabric_primary", "Worker_trousers"],
+    "node_ratios": {},
+    "normal_size": 1024,
+    "cage_fraction": 0.0015,
+    "ray_fraction": 0.0125,
+    "map_size": null
+  },
+  "models": {
+    "strassenbau": {
+      "product_id": "sobral_scan_strassenbau",
+      "sources": {"desktop": "public/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb", "mobile": "public/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb"},
+      "fabric_maps": {}
+    },
+    "gaertner": {
+      "product_id": "sobral_scan_gaertner",
+      "sources": {"desktop": "public/models/sobral-scan-gaertner-v3.glb", "mobile": "public/models/sobral-scan-gaertner-v3-mobile.glb"},
+      "fabric_maps": {"url": "public/models/masks/gaertner-v3-zones.png", "detailUrl": "public/models/masks/gaertner-v3-detail.png", "shadeUrl": "public/models/masks/gaertner-v3-shade.png", "pbrUrl": "public/models/masks/gaertner-v3-pbr.png"}
+    },
+    "sanitaer": {
+      "product_id": "sobral_scan_sanitaer",
+      "sources": {"desktop": "public/models/sobral-scan-sanitaer-v3.glb", "mobile": "public/models/sobral-scan-sanitaer-v3-mobile.glb"},
+      "fabric_maps": {"url": "public/models/masks/sanitaer-v3-zones.png", "detailUrl": "public/models/masks/sanitaer-v3-detail.png", "shadeUrl": "public/models/masks/sanitaer-v3-shade.png", "pbrUrl": "public/models/masks/sanitaer-v3-pbr.png"}
+    },
+    "schreiner": {
+      "product_id": "sobral_scan_schreiner",
+      "sources": {"desktop": "public/models/sobral-scan-schreiner-v3.glb", "mobile": "public/models/sobral-scan-schreiner-v3-mobile.glb"},
+      "fabric_maps": {"url": "public/models/masks/schreiner-v3-zones.png", "detailUrl": "public/models/masks/schreiner-v3-detail.png", "shadeUrl": "public/models/masks/schreiner-v3-shade.png", "pbrUrl": "public/models/masks/schreiner-v3-pbr.png"}
+    },
+    "elektriker": {
+      "product_id": "sobral_scan_elektriker",
+      "sources": {"desktop": "public/models/sobral-scan-elektriker-v3.glb", "mobile": "public/models/sobral-scan-elektriker-v3-mobile.glb"},
+      "fabric_maps": {"url": "public/models/masks/elektriker-v3-zones.png", "detailUrl": "public/models/masks/elektriker-v3-detail.png", "shadeUrl": "public/models/masks/elektriker-v3-shade.png", "pbrUrl": "public/models/masks/elektriker-v3-pbr.png"}
+    }
+  }
+}

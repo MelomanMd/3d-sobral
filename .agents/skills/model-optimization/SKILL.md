@@ -12,6 +12,8 @@ Read [references/blender-baking.md](references/blender-baking.md) before simplif
 
 All relative reference paths in this file resolve from this skill directory. Commands in the references specify when to run from repository root.
 
+Repository tooling: `model-optimization/pipeline.py` implements a configurable static-GLB workflow with profiles in `model-optimization/models.json`; read `model-optimization/README.md` for commands and safeguards. Current v3 profiles explicitly use runtime baselines, not original high-poly authoring scenes. Use `--inspect`/`--dry-run` first, keep generated runs ignored, and do not treat automated checks as visual approval.
+
 For developers: this is a project-local Agent Skills directory, intended to be committed with the repository. In Pi, run `/reload` after adding it, then `/skill:model-optimization <model path and objective>` to invoke it explicitly. Other agents/developers can read this file and follow the linked procedure without any global Pi installation.
 
 ## Operating rules
@@ -69,7 +71,7 @@ A small development-only, allowlisted query switch can make authorized trials ea
 
 ### 6. Report and let the user judge
 
-Deliver source hash, output filenames, ratios, triangles, render vertices, file bytes/MiB, normal resolution, estimated GPU allocation assumptions, comparison images and actual local links when applicable. Label remaining artifacts and any normal-bake fallbacks. Save reproducible model-specific scripts/settings and concise findings next to the experiment, not in skill directories.
+Deliver source hash, output filenames, ratios, triangles, render vertices, file bytes/MiB, normal resolution, estimated GPU allocation assumptions, comparison images and actual local links when applicable. Label remaining artifacts and any normal-bake fallbacks. Save reusable model-optimization scripts/settings under the repository's `model-optimization/` directory, not in skill directories or ignored experiment folders. Keep generated assets, trial reports and concise findings in the ignored experiment directory; see `model-optimization/README.md`.
 
 Foreground-only SSIM/MAE and silhouette IoU support visual review; blank background must not dominate the metric. **SSIM is not a percentage of perceived quality.** The operator may accept a lower-detail result that conservative automated metrics reject. Record that acceptance for this asset without turning it into an unsupported universal quality claim.
 
