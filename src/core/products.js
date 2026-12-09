@@ -500,18 +500,18 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Strassenbau (Warnschutz)',
     sku: 'SOB-SCAN-STRASSENBAU',
     frontPreview: resolveAssetUrl('/previews/scan-strassenbau-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3.glb?v=24'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3-mobile.glb?v=24'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3.glb?v=27'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3-mobile.glb?v=27'),
     preserveTextureRoles: ['boots'],
     // Clean per-part shells with sewing-pattern panel UVs (PaintUV = SobralUV),
     // real 3D hardware (cuffs, D-rings, cyan Q pullers, cargo/ruler pockets, belt loops),
     // CAD KASK helmet + HI-VIZ decals, and 4K vector semantic/PBR maps.
     fabricMask: {
       format: 'zones',
-      url: resolveAssetUrl('/models/masks/strassenbau-v3-zones.png?v=24'),
-      detailUrl: resolveAssetUrl('/models/masks/strassenbau-v3-detail.png?v=24'),
-      shadeUrl: resolveAssetUrl('/models/masks/strassenbau-v3-shade.png?v=24'),
-      pbrUrl: resolveAssetUrl('/models/masks/strassenbau-v3-pbr.png?v=24'),
+      url: resolveAssetUrl('/models/masks/strassenbau-v3-zones.png?v=27'),
+      detailUrl: resolveAssetUrl('/models/masks/strassenbau-v3-detail.png?v=27'),
+      shadeUrl: resolveAssetUrl('/models/masks/strassenbau-v3-shade.png?v=27'),
+      pbrUrl: resolveAssetUrl('/models/masks/strassenbau-v3-pbr.png?v=27'),
       uvChannel: 1,
       roles: ['fabric_primary', 'trousers'],
       tapeColor: '#B8BCB8',
@@ -810,10 +810,24 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
   modelUrl: resolveAssetUrl('/models/sobral-scan-qrux-clean-hands.glb?v=1'),
   mobileModelUrl: resolveAssetUrl('/models/sobral-scan-qrux-mobile-clean-hands.glb?v=1'),
   frontPreview: resolveAssetUrl('/previews/scan-qrux-front.png'),
-  outfitBrands: { ...strassenbauTemplate.outfitBrands, primary: 'SYNQ · Qrux Warnschutz-Winterjacke' },
-  colors: { ...strassenbauTemplate.colors, primary: '#E4F21C' },
+  // Keep the scan's own decal zones, not the v3 Strassenbau offsets.
+  zones: scanZones({ helmet: true }),
+  outfitBrands: {
+    ...strassenbauTemplate.outfitBrands,
+    primary: 'SYNQ · Qrux Warnschutz-Winterjacke',
+    torso: 'Separates Torso-Innenoberteil'
+  },
+  colors: { ...strassenbauTemplate.colors, primary: '#E4F21C', torso: '#1B1A19' },
   palettes: {
     ...strassenbauTemplate.palettes,
+    torso: [
+      { name: 'Schwarz', hex: '#1B1A19' },
+      { name: 'Weiss', hex: '#F5F6F7' },
+      { name: 'Marineblau', hex: '#243249' },
+      { name: 'Grau', hex: '#6E747C' },
+      { name: 'Leuchtgelb', hex: '#E4F21C' },
+      { name: 'Rot', hex: '#B82934' }
+    ],
     primary: [
       { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C' },
       { name: 'Leuchtgelb / Schwarz', hex: '#EDF801' },

@@ -1,6 +1,9 @@
 {
   "_note": "Strassenbau scan (Sioen QRUX + BEAQON, KASK PRIMERO AIR).",
-  "jacket_hem_z": -0.055,
+  "jacket_hem_z": -0.1,
+  "_jacket_hem_extend": "scan jacket ends at -0.055 (ragged to -0.085); stretch the torso below pivot_z so the hem overlaps the BEAQON waistband instead of leaving a gap",
+  "jacket_hem_extend": { "pivot_z": 0.10, "source_z": -0.055 },
+  "torso_lining_h": [-0.13, 0.62],
   "sleeve_hem_z": -0.048,
   "sleeve_min_abs_x": 0.19,
   "trouser_cuff_z": -0.842,
