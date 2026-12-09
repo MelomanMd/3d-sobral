@@ -796,7 +796,7 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
   jacketArticleNumber: '708WA2L2N',
   hideDefaultBackLogo: true,
   fabricMask: null,
-  preserveTextureRoles: ['trousers'],
+  preserveTextureRoles: [],
   materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
   outfitNames: { ...strassenbauTemplate.outfitNames, torso: 'Innenoberteil' },
   modelUrl: resolveAssetUrl('/models/sobral-scan-qrux-clean-hands.glb?v=1'),
@@ -825,6 +825,18 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
       '#e4f21c': {
         desktop: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-clean.webp?v=1'),
         mobile: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-clean-mobile.webp?v=1')
+      },
+      '#edf801': {
+        desktop: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-yellow-black.webp?v=1'),
+        mobile: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-yellow-black-mobile.webp?v=1')
+      },
+      '#fd062b': {
+        desktop: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-red-black.webp?v=1'),
+        mobile: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-red-black-mobile.webp?v=1')
+      },
+      '#fe5500': {
+        desktop: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-orange-navy.webp?v=1'),
+        mobile: resolveAssetUrl('/textures/qrux/qrux-beaqon-trousers-orange-navy-mobile.webp?v=1')
       }
     }
   }

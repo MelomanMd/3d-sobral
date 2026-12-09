@@ -78,11 +78,27 @@ try {
           [...v.materialGroups.get('fabric_primary')].every(m => m.map === window.__qruxOriginalMap && m.color.getHexString() === 'ffffff');
       }));
       await page.$eval('.figma-square-swatch[data-zone="torso"][data-hex="#1B1A19"]', el => el.click());
+      const trouserColorways = [];
+      for (const [hex, name] of [['#EDF801', 'yellow-black'], ['#FD062B', 'red-black'], ['#FE5500', 'orange-navy'], ['#E4F21C', 'clean']]) {
+        await page.$eval(`.figma-square-swatch[data-zone="trousers"][data-hex="${hex}"]`, el => el.click());
+        const expected = `qrux-beaqon-trousers-${name}${mobile ? '-mobile' : ''}.webp`;
+        await page.waitForFunction(expected => [...window.appViewer.materialGroups.get('trousers')].every(m => m.map?.name.includes(expected)), { timeout: 20000 }, expected);
+        const check = await page.evaluate(() => {
+          const v = window.appViewer;
+          return { mapName: [...v.materialGroups.get('trousers')][0].map.name,
+            jacketUnchanged: [...v.materialGroups.get('fabric_primary')].every(m => m.map === window.__qruxOriginalMap),
+            whiteTint: [...v.materialGroups.get('trousers')].every(m => m.color.getHexString() === 'ffffff') };
+        });
+        assert.ok(check.jacketUnchanged && check.whiteTint, 'trouser swatches must retain texture and leave the jacket alone');
+        const image = await page.evaluate(() => window.appViewer.captureAngle('front', 1000, 1000));
+        await fs.writeFile(path.join(out, `${mobile ? 'mobile' : 'desktop'}-trousers-${name}.png`), Buffer.from(image.split(',')[1], 'base64'));
+        trouserColorways.push({ hex, ...check });
+      }
       const png = await page.evaluate(() => window.appViewer.captureAngle('front', 1000, 1000));
       await fs.writeFile(path.join(out, `${mobile ? 'mobile' : 'desktop'}-front.png`), Buffer.from(png.split(',')[1], 'base64'));
       await page.screenshot({ path: path.join(out, `${mobile ? 'mobile' : 'desktop'}-ui.png`) });
       assert.deepEqual(errors, []);
-      results.push({ mobile, filename, initial, colorways, errors });
+      results.push({ mobile, filename, initial, colorways, trouserColorways, errors });
       console.log(`PASS ${mobile ? 'mobile' : 'desktop'}: cleaned QRUX fetched; embedded stripes, all colorways and independent shirt preserved`);
     } finally { await context.close(); }
   }
