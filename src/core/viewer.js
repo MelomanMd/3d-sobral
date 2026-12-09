@@ -837,6 +837,36 @@ if ( sobralHasPbr > 0.5 ) {
 
   // Multi-material glTF primitives may be one continuous garment surface.
   // Only explicitly tagged authoring nodes opt into cross-primitive printing.
+  // Zone frame for offsets: front/back zones measure offsetX along world X (as
+  // before); side zones (ray along X) measure it across the side, along Z, so a
+  // print on the side of an arm stays where it was dropped.
+  zoneFrame(zoneDef) {
+    const [rx, ry, rz] = zoneDef.rayOrigin;
+    const origin = new THREE.Vector3(rx, ry, rz);
+    let dir = zoneDef.rayDir ? new THREE.Vector3(...zoneDef.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5);
+    if (dir.lengthSq() === 0) dir = new THREE.Vector3(0, 0, -1);
+    dir.normalize();
+    const right = Math.abs(dir.z) >= Math.abs(dir.x)
+      ? new THREE.Vector3(1, 0, 0)
+      : new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+    return { origin, dir, right };
+  }
+
+  zoneOffsetsAt(zoneDef, point) {
+    const { origin, right } = this.zoneFrame(zoneDef);
+    return {
+      offsetX: Math.round(point.clone().sub(origin).dot(right) * 1000),
+      offsetY: Math.round((origin.y - point.y) * 1000)
+    };
+  }
+
+  zoneRay(zoneDef, offsetX = 0, offsetY = 0) {
+    const { origin, dir, right } = this.zoneFrame(zoneDef);
+    origin.addScaledVector(right, (offsetX || 0) * 0.001);
+    origin.y -= (offsetY || 0) * 0.001;
+    return { origin, dir };
+  }
+
   createDecalGeometry(mesh, point, orientation, size) {
     const surface = mesh.userData?.sobralDecalSurface || mesh.parent?.userData?.sobralDecalSurface;
     if (!surface) return new DecalGeometry(mesh, point, orientation, size);
@@ -967,6 +997,17 @@ if ( sobralHasPbr > 0.5 ) {
       return hit;
     };
 
+    // A zone ray can miss at a silhouette edge (e.g. the side of an arm while
+    // dragging). Keep the element on its last surface spot instead of dropping it.
+    if (!this._lastDecalHits || this._lastDecalHitsLoad !== loadId) {
+      this._lastDecalHits = new Map();
+      this._lastDecalHitsLoad = loadId;
+    }
+    const keepLastHit = (id, hit) => {
+      if (hit) { this._lastDecalHits.set(id, hit); return hit; }
+      return this._lastDecalHits.get(id) || null;
+    };
+
     const faceNormalWorld = (hit) => hit.face.normal.clone().applyNormalMatrix(
       new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
     ).normalize();
@@ -1007,10 +1048,9 @@ if ( sobralHasPbr > 0.5 ) {
       let hit = null;
 
       if (zoneDef?.rayOrigin) {
-        const [rx, ry, rz] = zoneDef.rayOrigin;
-        const origin = new THREE.Vector3(rx + (logo.offsetX || 0) * 0.001, ry - (logo.offsetY || 0) * 0.001, rz);
-        const dir = zoneDef.rayDir ? new THREE.Vector3(...zoneDef.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5);
-        hit = raycastSurface(origin, dir.length() > 0 ? dir : new THREE.Vector3(0, 0, -1), zoneDef.targetMesh || zoneDef.role);
+        const { origin, dir } = this.zoneRay(zoneDef, logo.offsetX, logo.offsetY);
+        hit = raycastSurface(origin, dir, zoneDef.targetMesh || zoneDef.role);
+        hit = keepLastHit(logo.id, hit);
       }
 
       if (!hit) {
@@ -1117,10 +1157,9 @@ if ( sobralHasPbr > 0.5 ) {
       let hit = null;
 
       if (zoneDef?.rayOrigin) {
-        const [rx, ry, rz] = zoneDef.rayOrigin;
-        const origin = new THREE.Vector3(rx + (textItem.offsetX || 0) * 0.001, ry - (textItem.offsetY || 0) * 0.001, rz);
-        const dir = zoneDef.rayDir ? new THREE.Vector3(...zoneDef.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5);
-        hit = raycastSurface(origin, dir.length() > 0 ? dir : new THREE.Vector3(0, 0, -1), zoneDef.targetMesh || zoneDef.role);
+        const { origin, dir } = this.zoneRay(zoneDef, textItem.offsetX, textItem.offsetY);
+        hit = raycastSurface(origin, dir, zoneDef.targetMesh || zoneDef.role);
+        hit = keepLastHit(textItem.id, hit);
       }
 
       if (!hit) {
@@ -1554,8 +1593,16 @@ if ( sobralHasPbr > 0.5 ) {
       -((e.clientY - rect.top) / rect.height) * 2 + 1
     );
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const validMeshes = (this.productMeshes || []).filter(m => !m.name?.startsWith('Worker_neutral'));
-    return this.raycaster.intersectObjects(validMeshes, false)[0] || null;
+    // Skin, hands and neutral garments (e.g. the hoodie sleeves under the
+    // Schreiner vest) are not printable but still cover what is behind them:
+    // over them the element stays put instead of landing on hidden fabric.
+    // The inside of a garment seen through an opening (armhole, open collar)
+    // is skipped: a print cannot sit there and its zone ray lands elsewhere.
+    const dir = this.raycaster.ray.direction;
+    const first = this.raycaster.intersectObjects(this.productMeshes || [], false).find(h => !h.face || h.face.normal.clone()
+      .applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(h.object.matrixWorld)).dot(dir) < 0);
+    if (!first || first.object.name?.startsWith('Worker_neutral')) return null;
+    return first;
   }
 
   // Zone and zone-relative offset (unclamped) for a surface hit on a multi-mesh model
@@ -1575,12 +1622,11 @@ if ( sobralHasPbr > 0.5 ) {
     // neighbouring zone centres are only a few cm apart, so nearest-centre matching would flip zones constantly.
     const current = zones[currentZone];
     if (current?.rayOrigin) {
-      const [rx, ry, rz] = current.rayOrigin;
-      const dir = current.rayDir ? new THREE.Vector3(...current.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5).normalize();
+      const { dir } = this.zoneFrame(current);
       const sameMesh = !current.targetMesh || current.targetMesh.toLowerCase() === (hitMeshName || '').toLowerCase();
-      const offsetX = Math.round((hitPoint.x - rx) * 1000);
-      const offsetY = Math.round((ry - hitPoint.y) * 1000);
-      if (sameMesh && normal.dot(dir.normalize()) < -0.25 && Math.abs(offsetX) <= 180 && Math.abs(offsetY) <= 180) {
+      const { offsetX, offsetY } = this.zoneOffsetsAt(current, hitPoint);
+      // within ~55 deg of the zone's ray: beyond that its ray grazes the surface
+      if (sameMesh && normal.dot(dir) < -0.55 && Math.abs(offsetX) <= 180 && Math.abs(offsetY) <= 180) {
         return { zone: currentZone, offsetX, offsetY };
       }
     }
@@ -1591,7 +1637,8 @@ if ( sobralHasPbr > 0.5 ) {
       else if (hitPoint.x < -0.02) targetZone = 'helmet_right';
       else targetZone = 'crown';
     } else if (hitMeshName === 'Worker_fabric_primary') {
-      if (Math.abs(hitPoint.x) > 0.17) targetZone = hitPoint.x > 0 ? 'sleeve_left' : 'sleeve_right';
+      // scan figures are smaller than the mannequin: also go by the surface direction
+      if (Math.abs(hitPoint.x) > 0.17 || Math.abs(normal.x) > Math.max(0.6, Math.abs(normal.z))) targetZone = (Math.abs(normal.x) > 0.6 ? normal.x > 0 : hitPoint.x > 0) ? 'sleeve_left' : 'sleeve_right';
       else if (normal.z < -0.4) targetZone = 'back_center';
       else targetZone = hitPoint.x > 0.04 ? 'chest_left' : (hitPoint.x < -0.04 ? 'chest_right' : 'chest_center');
     } else if (hitMeshName === 'Worker_trousers') {
@@ -1607,11 +1654,11 @@ if ( sobralHasPbr > 0.5 ) {
       const onHitMesh = Object.entries(zones).filter(([, zDef]) => zDef.targetMesh?.toLowerCase() === meshName);
       for (const [zKey, zDef] of (onHitMesh.length ? onHitMesh : Object.entries(zones))) {
         if (!zDef.rayOrigin) continue;
-        const [rx, ry, rz] = zDef.rayOrigin;
-        const dir = zDef.rayDir ? new THREE.Vector3(...zDef.rayDir) : new THREE.Vector3(-rx * 0.5, 0, -rz * 0.5).normalize();
+        const { dir } = this.zoneFrame(zDef);
         // Ray direction should be roughly opposite to surface normal
-        if (normal.dot(dir) > 0.25) continue;
-        const dist = Math.hypot(hitPoint.x - rx, hitPoint.y - ry);
+        if (normal.dot(dir) > -0.3) continue;
+        const o = this.zoneOffsetsAt(zDef, hitPoint);
+        const dist = Math.hypot(o.offsetX, o.offsetY);
         if (dist < minDistance) {
           minDistance = dist;
           bestZone = zKey;
@@ -1622,12 +1669,7 @@ if ( sobralHasPbr > 0.5 ) {
 
     const zoneDef = zones[targetZone];
     if (!zoneDef?.rayOrigin) return { zone: targetZone, offsetX: null, offsetY: null };
-    const [rx, ry] = zoneDef.rayOrigin;
-    return {
-      zone: targetZone,
-      offsetX: Math.round((hitPoint.x - rx) * 1000),
-      offsetY: Math.round((ry - hitPoint.y) * 1000)
-    };
+    return { zone: targetZone, ...this.zoneOffsetsAt(zoneDef, hitPoint) };
   }
 
   identifyGarmentPartAtUV(u, v) {
