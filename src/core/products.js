@@ -500,33 +500,32 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Strassenbau (Warnschutz)',
     sku: 'SOB-SCAN-STRASSENBAU',
     frontPreview: resolveAssetUrl('/previews/scan-strassenbau-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3.glb?v=24'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-v3-mobile.glb?v=24'),
-    preserveTextureRoles: ['boots'],
-    // Clean per-part shells with sewing-pattern panel UVs (PaintUV = SobralUV),
-    // real 3D hardware (cuffs, D-rings, cyan Q pullers, cargo/ruler pockets, belt loops),
-    // CAD KASK helmet + HI-VIZ decals, and 4K vector semantic/PBR maps.
-    fabricMask: {
-      format: 'zones',
-      url: resolveAssetUrl('/models/masks/strassenbau-v3-zones.png?v=24'),
-      detailUrl: resolveAssetUrl('/models/masks/strassenbau-v3-detail.png?v=24'),
-      shadeUrl: resolveAssetUrl('/models/masks/strassenbau-v3-shade.png?v=24'),
-      pbrUrl: resolveAssetUrl('/models/masks/strassenbau-v3-pbr.png?v=24'),
-      uvChannel: 1,
-      roles: ['fabric_primary', 'trousers'],
-      tapeColor: '#B8BCB8',
-      shadeScale: 1.05
-    },
-    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    // Approved region-repaired scan, with floating hand fragments removed.
+    // Use the same approved geometry on desktop/mobile; no new mobile reduction.
+    modelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb?v=1'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb?v=1'),
+    fabricMask: null, // The rebuilt v3 zone maps do not match this scan's UVs.
+    preserveTextureRoles: [],
+    materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
+    outfitNames: { torso: 'Innenoberteil' },
     articles: ['primary', 'helmet', 'trousers'],
     outfitBrands: {
       helmet: 'KASK · PRIMERO AIR HI VIZ',
       primary: 'Sioen · Jacke QRUX (High-Vis)',
+      torso: 'Separates Torso-Innenoberteil',
       trousers: 'Sioen · Hose BEAQON (High-Vis)',
       boots: 'Lowa / Elten · RENEGADE Work'
     },
-    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', trousers: '#E4F21C', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', torso: '#1B1A19', trousers: '#E4F21C', boots: '#1D1D1B' },
     palettes: {
+      torso: [
+        { name: 'Schwarz', hex: '#1B1A19' },
+        { name: 'Weiss', hex: '#F5F6F7' },
+        { name: 'Marineblau', hex: '#243249' },
+        { name: 'Grau', hex: '#6E747C' },
+        { name: 'Leuchtgelb', hex: '#E4F21C' },
+        { name: 'Rot', hex: '#B82934' }
+      ],
       helmet: [
         { name: 'Orange Fluo', hex: '#FF6B00' },
         { name: 'Yellow Fluo', hex: '#E4F21C' },
@@ -549,14 +548,7 @@ DEFAULT_PRODUCTS.push(
         { name: 'Schwarz', hex: '#1D1D1B' }
       ]
     },
-    zones: (() => {
-      const z = scanZones({ helmet: true });
-      z.chest_left.rayOrigin = [0.068, 0.220, 0.5];
-      z.chest_left.defaultScale = 0.55;
-      z.back_center.rayOrigin = [0.0, 0.205, -0.5];
-      z.back_center.defaultScale = 0.64;
-      return z;
-    })()
+    zones: scanZones({ helmet: true })
   }),
   scanFigure(workerTemplate, {
     id: 'sobral_scan_sanitaer',
@@ -810,24 +802,10 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
   modelUrl: resolveAssetUrl('/models/sobral-scan-qrux-clean-hands.glb?v=1'),
   mobileModelUrl: resolveAssetUrl('/models/sobral-scan-qrux-mobile-clean-hands.glb?v=1'),
   frontPreview: resolveAssetUrl('/previews/scan-qrux-front.png'),
-  // Keep the scan's own decal zones, not the v3 Strassenbau offsets.
-  zones: scanZones({ helmet: true }),
-  outfitBrands: {
-    ...strassenbauTemplate.outfitBrands,
-    primary: 'SYNQ · Qrux Warnschutz-Winterjacke',
-    torso: 'Separates Torso-Innenoberteil'
-  },
-  colors: { ...strassenbauTemplate.colors, primary: '#E4F21C', torso: '#1B1A19' },
+  outfitBrands: { ...strassenbauTemplate.outfitBrands, primary: 'SYNQ · Qrux Warnschutz-Winterjacke' },
+  colors: { ...strassenbauTemplate.colors, primary: '#E4F21C' },
   palettes: {
     ...strassenbauTemplate.palettes,
-    torso: [
-      { name: 'Schwarz', hex: '#1B1A19' },
-      { name: 'Weiss', hex: '#F5F6F7' },
-      { name: 'Marineblau', hex: '#243249' },
-      { name: 'Grau', hex: '#6E747C' },
-      { name: 'Leuchtgelb', hex: '#E4F21C' },
-      { name: 'Rot', hex: '#B82934' }
-    ],
     primary: [
       { name: 'Leuchtgelb / Marineblau', hex: '#E4F21C' },
       { name: 'Leuchtgelb / Schwarz', hex: '#EDF801' },
