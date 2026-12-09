@@ -2,6 +2,8 @@
 node_modules/
 dist/
 dist-ssr/
+.vite/
+.cache/
 
 # System / OS
 .DS_Store
@@ -19,8 +21,9 @@ pnpm-debug.log*
 
 # Environment
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.*.example
 
 # IDE
 .vscode/
@@ -28,3 +31,51 @@ pnpm-debug.log*
 .claude/
 *.sublime-project
 *.sublime-workspace
+
+# Python / headless Blender tools
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local model-optimization experiments and verification tooling
+/model-sources/worker/normal-bake-experiment/
+/model-sources/optimization-runs/
+/blender_scripts/
+/scripts/fix_strassenbau_regions.py
+/tests/capture-model.mjs
+/tests/qrux-colorways.mjs
+/tests/strassenbau-regions.mjs
+
+# Local agent session/task state (shared skills remain tracked)
+/.pi/
+
+# Generated test reports and coverage
+/coverage/
+/.nyc_output/
+/playwright-report/
+/test-results/
+
+# Temporary files and editor / Blender backups
+/tmp/
+/temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.blend[0-9]*
+
+# Garment pipeline: QA renders, heavy Blender scenes & rebuildable numpy/bake caches
+qa-shots/
+qa-*.png
+assets-src/strassenbau-v2/
+assets-src/*-v3/refs/
+assets-src/*-v3/_scratch/
+assets-src/*-v3/atlas_3d.npz
+assets-src/*-v3/_base_*.png
+assets-src/*-v3/*-scan-*.png
+assets-src/*-v3/*.glb
+*.blend
+*.npy
