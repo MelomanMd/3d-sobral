@@ -556,8 +556,8 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Sanitär & Heizung',
     sku: 'SOB-SCAN-SANITAER',
     frontPreview: resolveAssetUrl('/previews/scan-sanitaer-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3.glb?v=8'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3-mobile.glb?v=8'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3.glb?v=10'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3-mobile.glb?v=10'),
     preserveTextureRoles: ['boots'],
     // Garment pipeline v3 (scripts/garments/v3/looks/sanitaer): clean shells with
     // PaintUV (SobralUV), Blåkläder 4890 side panels / zips / reflective piping and
@@ -566,10 +566,10 @@ DEFAULT_PRODUCTS.push(
     // Carhartt patch stays as fixed detail).
     fabricMask: {
       format: 'zones',
-      url: resolveAssetUrl('/models/masks/sanitaer-v3-zones.png?v=8'),
-      detailUrl: resolveAssetUrl('/models/masks/sanitaer-v3-detail.png?v=8'),
-      shadeUrl: resolveAssetUrl('/models/masks/sanitaer-v3-shade.png?v=8'),
-      pbrUrl: resolveAssetUrl('/models/masks/sanitaer-v3-pbr.png?v=8'),
+      url: resolveAssetUrl('/models/masks/sanitaer-v3-zones.png?v=10'),
+      detailUrl: resolveAssetUrl('/models/masks/sanitaer-v3-detail.png?v=10'),
+      shadeUrl: resolveAssetUrl('/models/masks/sanitaer-v3-shade.png?v=10'),
+      pbrUrl: resolveAssetUrl('/models/masks/sanitaer-v3-pbr.png?v=10'),
       uvChannel: 1,
       roles: ['fabric_primary', 'trousers', 'helmet'],
       tapeColor: '#B9BCC0',

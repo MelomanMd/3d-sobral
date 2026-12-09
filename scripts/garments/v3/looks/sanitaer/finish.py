@@ -106,7 +106,7 @@ def cap_layers(pri, tape, sec, fix, det, shade, rough, metal):
             lc = sorted(lx)[len(lx) // 2]
             half = max(x1p - lc, lc - x0p)
             x0p, x1p = lc - half, lc + half
-        patch = (x0p - 3, ys[int(n * 0.01)] - 3, x1p + 4, ys[int(n * 0.99)] + 4)
+        patch = (x0p + 1, ys[int(n * 0.01)] + 1, x1p, ys[int(n * 0.99)])
         print('cap patch (crown px)', patch, 'median lum', round(med, 1))
     for r in CAP_RECTS:
         box = rect_px(r, pad=8)
@@ -138,6 +138,20 @@ def cap_layers(pri, tape, sec, fix, det, shade, rough, metal):
             ImageDraw.Draw(m).rounded_rectangle([0, 0, m.width - 1, m.height - 1], radius=10, fill=255)
             m = m.resize((x1 - x0, y1 - y0), Image.LANCZOS)
             mpx = m.load()
+            # the scan's label is a lit dark grey and the box takes a rim of
+            # grey cap fabric: on a black cap both showed as a light frame.
+            # The box is kept inside the label; everything but the white logo
+            # is darkened to the real black Carhartt label (keeping its folds).
+            lab = []
+            for yy in range(y1 - y0):
+                for xx in range(x1 - x0):
+                    r_, g_, b_, _ = sp[xx + x0 + ox, yy + y0 + oy]
+                    l_ = 0.3 * r_ + 0.59 * g_ + 0.11 * b_
+                    if l_ < 0.80 * med:
+                        lab.append(l_)
+            lab.sort()
+            lab_med = lab[len(lab) // 2] if lab else 0.5 * med
+            k_lab = 30.0 / max(lab_med, 1.0)
             for yy in range(y1 - y0):
                 for xx in range(x1 - x0):
                     a = mpx[xx, yy]
@@ -145,15 +159,21 @@ def cap_layers(pri, tape, sec, fix, det, shade, rough, metal):
                         continue
                     X, Y = xx + x0 + ox, yy + y0 + oy
                     r_, g_, b_, _ = sp[X, Y]
-                    dp[X, Y] = (r_, g_, b_, 255)
+                    l_ = 0.3 * r_ + 0.59 * g_ + 0.11 * b_
+                    if l_ > 1.30 * med:
+                        dp[X, Y] = (r_, g_, b_, 255)  # white Carhartt logo
+                    else:
+                        dp[X, Y] = tuple(min(255, int(c * k_lab)) for c in (r_, g_, b_)) + (255,)
                     fp[X, Y] = max(fp[X, Y], a)
                     shp[X, Y] = 243
         for c_, src in ((pri, P), (sec, S), (tape, T_), (fix, F), (shade, SH), (rough, RO), (metal, ME), (det, D)):
             c_.paste(src, box[:2])
-    # unpainted texel for the cap's inner faces (keeps the scan photo)
+    # texel for the cap's inner faces
     kx, ky = int(CAP_KEEP_UV[0] * TEX), int((1.0 - CAP_KEEP_UV[1]) * TEX)
-    for c_ in (pri, sec, tape, fix):
-        ImageDraw.Draw(c_).rectangle([kx - 6, ky - 6, kx + 6, ky + 6], fill=0)
+    # (inner faces and brim edges): cap colour, a little darker, not the
+    # grey scan photo, which showed as grey bits on the brim of a black cap
+    for c_, val in ((pri, 255), (sec, 0), (tape, 0), (fix, 0), (shade, 200), (rough, 226), (metal, 0)):
+        ImageDraw.Draw(c_).rectangle([kx - 6, ky - 6, kx + 6, ky + 6], fill=val)
 
 
 def hood_badge(shade, hb):

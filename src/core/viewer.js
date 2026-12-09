@@ -842,10 +842,31 @@ if ( sobralHasPbr > 0.5 ) {
     if (!surface) return new DecalGeometry(mesh, point, orientation, size);
     const parts = this.productMeshes
       .filter(candidate => (candidate.userData?.sobralDecalSurface || candidate.parent?.userData?.sobralDecalSurface) === surface)
-      .map(candidate => new DecalGeometry(candidate, point, orientation, size));
-    const merged = mergeGeometries(parts, false);
-    parts.forEach(part => part.dispose());
-    return merged;
+      .map(candidate => ({ candidate, geo: new DecalGeometry(candidate, point, orientation, size) }));
+    // A small or moved print often misses one of the primitives: its empty
+    // decal geometry has a different attribute set and mergeGeometries()
+    // returns null, which made the element disappear. Merge only the parts
+    // that received triangles, on their common attributes.
+    const filled = parts.filter(p => p.geo.attributes.position?.count > 0);
+    const own = parts.find(p => p.candidate === mesh)?.geo;
+    if (filled.length <= 1) {
+      const keep = filled[0]?.geo || own || parts[0]?.geo;
+      parts.forEach(p => { if (p.geo !== keep) p.geo.dispose(); });
+      return keep || new DecalGeometry(mesh, point, orientation, size);
+    }
+    const common = Object.keys(filled[0].geo.attributes)
+      .filter(name => filled.every(p => p.geo.attributes[name]));
+    for (const { geo } of filled) {
+      for (const name of Object.keys(geo.attributes)) if (!common.includes(name)) geo.deleteAttribute(name);
+    }
+    const merged = mergeGeometries(filled.map(p => p.geo), false);
+    if (merged) {
+      parts.forEach(p => p.geo.dispose());
+      return merged;
+    }
+    const fallback = own && own.attributes.position?.count > 0 ? own : filled[0].geo;
+    parts.forEach(p => { if (p.geo !== fallback) p.geo.dispose(); });
+    return fallback;
   }
 
   async updateDecals(stateOverride = null) {
@@ -1328,13 +1349,9 @@ if ( sobralHasPbr > 0.5 ) {
             }
             return;
           }
-          const dx = Math.round((e.movementX || 0) * 1.5);
-          const dy = Math.round((e.movementY || 0) * 1.5);
-          this.draggedItem.offsetX = Math.max(-180, Math.min(180, (this.draggedItem.offsetX || 0) + dx));
-          this.draggedItem.offsetY = Math.max(-180, Math.min(180, (this.draggedItem.offsetY || 0) + dy));
-          if (this.onItemDrag) {
-            this.onItemDrag(this.draggedType, this.draggedItem.id, this.draggedItem.offsetX, this.draggedItem.offsetY);
-          }
+          // Pointer off the garment: keep the element at its last position on
+          // the surface. Moving it blindly by the pointer delta pushed it past
+          // the body edge, where its ray misses and the element vanished.
           return;
         }
 
@@ -1543,7 +1560,9 @@ if ( sobralHasPbr > 0.5 ) {
 
   // Zone and zone-relative offset (unclamped) for a surface hit on a multi-mesh model
   computeDropTarget(hit, currentZone) {
-    const hitMeshName = hit.object.name;
+    // primitives of one printable garment surface (e.g. Schreiner vest panels)
+    // count as their parent node (Worker_fabric_primary)
+    const hitMeshName = hit.object.parent?.userData?.sobralDecalSurface ? hit.object.parent.name : hit.object.name;
     const hitPoint = hit.point;
     const normal = hit.face.normal.clone().applyNormalMatrix(
       new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)
