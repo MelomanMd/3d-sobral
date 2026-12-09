@@ -1,0 +1,119 @@
+{
+ "products": [
+  {
+   "name": "Blåkläder Leichte Funktionsjacke 4890 (8699 Marineblau/Schwarz)",
+   "url": "https://sobral.ch/de/115-0348-9000-0.html"
+  },
+  {
+   "name": "Blåkläder Handwerker Arbeitshose 1751 (8600 Marineblau)",
+   "url": "https://sobral.ch/de/115-0317-5100-0.html"
+  },
+  {
+   "name": "Blåkläder Kapuzensweatshirt 3396 (9000 Grau Melange)",
+   "url": "https://sobral.ch/de/115-0333-9600-0.html"
+  },
+  {
+   "name": "Carhartt Twill Mesh-Back Logo Patch Cap (APH Asphalt), SKU 325.0048.9238_0",
+   "url": ""
+  },
+  {
+   "name": "Elten ANTONIO ESD S3S (760911)",
+   "url": ""
+  }
+ ],
+ "palettes": [
+  {
+   "name": "Dunkel Marineblau / Schwarz",
+   "primary": "#1A2232",
+   "secondary": "#1D1D1B",
+   "trousers": "#1A2232",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/27/27fd6b88699913f3cab266ca4b5551254d7f2e1ef7360ac57b4066e39403af78-0d251bb941545487ce87e74f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/2f/2f42f10e2b23ed7a244567550bf273cfd1f50650d9a4229d538e280454498053-635a422845b409c411b5a74a.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/b4/b4204f3837c57774ff66f798e82d13a1fa8c908b0b4aa05c934d0b2889dfe271-8989068e7acc7e8c539703b9.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/8c/8c929ff2822da0875f4db4c9deca1b8cf86ee22815df6065913bbeeff19f8655-2aa4cb11f7d80cb8297f1410.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/d9/d9f397aa56156eef33c6838411035f89b861e81faf2ac817e5022d4c843dff65-4e4653cbe769e9c662c3dd82.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/81/8192288879df886f771f4b137938ef581d4785658fabab26c765f04ae839353a-c7d5cd7f48e1a2f093c7f400.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/34/3445af54ef2e3f113cf482e072fa59e09f0559caef64d829384e1d9602447b07-5eaf52716ac5876f727660bf.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/63/6399d1324afb8c571148da1539ebf4336cc934b6680228c48984d92c77f3b0f9-54928cbb00f856406c540939.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/3a/3a565f5f8b5fad8c4081a2b04fc94e14e69671d42f98a2d7be0b442bcfd0d52e-effbd1edf54deee33ce2a67f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/60/60e0ab937ecf66d65e1506d9087e753baf6d2ce67723f1d46e476406d8979ce4-d3e9708d64750e21ab50c8bd.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/7f/7f43579f02097cb48d1c2c9048bfd0e0572b26cb6437a10bbb4c7ca34cfc38a4-ba7c581741fea47aeac3fdce.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/f2/f218d9981fa943320d817008a744f03faa3c389e3f550502beacf8c26572be2d-a9e773084ac2dff5d266f469.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/9a/9a9f6da637f9682907eb7e1f16130cac4f3c0f3658be33f5274b119c2ea3e28c-26cc0772adb7a98b4e030b93.webp"
+   ]
+  },
+  {
+   "name": "Dunkel Marineblau / High-Vis Gelb",
+   "primary": "#243B55",
+   "secondary": "#E6EF1F",
+   "trousers": "#2E3035",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/bc/bcb7b6989ed2388716e197520357f6661122c2e7abc9df59ec81b9116c1c0a3a-db41df056470234bd4d1f5f1.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/51/519e399695edbdd96a5744d8d90debedb511f8b2b83cf83fa23e9cb8f8ab78d6-b1aef7d0e640e41b8d83c748.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ed/edbc1367b11db0bc577cc6fb9dc796aacd3f2df3e4e0d46667b68f4d483775da-17c92aade89c98d3feff8d13.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/b4/b4df5a63e20031fcbecb0893d1aca202221cff0638ac3c828fcb861690d57216-88b3fd66973b713b84158d53.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/da/dac754a1a2a16918bc22326a255dc45f23cabf00528ae9f8c7f2eb0c1fce921e-59153525138f3c1ab1bcf92a.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/dc/dc5400b4b5db5ffc2fad5da0bf643570f04d90d21a1823bec47bfed85f841d2a-4ddc5cec9518d8f8d5b82d2e.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/71/7169144f992620b32f188c0587523704c772dccaf1e766ed16f6c0a8674f7290-414928ebacefaf4dbbf5e311.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/02/027851107bc0d86dcec6b3e695aa3aeed187dd5698a2fcbd8cdb29cf7d3d19a1-9fb2a59b58ae03642cff41e1.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/c2/c2bc3eac174d93404b7dd1bb3b6dcfece64fdecf26d3627ea27f21b294213b77-74b4c53043de5eb6bf1305f0.webp"
+   ]
+  },
+  {
+   "name": "Schwarz / Gelb (9933)",
+   "primary": "#1C1C1E",
+   "secondary": "#F5CE32",
+   "trousers": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/e8/e873687d2edaa05c9b9bae64f365bec3b1b2c0f1194d038ebec04e4a45af5035-d6177663eb0b015f84694fd3.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/9c/9cb8ce010411ab24cbbd6d55bf43e64cd396a80d5a5232f2d80c2bdc5cce7991-cf6c9d1f9102151de8a2fe38.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/4f/4ff0da8666a9c251d3835f02a24fcb16832177529d5e1562c7a536b470fd4fcd-ee59c6ab0c0a49d35dcc569f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/49/49e831e281d3c4527f3afad3cbb09c775dc65ae490bb4cfe3164629eb3897054-9462504dae0809cbf4a70b35.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a7/a75cf68aaa2daa10d609e640b756e273710b6104f7c60a5872f695b0d5507203-3fa3334504de0a266c7b2615.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/98/98fd1ef2a3aa8cd37016441a7758536afb0d3ba902205922012344c4ce2eb044-94be718d44fee5164b54c27a.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/12/12d7af280c441bec6b7d491b864a27ec02bcf6c04df1cf5340611fc780a12324-7032682caf39b8cff6d206ef.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/e8/e8830e6367301f3293393bb4ce1e5a7b703e8f6f777d895e2c3a290b750acb94-0474d7aff2760006c63c0c5f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/fe/fe1af124e2630e634b366763b8d7f086b91690dd506e0962755c458e7eefa229-58cd1d26432fe56a36388496.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/39/397239d50211b981b10aa4e642f8254eb4bad967f06cf81fdda96c7e5ab17410-80045a6e8447b45b6a399704.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/16/16191ea4fd2474b227d5689f71601ae761f3166447569fe99cb28df8310b88e4-b7a98d6d75f9ad480f84d046.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/57/5764accce28263ccc2c5a197ff610f1b5f7d4fadc0a537f0083f3c3d4e39cc40-1b094405a91310785a3aa58b.webp"
+   ]
+  },
+  {
+   "name": "Grau / Schwarz (9699)",
+   "primary": "#747785",
+   "secondary": "#1D1D1B",
+   "trousers": "#5A6069",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/b4/b4a8cf06951f86d61b073f0d76434efe1a72376098b6d81484f5d34637d8f9aa-c34d5d5a57c6cb933e7f5006.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/c8/c83a0a27a4753cf67582422f962a10d4d5012a3eddfc67101342a155b4ec6b8a-95d7f056a8031a103154575e.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/e3/e3843bbb6b42fe64414e67e8d716dc56bd46767fc2bdff0934548a8cc78ba0cd-0379d9a63dda3d0f5f62d8cc.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/be/bedd20a6f03d0b31f02ac7fbb9afa33cdc6cb957fe8c1ed8b4ab1a5663ad84ac-8a05454318d310eadc72ffd7.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/c6/c607d65e2e5d93c61ae96145b643f5bed914949464a1936c004283cdf347b874-8d3d0425945da34d6e0acd06.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/32/32cd1162591d78e1a7105789c98cd9c5086bd49bd7138d73883e48c01ace43aa-99a0947e41db300e2efca577.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/6f/6fea506b303903f6740eddeb94ebf17c33a7d4436715f579d01c5f3f2ff21fad-1f9ab19a13c306573491d60d.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/db/db84ebf766b99a333e3ebd8d187811e0e8f34419a4e5f7d7e830b736a129ecf3-74e8c6ebfeb4d95166562512.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/21/211593f33d897d902c5c8502b2ebd850d0bbc97e59f33e1605d05ab80e808f9d-8fde6eb9cab10fe56d2cef53.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ff/ffbb00747d5901fe3b4366b3423dc1e6616a4c3db8f8fa29b6b97baecde72821-7777698a9130dedafe10322b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/97/97a1bf736e56744c796095d6c42c0cc9d8b9ea5f656a3a905ca842a08ba5529a-5d0a394785dce9814817b8e4.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/0b/0bd3ca47bb419d5ddcf65e51e9969adaaa5bc393a96b5485b4a287b435aa25ed-ee07c7c3830be6219e41bf1c.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/77/7724e86dfe1f053d32f4374b2e4be14d35408669a60443d4ebd5455dd026844f-7ea8c0f6b7cc26048f4339f4.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/fd/fdb5edc1b71ec4e15bd224f18fbd6c00a462b38d38ec5f8a81a47b740f3d0719-1229c0173444f87ad3c4968c.webp"
+   ]
+  },
+  {
+   "name": "Weiss / Dunkelgrau (1098)",
+   "primary": "#DDDCE1",
+   "secondary": "#4A4D55",
+   "trousers": "#5A6069",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/31/3127c401c39567cb98d64aae5e2680378431db84cc522da2c7521d2facf54fc5-583070dd1050130d3bd214d3.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/be/bed14ca8d778da997c366dabecffeb8707302252bf2c84b1c6dfd4b9ec0d6ca9-91f20d31b0b9f43bce797c4f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/39/394e9a25d03cb2858a9403f03ce054188bbaef48d05dbf1ee32c0f241e59234e-e05e384e61a60e45d7d1070c.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a6/a64741ca2379ed5fc6f05e22f1e91b261d36ad5622a326c3f29f2ed074d7094c-0bdf45bd3eef63ed1fe7e648.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/ca/caf859b98ac9ec1739e7520b26df77e8fdb625203a193ba1a9b27c073de43561-cf605516d9fa7e6f057eab06.webp"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "_note": "Sanitaer scan (Blaklader 4890 jacket worn open over a grey 3396 hoodie, 1751 trousers, Carhartt cap, Elten boots). Measured on public/models/sobral-scan-sanitaer.glb (metres, z up, front -y).",
+  "_jacket_hem": "hem is clean and dips from z 0.000 (front) to -0.056 (centre back): no flat cut (-0.30 is below every face)",
+  "jacket_hem_z": -0.3,
+  "_sleeve_hem": "sleeve ends ragged between z -0.035 and -0.053 (hidden by the scan's stand-in cuff tubes): cut flat at -0.034, knit cuffs below",
+  "sleeve_hem_z": -0.034,
+  "sleeve_min_abs_x": 0.2,
+  "_trouser_cuff": "trousers end at z -0.829, boot collars reach up to -0.79 inside them",
+  "trouser_cuff_z": -0.825,
+  "smooth_regions": [],
+  "_neutral": "Worker_neutral = head + grey hoodie (hood at the neck, front strip in the open jacket down to the hem) + stray scan bits on the legs below z -0.12",
+  "neutral_hide_below_z": -0.12,
+  "helmet": null,
+  "_nape": "the shared yellow-spill pass desaturated 120k warm skin/hair texels on this head (no hi-vis spill here): off",
+  "nape_spill_above_z": 5.0,
+  "boot_spike_abs_x": 0.214
+}

@@ -1,0 +1,50 @@
+{
+  "_note": "Gaertner scan (HH Oxford winter softshell worn open over a black T-shirt, Oxford 4X trousers, wool beanie). Measured on sobral-scan-gaertner.glb (metres, z up, front -y).",
+  "_hems": "torso hem lowest -0.024..-0.026 all round; sleeve cuffs p1 -0.035/-0.039; trouser hems -0.832 (front) .. -0.846 (back), boot tops -0.823",
+  "jacket_hem_z": -0.021,
+  "sleeve_hem_z": -0.034,
+  "sleeve_min_abs_x": 0.2,
+  "trouser_cuff_z": -0.838,
+  "smooth_regions": [
+    {
+      "centre": [
+        -0.177,
+        -0.065,
+        0.444
+      ],
+      "radius": 0.03
+    },
+    {
+      "centre": [
+        0.158,
+        -0.065,
+        0.505
+      ],
+      "radius": 0.03
+    }
+  ],
+  "torso_lining_h": [
+    -0.03,
+    0.62
+  ],
+  "collar_lining_z": 0.5,
+  "placket_half_x": 0.095,
+  "hood_lining_h": [
+    0.58,
+    0.76
+  ],
+  "hood_lining_z": 0.6,
+  "sleeve_lining_h": [
+    -0.05,
+    0.52
+  ],
+  "waist_lining_z": -0.035,
+  "_cleanup": "no scan clean-up passes: the boots are 0.242 wide (no spikes), Worker_neutral is the T-shirt strip + hands + head (nothing hidden to drop), and the nape pass would grey the skin",
+  "boot_spike_abs_x": 1.0,
+  "neutral_hide_below_z": -5.0,
+  "nape_spill_above_z": 5.0,
+  "label_sleeve_top": 0.5,
+  "label_hood_z": 0.6,
+  "helmet": null,
+  "_smooth": "scan lumps that shade as dark facets / a round blob at the front armholes (qa_pick: right -0.18,-0.065,0.445; left chest below the collar 0.158,-0.065,0.505)"
+}

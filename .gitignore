@@ -65,3 +65,16 @@ venv/
 *.swo
 *~
 *.blend[0-9]*
+
+# Garment pipeline: QA renders, heavy Blender scenes & rebuildable numpy/bake caches
+qa-shots/
+qa-*.png
+assets-src/strassenbau-v2/
+assets-src/*-v3/refs/
+assets-src/*-v3/_scratch/
+assets-src/*-v3/atlas_3d.npz
+assets-src/*-v3/_base_*.png
+assets-src/*-v3/*-scan-*.png
+assets-src/*-v3/*.glb
+*.blend
+*.npy

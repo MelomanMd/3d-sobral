@@ -1,0 +1,74 @@
+{
+ "products": [
+  {
+   "name": "Jacke QRUX (708WA2L2N)",
+   "url": "https://sobral.ch/de/160-0019-9554-0.html"
+  },
+  {
+   "name": "Hose BEAQON (112WA2OAA)",
+   "url": "https://sobral.ch/de/160-0024-0256-0.html"
+  }
+ ],
+ "palettes": [
+  {
+   "name": "Leuchtgelb / Marineblau",
+   "primary": "#E4F21C",
+   "secondary": "#1E2740",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/19/19705ea895ec667bb7eb160dbb034827af8d61d14d1afa19cbcff30b6290e4d4-c8e223eed7b73af93a14a8da.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/af/af7d9c2d8e56a4087c4b14e01f761a716671283c07bfe05b34558285d544f58e-d51d21f2b05e2526976034f1.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a6/a6a2c5b5222dd3af366192b730a1433c5a6cfd3418a593ace247e78d248ef6bf-10d23a8e412784264c5fdc0f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/94/94ba3f46cb632c45ef6819ed5336aa714a52ee96456bf3eac90980222d097f0c-25c85ec907e8c4257dfa4d0e.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/b2/b21d27f6c1be0d613d71dfe6a3baadf1b5c10dee8496c9cce81d51a79822472d-ce367ec86e0c6fe4b16866bc.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/5c/5c743eaa07213eb1ed1fc7ff25261a8a34aedbce273144712f95b2384983812f-434e5851daf67c5482aa4afc.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/4b/4bfba6d0d80531ba83741fc981d9bfc7dc9f91933272d8f76354cfc287fdc0e1-9dbe60444f0e50d9f7190f71.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/66/66bb0a82077177e6823276255b46c980880d52b16f3b38ebb1bda3ae3cff3f56-7af76f8472c2c29dc3732981.webp"
+   ]
+  },
+  {
+   "name": "Leuchtgelb / Schwarz",
+   "primary": "#EDF801",
+   "secondary": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/87/87b5b142858826182cd4515395837fa8f3cfedd708f6921a9bdaf965df494eaf-ac2535675077a30d119b518f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/d2/d2592c730c9fb7febe29b3f4945011059442c62903af655e3a9891957d4c2bb9-767a5d193f97421e1e8bc352.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/6a/6ab338711f1d5fd9c8bc3520f9faae21490e6b07eec05806de11da350f3b8c66-95356e95aa69f41ed04b7ba5.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/2c/2c168e683f0a131cd1f86577bb3fcc9a78157fbe4bb7cd1a1adfdd30bec684da-0aa3baecc6220cb1f5bb220b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/e3/e3afdc26996bcc31f858abe336773b8869beb34abb7f2032766e116bd204e09b-fde3b97d19b9f39bae293ab1.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/48/48ff9bc92f25d829c1fd871e04957768c4465a176c97a6f593f0df0f49037399-d617ab595ac62674067cce6f.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/c4/c4fa88cb3009b48733c10acf7a20e834d98f239250f474e007a250d6a4f27d66-b67d53b9c6bade3e1f8475f7.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a0/a091d6d1c454d1bc4ed808d9ab22be742470e9cfc6e6e07ba9d56741ae216e00-f88e2c8b2c66d93abf32a53f.webp"
+   ]
+  },
+  {
+   "name": "Leuchtorange / Marineblau",
+   "primary": "#FE5500",
+   "secondary": "#1E2740",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/71/71898133d799a80ef11e588d5e89d05743ab26395815554ac0e2ed97979aaea5-904448d4f5636ff5ec544996.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/b0/b0561ed7f7e394acd16b72eba3077f31b0a7334b4173bb91a240863bcb18300d-e7fc45028286239d89a3433d.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/c7/c7eff03a38a772fc53ab6f0c10915e96f1f2c30fbc8609473fc1ded455f915cd-06226581561328557bc8daff.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/76/764068f4519d85297a7f027daf6f411b1a9e484e97ed5a014a67d048b1e97180-651b75b9842a63274e33d7aa.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/36/3650c5791bd770ecab1a20fa8720f67298ea814d6f86eabd4efe82300d5c7c5e-c3156cf88ce862e240d91bee.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/96/9636fe3a907e2d264fa432911af9465a55d6a3a2f97f49ba3ddd4339d5f2d858-f279e5eb17d92e2a1c74a73b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/39/390e67d01cebb15371fb339cfd267b9881e5c11637b624aaf5781163f7cb448f-70f3680994dcd1e0087cdabd.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/02/0224e448abeb8d2e5aac58acc4468d88ab8ab8a93aff089bb8b85ff6fa40b89f-95aca8f3bfa49bfa9f0fb7a8.webp"
+   ]
+  },
+  {
+   "name": "Leuchtrot / Schwarz",
+   "primary": "#FD062B",
+   "secondary": "#1D1D1B",
+   "photos": [
+    "https://cdn.sobral.ch/catalog/product/erp/d1/d18a47638b9c2fb92f8b1f8ea1d8d4341847351ada5b365ab31335fd5c20768a-cfd148ac781c48d35fd61f4b.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/df/df31acf5fd6f20b8ce1fa03c145ccb16bbf85d5ea35056ce0b8e8158513156e8-4c7adfac1524927d1b631d15.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/21/218f9ab7ada380f0706bbb7d9dd9d197afb9a4cbb986f394106c1677525b8fde-795fca29fbf77bf729de1b29.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/a7/a734e27f2bb9d81a1abbee2fa90dc1dc57b155927da2f6930aa0a8d7fdce5c42-4ba0fe563dd21f78833a329d.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/39/39371b17b7843b9519d1d798feb98573f1351c0ba725090d39e5b4923eead661-c8e11c87ea0f564cc7389dad.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/af/af7bcb6d274511344e7f5ac556e8b1d96d2827a3829cdc4cf908c15fdde93720-6cb9abdb8c2e4b012219ec94.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/73/73758b215d56c232927f713b4490c843d277dcf76154f0bd58a56c70da9cb83a-811b54070645891a60b80caa.webp",
+    "https://cdn.sobral.ch/catalog/product/erp/06/06efda0f3ceb0422631746dbdd82f3994f664148340c6a3ed3a0ea4cdffb848b-d65d0029d00111cab74e4bcb.webp"
+   ]
+  }
+ ]
+}

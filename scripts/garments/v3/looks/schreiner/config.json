@@ -1,0 +1,59 @@
+{
+  "_note": "Schreiner scan: FHB JUSTUS softshell vest (Worker_fabric_primary) over FHB BENNET hoodie (Worker_neutral_upper, kept as scanned), FHB MAXI Zunft trousers, scan Flexfit cap (no KASK). Metres in scan space, z up, front -y. Measured on public/models/sobral-scan-schreiner.glb.",
+  "jacket_target_tris": 160000,
+  "_vest_hem": "vest hem cut line: [|phi| deg, z], 0 = front; 6-8 mm above the lowest scan vest point at every angle (the scan trousers end where the vest starts)",
+  "vest_hem_profile": [
+    [
+      0,
+      0.01
+    ],
+    [
+      30,
+      0.013
+    ],
+    [
+      55,
+      0.021
+    ],
+    [
+      75,
+      0.021
+    ],
+    [
+      95,
+      0.012
+    ],
+    [
+      120,
+      -0.006
+    ],
+    [
+      150,
+      -0.024
+    ],
+    [
+      180,
+      -0.024
+    ]
+  ],
+  "trouser_cuff_front_z": -0.862,
+  "trouser_cuff_back_z": -0.884,
+  "armpit_region": {
+    "z_max": 0.34,
+    "abs_phi": [
+      70,
+      130
+    ]
+  },
+  "armhole_abs_x": 0.14,
+  "armhole_z": [
+    0.18,
+    0.64
+  ],
+  "covered_dist": 0.045,
+  "waist_lining_z": -0.02,
+  "smooth_regions": [],
+  "boot_spike_abs_x": 1.0,
+  "neutral_hide_below_z": -9.0,
+  "helmet": null
+}
