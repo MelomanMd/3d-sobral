@@ -56,6 +56,7 @@ export const SOBRAL_PRESET_LOGOS = DEFAULT_LOGOS.map((logo, idx) => ({
 const ICON_TEXT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>';
 const ICON_EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICON_EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+const ICON_COPY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const ICON_TRASH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
 
 const escapeHtml = (value) => String(value ?? '')
@@ -70,11 +71,13 @@ const escapeHtml = (value) => String(value ?? '')
  * element's settings are shown below the list.
  */
 export class ElementsPanel {
-  constructor(containerElement, state, onUpdate, onSelect) {
+  constructor(containerElement, state, onUpdate, onSelect, { findPlacement } = {}) {
     this.container = containerElement;
     this.state = state;
     this.onUpdate = onUpdate;
     this.onSelect = onSelect;
+    // (type, item) => { zone, offsetX, offsetY } | null: a free spot on the model (viewer)
+    this.findPlacement = findPlacement;
     // null | 'add' | 'replace'
     this.logoPickerMode = null;
 
@@ -216,6 +219,9 @@ export class ElementsPanel {
         </span>
         <button type="button" class="btn-figma-icon el-btn-visibility" data-id="${item.id}" title="${visible ? 'Ausblenden' : 'Einblenden'}" aria-label="${visible ? 'Ausblenden' : 'Einblenden'}">
           ${visible ? ICON_EYE : ICON_EYE_OFF}
+        </button>
+        <button type="button" class="btn-figma-icon el-btn-duplicate" data-id="${item.id}" title="Duplizieren" aria-label="Duplizieren">
+          ${ICON_COPY}
         </button>
         <button type="button" class="btn-figma-icon el-btn-delete" data-id="${item.id}" title="Löschen" aria-label="Löschen">
           ${ICON_TRASH}
@@ -407,6 +413,41 @@ export class ElementsPanel {
     reader.readAsDataURL(file);
   }
 
+  // Full copy of a text or logo, placed on the model where it does not overlap other prints
+  duplicateElement(id) {
+    const text = (this.state.texts || []).find(t => t.id === id);
+    const logo = text ? null : (this.state.logos || []).find(l => l.id === id);
+    const source = text || logo;
+    if (!source) return;
+    const type = text ? 'text' : 'logo';
+    const copy = { ...JSON.parse(JSON.stringify(source)), id: `${type}_${Date.now()}`, visible: true };
+
+    const spot = this.findPlacement ? this.findPlacement(type, source) : null;
+    if (spot) {
+      copy.zone = spot.zone;
+      copy.offsetX = spot.offsetX;
+      copy.offsetY = spot.offsetY;
+    } else {
+      // No 3D placement available: an unused zone of the same garment, else just below the original
+      const article = this.syncArticle({ ...source });
+      const zone = this.findFreeZone(article, [source.zone]);
+      if (zone && zone !== source.zone) {
+        copy.zone = zone;
+        copy.offsetX = 0;
+        copy.offsetY = 0;
+      } else {
+        copy.offsetY = Math.max(-180, Math.min(180, (source.offsetY || 0) + 60));
+      }
+    }
+    this.syncArticle(copy);
+
+    const list = text ? this.state.texts : this.state.logos;
+    list.splice(list.indexOf(source) + 1, 0, copy);
+    this.logoPickerMode = null;
+    if (this.onUpdate) this.onUpdate('decals');
+    this.select(copy.id);
+  }
+
   removeElement(id) {
     this.state.texts = (this.state.texts || []).filter(t => t.id !== id);
     this.state.logos = (this.state.logos || []).filter(l => l.id !== id);
@@ -492,6 +533,13 @@ export class ElementsPanel {
         item.visible = item.visible === false;
         if (this.onUpdate) this.onUpdate('decals');
         this.render();
+      });
+    });
+
+    root.querySelectorAll('.el-btn-duplicate').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.duplicateElement(btn.dataset.id);
       });
     });
 

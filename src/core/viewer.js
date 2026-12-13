@@ -7,6 +7,7 @@ import { getMaterialColorControls } from './materialColors.js';
 import { applyMaterialColorway, disposeMaterialColorway } from './materialColorways.js';
 import { ModelLoadingIndicator } from '../components/modelLoading.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FabricTextureGenerator } from './fabricTexture.js';
 import { ModelStorage } from './modelStorage.js';
@@ -240,6 +241,7 @@ export class ShirtViewer {
             mats.forEach(m => {
               disposeMaterialColorway(m);
               m._sobralTintMap?.dispose();
+              m._sobralShadeMap?.dispose();
               m.dispose();
             });
           }
@@ -365,6 +367,110 @@ export class ShirtViewer {
           }
         }
 
+        // The visible inner top (T-shirt / hoodie under an open jacket) gets its own
+        // 'torso' material so it can be recoloured apart from face and hands.
+        if (product?.modelUrl === modelUrl && product.trimAbove?.length) {
+          this.trimTrianglesAbove(meshesInGltf, product.trimAbove);
+        }
+        // skin is never metal: some scans carry a stray metalness map that
+        // makes palms look like glass
+        for (const name of product?.modelUrl === modelUrl ? product.matteMeshes || [] : []) {
+          const material = meshesInGltf.find(m => m.name === name)?.material;
+          if (material) { material.metalness = 0; material.metalnessMap = null; material.needsUpdate = true; }
+        }
+        // hands whose scan photo is unusable: one even, matte skin over the whole hand
+        for (const name of product?.modelUrl === modelUrl ? product.plainSkin || [] : []) {
+          const mesh = meshesInGltf.find(m => m.name === name);
+          const material = mesh?.material, geo = mesh?.geometry;
+          if (!material?.map || !geo?.index) continue;
+          const sample = this.sampleMapImage(material.map), uv = geo.attributes.uv, index = geo.index;
+          const cols = [];
+          for (let t = 0; t < index.count; t += 3 * 11) {
+            const ids = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+            cols.push(sample(ids.reduce((sum, i) => sum + uv.getX(i), 0) / 3, ids.reduce((sum, i) => sum + uv.getY(i), 0) / 3));
+          }
+          const med = [0, 1, 2].map(c => cols.map(x => x[c]).sort((a, b) => a - b)[Math.floor(cols.length / 2)] / 255);
+          for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) material[key] = null;
+          material.color.setRGB(med[0] * 0.92, med[1] * 0.88, med[2] * 0.86, THREE.SRGBColorSpace);
+          material.metalness = 0;
+          material.roughness = product?.plainSkinSoft ? 0.92 : 0.7;
+          if (product?.plainSkinSoft) {
+            // Soften backface-flip contrast inside open scan seams on hands.
+            material.emissive.copy(material.color);
+            material.emissiveIntensity = 0.32;
+          }
+          // smooth shading across the scan's split vertices
+          const pos = geo.attributes.position, keyOf = new Map(), acc = new Map();
+          const normal = geo.attributes.normal;
+          for (let i = 0; i < pos.count; i++) {
+            const k = `${Math.round(pos.getX(i) / 1e-4)},${Math.round(pos.getY(i) / 1e-4)},${Math.round(pos.getZ(i) / 1e-4)}`;
+            keyOf.set(i, k);
+            const a = acc.get(k) || [0, 0, 0];
+            a[0] += normal.getX(i); a[1] += normal.getY(i); a[2] += normal.getZ(i);
+            acc.set(k, a);
+          }
+          for (let i = 0; i < pos.count; i++) {
+            const a = acc.get(keyOf.get(i)), l = Math.hypot(...a) || 1;
+            normal.setXYZ(i, a[0] / l, a[1] / l, a[2] / l);
+          }
+          normal.needsUpdate = true;
+          material.needsUpdate = true;
+        }
+        for (const { mesh: name, shrink = 0.96 } of product?.modelUrl === modelUrl ? product.hullFill || [] : []) {
+          const mesh = meshesInGltf.find(m => m.name === name);
+          const pos = mesh?.geometry?.attributes.position;
+          if (!pos) continue;
+          for (const side of [-1, 1]) {
+            const pts = [];
+            for (let i = 0; i < pos.count; i++) if (pos.getX(i) * side > 0) pts.push(new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)));
+            if (pts.length < 20) continue;
+            const c = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+            const hull = new ConvexGeometry(pts.map(p => p.clone().sub(c).multiplyScalar(shrink).add(c)));
+            hull.computeVertexNormals();
+            const material = mesh.material.clone();
+            material.side = THREE.FrontSide;
+            const fill = new THREE.Mesh(hull, material);
+            fill.name = `${name}_hull`;
+            fill.position.copy(mesh.position);
+            fill.quaternion.copy(mesh.quaternion);
+            fill.scale.copy(mesh.scale);
+            fill.userData.sobralNoDecal = true;
+            fill.raycast = () => {};
+            mesh.parent.add(fill);
+          }
+        }
+        if (product?.modelUrl === modelUrl && product.plainPalms?.length) {
+          this.plainPalms(meshesInGltf, product.plainPalms);
+        }
+        if (product?.modelUrl === modelUrl && product.dropBoxes?.length) {
+          this.dropTrianglesInBoxes(meshesInGltf, product.dropBoxes);
+        }
+        if (product?.modelUrl === modelUrl && product.flattenDents?.length) {
+          this.flattenMeshDents(meshesInGltf, product.flattenDents);
+        }
+        if (product?.modelUrl === modelUrl && product.fillHoles?.length) {
+          this.fillMeshHoles(meshesInGltf, product.fillHoles);
+        }
+        if (product?.modelUrl === modelUrl && product.dropFragments?.length) {
+          this.dropLooseFragments(meshesInGltf, product.dropFragments);
+        }
+        if (product?.modelUrl === modelUrl && product.textureRepairs?.length) {
+          this.repairTextureSpots(meshesInGltf, product.textureRepairs);
+        }
+        if (product?.modelUrl === modelUrl && product.foreignCleanup?.length) {
+          this.detachForeignTriangles(meshesInGltf, product.foreignCleanup);
+        }
+        if (product?.modelUrl === modelUrl && product.torsoParts?.length) {
+          this.splitTorsoParts(meshesInGltf, product.torsoParts);
+          // a textured hole patch (fillHoles) of a mesh that became fabric as a
+          // whole is the same fabric: it takes that material and its colour
+          for (const part of product.torsoParts) {
+            const source = meshesInGltf.find(m => m.name === part.mesh);
+            const patch = meshesInGltf.find(m => m.name === `${part.mesh}_patch` && m.material.map);
+            if (source && patch && !part.y && !Array.isArray(source.material) && source.material.map) patch.material = source.material;
+          }
+        }
+
         const isSobralSortiment = modelUrl.includes('/models/sobral-') || meshesInGltf.length > 1;
         this.isMultiMesh = isSobralSortiment;
 
@@ -409,6 +515,14 @@ export class ShirtViewer {
           });
 
           // Set primary mesh reference for raycasting fallback
+          for (const mesh of meshesInGltf) {
+            if (mesh.material?.userData?.sobralCapLine) this.clipBelowCapLine(mesh.material, mesh.material.userData.sobralCapLine);
+          }
+          if (product?.modelUrl === modelUrl && product.greySkin?.length) {
+            for (const { mesh: name, color } of product.greySkin) {
+              meshesInGltf.filter(m => m.name === name).forEach(m => this.applyGreyToSkin(m.material, color));
+            }
+          }
           this.shirtMesh = meshesInGltf[0] || null;
 
           // Standalone single garment / helmet mode
@@ -586,6 +700,964 @@ export class ShirtViewer {
     return getMaterialColorControls(product, this.materialGroups.keys());
   }
 
+  // Texels of a material's map under the triangles of the given geometries
+  // (centroid samples), for colour tests and the shade reference.
+  sampleMapImage(map, maxSize = 1024) {
+    const image = map?.image;
+    if (!image?.width || !image?.height) return null;
+    const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+    const flipY = map.flipY;
+    return (u, v) => {
+      u -= Math.floor(u);
+      v -= Math.floor(v);
+      const x = Math.min(width - 1, Math.floor(u * width));
+      const y = Math.min(height - 1, Math.floor((flipY ? 1 - v : v) * height));
+      const i = (y * width + x) * 4;
+      return [data[i], data[i + 1], data[i + 2]];
+    };
+  }
+
+  /**
+   * Give the inner top its own 'torso' material. A part is either a whole mesh
+   * ({ mesh }) or the triangles of a shared scan mesh that match a region rule
+   * (local mesh coordinates, plus the photo texel under each triangle):
+   * { mesh, y: [min, max], xAbsMax, maxSat, darkBelowY, darkMaxLum, exclude: [{ yMin, xAbsMax, zMin }] }.
+   * Skin-coloured triangles never count as fabric.
+   */
+  // A smooth cap edge around the head: y = a + b cos t + c cos 2t, t the angle
+  // around the head's axis (0 = facing front, +z)
+  capLineY({ center = [0, 0], a, b = 0, c = 0 }, x, z) {
+    const t = Math.atan2(x - center[0], z - center[1]);
+    return a + b * Math.cos(t) + c * Math.cos(2 * t);
+  }
+
+  // Discard fragments below the cap line (mesh-local position), drawn over the
+  // skin copy of the border triangles.
+  clipBelowCapLine(material, { center = [0, 0], a, b = 0, c = 0 }) {
+    const previous = material.onBeforeCompile;
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = -1;
+    material.polygonOffsetUnits = -1;
+    material.onBeforeCompile = (shader, renderer) => {
+      previous?.call(material, shader, renderer);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSobralLocal;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSobralLocal = position;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vSobralLocal;')
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  {
+    float sbT = atan( vSobralLocal.x - (${center[0].toFixed(5)}), vSobralLocal.z - (${center[1].toFixed(5)}) );
+    float sbY = ${a.toFixed(5)} + ${b.toFixed(5)} * cos( sbT ) + ${c.toFixed(5)} * cos( 2.0 * sbT );
+    if ( vSobralLocal.y < sbY ) discard;
+  }`);
+    };
+    const key = material.customProgramCacheKey?.bind(material);
+    material.customProgramCacheKey = () => `${key ? key() : ''}|sobral-capline-${a}-${b}-${c}`;
+    material.needsUpdate = true;
+  }
+
+  // Returns (a, b, c) => whether `other` lies along the triangle's normal
+  // (within `dist`, world units) rather than only off to its side.
+  coverTest(mesh, other, dist, lateral) {
+    const opos = other?.geometry?.attributes.position;
+    const pos = mesh.geometry.attributes.position;
+    if (!opos) return null;
+    mesh.updateWorldMatrix(true, false);
+    other.updateWorldMatrix(true, false);
+    const grid = new Map(), key = (x, y, z) => `${x},${y},${z}`, v = new THREE.Vector3();
+    const pts = new Float32Array(opos.count * 3);
+    for (let i = 0; i < opos.count; i++) {
+      v.fromBufferAttribute(opos, i).applyMatrix4(other.matrixWorld);
+      pts.set([v.x, v.y, v.z], i * 3);
+      const k = key(Math.floor(v.x / dist), Math.floor(v.y / dist), Math.floor(v.z / dist));
+      (grid.get(k) || grid.set(k, []).get(k)).push(i);
+    }
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3(), d = new THREE.Vector3();
+    return (a, b, c) => {
+      A.fromBufferAttribute(pos, a).applyMatrix4(mesh.matrixWorld);
+      B.fromBufferAttribute(pos, b).applyMatrix4(mesh.matrixWorld);
+      C.fromBufferAttribute(pos, c).applyMatrix4(mesh.matrixWorld);
+      n.subVectors(C, B).cross(d.subVectors(A, B)).normalize();
+      const m = A.add(B).add(C).multiplyScalar(1 / 3);
+      const gx = Math.floor(m.x / dist), gy = Math.floor(m.y / dist), gz = Math.floor(m.z / dist);
+      for (let x = gx - 1; x <= gx + 1; x++) for (let y = gy - 1; y <= gy + 1; y++) for (let z = gz - 1; z <= gz + 1; z++) {
+        for (const i of grid.get(key(x, y, z)) || []) {
+          d.set(pts[i * 3] - m.x, pts[i * 3 + 1] - m.y, pts[i * 3 + 2] - m.z);
+          const along = Math.abs(d.dot(n));
+          if (along <= dist && Math.sqrt(Math.max(0, d.lengthSq() - along * along)) <= lateral) return true;
+        }
+      }
+      return false;
+    };
+  }
+
+  splitTorsoParts(meshes, parts) {
+    for (const part of parts) {
+      const source = meshes.find(m => m.name === part.mesh);
+      if (!source || Array.isArray(source.material)) continue;
+      const role = part.role || 'torso';
+      const torsoMaterial = source.material.clone();
+      torsoMaterial.name = role;
+      // tinted over the photo's own folds (prepareShadeTexture)
+      torsoMaterial.userData = { ...torsoMaterial.userData, sobralRole: role, sobralShadeTint: true, sobralGreyOnly: part.greyOnly };
+
+      const geo = source.geometry;
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      const index = geo.index;
+      // Whole-mesh parts (no y range) only need the map for an optional height limit
+      const sample = part.y ? this.sampleMapImage(source.material.map) : null;
+      if (!pos || !index || (part.y && (!uv || !sample))) {
+        if (!part.y) source.material = torsoMaterial;
+        continue;
+      }
+
+      const count = index.count / 3;
+      const label = new Uint8Array(count);
+      const border = new Set();
+      // nearMesh: keep only triangles that another mesh (the cap) covers or
+      // crosses, i.e. it lies right along their normal; open skin next to its
+      // edge only has it off to the side
+      const covered = part.nearMesh ? this.coverTest(source, meshes.find(m => m.name === part.nearMesh), part.nearDist ?? 0.006, part.nearLateral ?? 0.0025) : null;
+      // nyMax: only triangles facing down at least this much (a brim's underside)
+      const faceNormalY = (a, b, c) => {
+        const ux = pos.getX(b) - pos.getX(a), uy = pos.getY(b) - pos.getY(a), uz = pos.getZ(b) - pos.getZ(a);
+        const wx = pos.getX(c) - pos.getX(a), wy = pos.getY(c) - pos.getY(a), wz = pos.getZ(c) - pos.getZ(a);
+        const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+        return ny / (Math.hypot(nx, ny, nz) || 1);
+      };
+      for (let t = 0; t < count; t++) {
+        const a = index.getX(3 * t), b = index.getX(3 * t + 1), c = index.getX(3 * t + 2);
+        const x = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+        const y = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+        const z = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+        let fabric = part.nyMax !== undefined && faceNormalY(a, b, c) > part.nyMax ? false : part.y
+          ? y >= part.y[0] && y <= part.y[1] && (!part.xAbsMax || Math.abs(x) <= part.xAbsMax) && (!part.xAbsMin || Math.abs(x) >= part.xAbsMin) && (part.zMax === undefined || z <= part.zMax) && (part.zMin === undefined || z >= part.zMin)
+            && (part.maxRadius === undefined || Math.hypot(x - part.aboveCapLine.center[0], z - part.aboveCapLine.center[1]) <= part.maxRadius)
+          : part.yMax === undefined || y <= part.yMax;
+        // aboveCapLine: triangles reaching above the line go to the part; those
+        // crossing it stay in the rest too, and the part's shader cuts them
+        // exactly at the line (a smooth edge instead of whole-triangle steps)
+        if (fabric && part.aboveCapLine) {
+          const over = [a, b, c].map(i => pos.getY(i) - this.capLineY(part.aboveCapLine, pos.getX(i), pos.getZ(i)));
+          fabric = Math.max(...over) > 0;
+          if (fabric && Math.min(...over) < 0) border.add(t);
+        }
+        if (fabric && covered) {
+          label[t] = covered(a, b, c) ? 1 : 0;
+          continue;
+        }
+        if (fabric && part.y) {
+          const [r, g, bl] = sample((uv.getX(a) + uv.getX(b) + uv.getX(c)) / 3, (uv.getY(a) + uv.getY(b) + uv.getY(c)) / 3);
+          const lum = (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255;
+          const sat = (Math.max(r, g, bl) - Math.min(r, g, bl)) / 255;
+          const skin = part.skinCheck !== false && r > g + 12 && r > bl + 20 && lum > 0.2;
+          // boxes near the face keep only clearly fabric-bright texels (beard/hair are darker)
+          const box = (part.exclude || []).find(e => y >= e.yMin && Math.abs(x) <= e.xAbsMax && z >= e.zMin);
+          fabric = !skin && (part.minLum === undefined || lum >= part.minLum)
+            && (!box || (box.keepLumAbove !== undefined && lum > box.keepLumAbove))
+            && (part.maxSat === undefined || sat <= part.maxSat
+              || (part.darkBelowY !== undefined && y < part.darkBelowY && lum <= part.darkMaxLum));
+        }
+        label[t] = fabric ? 1 : 0;
+      }
+      this.flipSmallIslands(pos, index, label, part.island ?? 60);
+
+      const torso = [];
+      const rest = [];
+      for (let t = 0; t < count; t++) {
+        (label[t] ? torso : rest).push(index.getX(3 * t), index.getX(3 * t + 1), index.getX(3 * t + 2));
+        if (label[t] && border.has(t)) rest.push(index.getX(3 * t), index.getX(3 * t + 1), index.getX(3 * t + 2));
+      }
+      if (!torso.length) continue;
+      if (!rest.length) {
+        source.material = torsoMaterial;
+        continue;
+      }
+
+      const torsoGeo = geo.clone();
+      torsoGeo.setIndex(torso);
+      torsoGeo.computeBoundingBox();
+      torsoGeo.computeBoundingSphere();
+      geo.setIndex(rest);
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+
+      // applied after the product's materials are cloned (clone drops shader hooks)
+      if (part.aboveCapLine) torsoMaterial.userData.sobralCapLine = part.aboveCapLine;
+      const torsoMesh = new THREE.Mesh(torsoGeo, torsoMaterial);
+      torsoMesh.name = `${source.name}_${role}`;
+      torsoMesh.position.copy(source.position);
+      torsoMesh.quaternion.copy(source.quaternion);
+      torsoMesh.scale.copy(source.scale);
+      (source.parent || source).add(torsoMesh);
+      meshes.push(torsoMesh);
+    }
+  }
+
+  // Drop triangles whose centre lies in a box (mesh space, mirrored in x on
+  // request) and that face up/down more than `minNy`, or (`maxEdge`) whose
+  // longest edge is longer: fused scan webbing, bogus caps across the figure.
+  dropTrianglesInBoxes(meshes, list) {
+    for (const { mesh: name, min = [-9, -9, -9], max = [9, 9, 9], mirrorX = false, minNy = 0, maxEdge, onMesh, onDist = 0.004, onLateral = 0.003, maxAbsNy, belowCapLine, maxRadius, minRadius, nearBoundary } of list) {
+      const mesh = meshes.find(m => m.name === name);
+      const geo = mesh?.geometry;
+      const pos = geo?.attributes.position, index = geo?.index;
+      if (!pos || !index) continue;
+      // onMesh: only triangles lying on that mesh's surface (a cap edge resting
+      // on the forehead, not the brim that stands off it)
+      const onSurface = onMesh ? this.coverTest(mesh, meshes.find(m => m.name === onMesh), onDist, onLateral) : null;
+      // nearBoundary: only triangles within that distance of an open edge (torn
+      // scan flaps and the frayed rims of holes; intact surface stays)
+      let nearEdge = null;
+      if (nearBoundary) {
+        const keyOf = new Map(), weld = new Int32Array(pos.count);
+        for (let i = 0; i < pos.count; i++) {
+          const k = `${Math.round(pos.getX(i) / 1e-5)},${Math.round(pos.getY(i) / 1e-5)},${Math.round(pos.getZ(i) / 1e-5)}`;
+          if (!keyOf.has(k)) keyOf.set(k, i);
+          weld[i] = keyOf.get(k);
+        }
+        const count = new Map();
+        for (let t = 0; t < index.count; t += 3) for (let e = 0; e < 3; e++) {
+          const a = weld[index.getX(t + e)], b = weld[index.getX(t + (e + 1) % 3)];
+          const k = a < b ? `${a}_${b}` : `${b}_${a}`;
+          count.set(k, (count.get(k) || 0) + 1);
+        }
+        const grid = new Map(), cell = nearBoundary;
+        for (const [k, n] of count) {
+          if (n !== 1) continue;
+          for (const i of k.split('_').map(Number)) {
+            const g = `${Math.floor(pos.getX(i) / cell)},${Math.floor(pos.getY(i) / cell)},${Math.floor(pos.getZ(i) / cell)}`;
+            (grid.get(g) || grid.set(g, []).get(g)).push(i);
+          }
+        }
+        nearEdge = (c) => {
+          const gx = Math.floor(c[0] / cell), gy = Math.floor(c[1] / cell), gz = Math.floor(c[2] / cell);
+          for (let x = gx - 1; x <= gx + 1; x++) for (let y = gy - 1; y <= gy + 1; y++) for (let z = gz - 1; z <= gz + 1; z++) {
+            for (const i of grid.get(`${x},${y},${z}`) || []) {
+              if (Math.hypot(pos.getX(i) - c[0], pos.getY(i) - c[1], pos.getZ(i) - c[2]) < nearBoundary) return true;
+            }
+          }
+          return false;
+        };
+      }
+      const kept = [];
+      for (let t = 0; t < index.count; t += 3) {
+        const ids = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+        const V = ids.map(i => [pos.getX(i), pos.getY(i), pos.getZ(i)]);
+        const c = [0, 1, 2].map(a => (V[0][a] + V[1][a] + V[2][a]) / 3);
+        const x = mirrorX ? Math.abs(c[0]) : c[0];
+        let drop = x >= min[0] && x <= max[0] && c[1] >= min[1] && c[1] <= max[1] && c[2] >= min[2] && c[2] <= max[2];
+        if (maxEdge !== undefined) {
+          const e = (a, b) => Math.hypot(V[a][0] - V[b][0], V[a][1] - V[b][1], V[a][2] - V[b][2]);
+          drop = drop && Math.max(e(0, 1), e(1, 2), e(2, 0)) > maxEdge;
+        } else if (drop && minNy) {
+          const u = [0, 1, 2].map(a => V[1][a] - V[0][a]), w = [0, 1, 2].map(a => V[2][a] - V[0][a]);
+          const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+          drop = Math.abs(n[1]) / (Math.hypot(...n) || 1) >= minNy;
+        }
+        if (drop && belowCapLine) drop = c[1] < this.capLineY(belowCapLine, c[0], c[2]);
+        if (drop && maxRadius !== undefined) {
+          const center = belowCapLine?.center || [0, 0];
+          drop = Math.hypot(c[0] - center[0], c[2] - center[1]) <= maxRadius;
+        }
+        // minRadius: only what stands out from the head (a cap edge hanging over an ear)
+        if (drop && minRadius !== undefined) drop = Math.hypot(c[0], c[2]) >= minRadius;
+        if (drop && maxAbsNy !== undefined) {
+          const u = [0, 1, 2].map(a => V[1][a] - V[0][a]), w = [0, 1, 2].map(a => V[2][a] - V[0][a]);
+          const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+          drop = Math.abs(n[1]) / (Math.hypot(...n) || 1) <= maxAbsNy;
+        }
+        if (drop && onSurface) drop = onSurface(...ids);
+        if (drop && nearEdge) drop = nearEdge(c);
+        if (!drop) kept.push(...ids);
+      }
+      geo.setIndex(kept);
+      geo.computeBoundingSphere();
+    }
+  }
+
+  // Palms whose photo is unusable (scanned through clear gloves: crumpled
+  // plastic) become plain skin: triangles of a hand (|x| >= minAbsX) facing the
+  // body (normal x against the hand's side) move to a matte sibling mesh in
+  // the median colour of the rest of the hand.
+  plainPalms(meshes, list) {
+    for (const { mesh: name, minAbsX = 0.2, facing = 0.25 } of list) {
+      const mesh = meshes.find(m => m.name === name);
+      const geo = mesh?.geometry, pos = geo?.attributes.position, uv = geo?.attributes.uv, index = geo?.index;
+      if (!pos || !uv || !index || !mesh.parent) continue;
+      const sample = this.sampleMapImage(mesh.material.map);
+      const keep = [], palm = [], cols = [];
+      for (let t = 0; t < index.count; t += 3) {
+        const ids = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+        const V = ids.map(i => [pos.getX(i), pos.getY(i), pos.getZ(i)]);
+        const cx = (V[0][0] + V[1][0] + V[2][0]) / 3;
+        if (Math.abs(cx) < minAbsX) { keep.push(...ids); continue; }
+        const u = [0, 1, 2].map(a => V[1][a] - V[0][a]), w = [0, 1, 2].map(a => V[2][a] - V[0][a]);
+        const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+        const inward = -Math.sign(cx) * n[0] / (Math.hypot(...n) || 1);
+        if (inward > facing) palm.push(...ids);
+        else {
+          keep.push(...ids);
+          if (sample && t % 21 === 0) cols.push(sample(ids.reduce((s2, i) => s2 + uv.getX(i), 0) / 3, ids.reduce((s2, i) => s2 + uv.getY(i), 0) / 3));
+        }
+      }
+      if (!palm.length) continue;
+      geo.setIndex(keep);
+      const palmGeo = geo.clone();
+      palmGeo.setIndex(palm);
+      // the palms are crude fans: one averaged normal per hand shades them evenly
+      const sum = { '-1': [0, 0, 0], '1': [0, 0, 0] };
+      for (let k = 0; k < palm.length; k += 3) {
+        const V = [0, 1, 2].map(j => [pos.getX(palm[k + j]), pos.getY(palm[k + j]), pos.getZ(palm[k + j])]);
+        const u = [0, 1, 2].map(a => V[1][a] - V[0][a]), w = [0, 1, 2].map(a => V[2][a] - V[0][a]);
+        const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+        const side = String(Math.sign(V[0][0]) || 1);
+        for (let a = 0; a < 3; a++) sum[side][a] += n[a];
+      }
+      const normals = new Float32Array(pos.count * 3);
+      for (const i of palm) {
+        const n = sum[String(Math.sign(pos.getX(i)) || 1)], l = Math.hypot(...n) || 1;
+        normals.set([n[0] / l, n[1] / l, n[2] / l], 3 * i);
+      }
+      palmGeo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+      const material = mesh.material.clone();
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'bumpMap']) material[key] = null;
+      material.metalness = 0;
+      material.roughness = 0.8;
+      if (cols.length) {
+        const med = [0, 1, 2].map(c => cols.map(x => x[c]).sort((a, b) => a - b)[Math.floor(cols.length / 2)] / 255);
+        material.color.setRGB(med[0], med[1], med[2], THREE.SRGBColorSpace);
+      }
+      material.name = `${mesh.material.name}_palm`;
+      material.userData = { ...material.userData, sobralRole: 'neutral' };
+      const palmMesh = new THREE.Mesh(palmGeo, material);
+      palmMesh.name = `${mesh.name}_palm`;
+      palmMesh.position.copy(mesh.position);
+      palmMesh.quaternion.copy(mesh.quaternion);
+      palmMesh.scale.copy(mesh.scale);
+      mesh.parent.add(palmMesh);
+      meshes.push(palmMesh);
+    }
+  }
+
+  // Press a scanned pit (reads as a hole) flat: vertices within `radius` of
+  // `center` move onto the plane of the surrounding ring of surface.
+  // cover: a disc of that radius (same material, the centre's UV) on the plane
+  // hides a tunnel that flattening cannot close (a drawcord eyelet).
+  flattenMeshDents(meshes, list) {
+    for (const { mesh: name, center, radius, ring = radius * 1.7, inwardOnly = false, cover = 0, coverAt = center } of list) {
+      const mesh = meshes.find(m => m.name === name);
+      const geo = mesh?.geometry;
+      const pos = geo?.attributes.position, normal = geo?.attributes.normal;
+      if (!pos || !normal) continue;
+      const dist = i => Math.hypot(pos.getX(i) - center[0], pos.getY(i) - center[1], pos.getZ(i) - center[2]);
+      const c = [0, 0, 0], n = [0, 0, 0];
+      let k = 0;
+      for (let i = 0; i < pos.count; i++) {
+        const d = dist(i);
+        if (d < radius || d > ring) continue;
+        for (let a = 0; a < 3; a++) { c[a] += pos.getComponent(i, a); n[a] += normal.getComponent(i, a); }
+        k++;
+      }
+      if (!k) continue;
+      const nl = Math.hypot(...n) || 1;
+      for (let a = 0; a < 3; a++) { c[a] /= k; n[a] /= nl; }
+      for (let i = 0; i < pos.count; i++) {
+        if (dist(i) >= radius) continue;
+        const off = (pos.getX(i) - c[0]) * n[0] + (pos.getY(i) - c[1]) * n[1] + (pos.getZ(i) - c[2]) * n[2];
+        // inwardOnly: lift the pit's floor and walls, leave the hood rim above the plane alone
+        if (inwardOnly && off > -0.0015) continue;
+        pos.setXYZ(i, pos.getX(i) - off * n[0], pos.getY(i) - off * n[1], pos.getZ(i) - off * n[2]);
+        // keep each layer's facing (outer shell / lining)
+        const side = Math.sign(normal.getX(i) * n[0] + normal.getY(i) * n[1] + normal.getZ(i) * n[2]) || 1;
+        normal.setXYZ(i, side * n[0], side * n[1], side * n[2]);
+      }
+      pos.needsUpdate = true;
+      normal.needsUpdate = true;
+      geo.computeBoundingSphere();
+      if (cover > 0 && mesh.parent) {
+        // the disc faces outwards: mean normal of the outer surface around
+        // `coverAt` (normals pointing away from the body axis; the ring mean
+        // mixes in the lining and the rim and tilts the disc)
+        const nv = new THREE.Vector3(), radial = new THREE.Vector3(coverAt[0], 0, coverAt[2]).normalize();
+        for (let i = 0; i < pos.count; i++) {
+          if (Math.hypot(pos.getX(i) - coverAt[0], pos.getY(i) - coverAt[1], pos.getZ(i) - coverAt[2]) > cover * 1.6) continue;
+          const nn = new THREE.Vector3(normal.getX(i), normal.getY(i), normal.getZ(i));
+          if (nn.dot(radial) > 0.2) nv.add(nn);
+        }
+        if (nv.lengthSq() < 1e-8) nv.copy(radial);
+        nv.normalize();
+        const o = new THREE.Vector3(...coverAt).addScaledVector(nv, 0.001);
+        const u = new THREE.Vector3().crossVectors(nv, Math.abs(nv.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize();
+        const w = new THREE.Vector3().crossVectors(nv, u);
+        let near = 0, best = Infinity;
+        // colour from the fabric around the pit (the eyelet itself is often a dark zone)
+        for (let i = 0; i < pos.count; i++) {
+          const d = Math.hypot(pos.getX(i) - coverAt[0], pos.getY(i) - coverAt[1], pos.getZ(i) - coverAt[2]);
+          // an outer-surface vertex (the lining's UVs map to a dark shade)
+          const facing = normal.getX(i) * nv.x + normal.getY(i) * nv.y + normal.getZ(i) * nv.z;
+          if (d > cover * 1.3 && facing > 0.6 && d < best) { best = d; near = i; }
+        }
+        const uvAttr = geo.attributes.uv, uv1Attr = geo.attributes.uv1;
+        const P = [], N = [], U = [], U1 = [], seg = 24;
+        for (let s = 0; s < seg; s++) {
+          for (const q of [o, null, null]) {
+            const k = q ? null : P.length / 3 % 3 === 1 ? s : s + 1;
+            const pt = q || o.clone().addScaledVector(u, Math.cos(2 * Math.PI * k / seg) * cover).addScaledVector(w, Math.sin(2 * Math.PI * k / seg) * cover);
+            P.push(pt.x, pt.y, pt.z);
+            N.push(nv.x, nv.y, nv.z);
+            // a small UV spread: identical UVs give the normal map no tangent frame (renders black)
+            const du = q ? 0 : Math.cos(2 * Math.PI * k / seg) * 0.002, dv = q ? 0 : Math.sin(2 * Math.PI * k / seg) * 0.002;
+            if (uvAttr) U.push(uvAttr.getX(near) + du, uvAttr.getY(near) + dv);
+            if (uv1Attr) U1.push(uv1Attr.getX(near) + du, uv1Attr.getY(near) + dv);
+          }
+        }
+        const disc = new THREE.BufferGeometry();
+        disc.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+        disc.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+        if (U.length) disc.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+        if (U1.length) disc.setAttribute('uv1', new THREE.Float32BufferAttribute(U1, 2));
+        // the same material object: the jacket colour and its zones follow
+        const discMesh = new THREE.Mesh(disc, mesh.material);
+        discMesh.name = `${mesh.name}_cover`;
+        discMesh.position.copy(mesh.position);
+        discMesh.quaternion.copy(mesh.quaternion);
+        discMesh.scale.copy(mesh.scale);
+        discMesh.userData.sobralNoDecal = true;
+        discMesh.raycast = () => {};
+        mesh.parent.add(discMesh);
+        meshes.push(discMesh);
+      }
+    }
+  }
+
+  // Close open scan holes (the backs of hands are often missing): every
+  // boundary loop gets a fan to its centre, in a sibling mesh whose vertex
+  // colours are the photo texels at the loop, so the patch reads as skin.
+  fillMeshHoles(meshes, list) {
+    for (const { mesh: name, minEdges = 3, maxEdges = 120, minAbsX = 0, minY = -Infinity, textured = false, center, radius = 0.01 } of list) {
+      const mesh = meshes.find(m => m.name === name);
+      const geo = mesh?.geometry, pos = geo?.attributes.position, uv = geo?.attributes.uv, index = geo?.index;
+      if (!pos || !index || !mesh.parent) continue;
+      const sample = uv && mesh.material.map ? this.sampleMapImage(mesh.material.map) : null;
+      const keyOf = new Map(), weld = new Int32Array(pos.count);
+      for (let i = 0; i < pos.count; i++) {
+        const k = `${Math.round(pos.getX(i) / 1e-4)},${Math.round(pos.getY(i) / 1e-4)},${Math.round(pos.getZ(i) / 1e-4)}`;
+        if (!keyOf.has(k)) keyOf.set(k, i);
+        weld[i] = keyOf.get(k);
+      }
+      const count = new Map();
+      const directed = [];
+      for (let t = 0; t < index.count; t += 3) for (let e = 0; e < 3; e++) {
+        const a = weld[index.getX(t + e)], b = weld[index.getX(t + (e + 1) % 3)];
+        const k = a < b ? `${a}_${b}` : `${b}_${a}`;
+        count.set(k, (count.get(k) || 0) + 1);
+        directed.push([a, b, k]);
+      }
+      const edges = directed.filter(([, , k]) => count.get(k) === 1);
+      // loops = connected boundary vertices
+      const parent = new Map();
+      const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+      for (const [a, b] of edges) {
+        if (!parent.has(a)) parent.set(a, a);
+        if (!parent.has(b)) parent.set(b, b);
+        parent.set(find(a), find(b));
+      }
+      const loops = new Map();
+      for (const [a, b] of edges) {
+        const r = find(a);
+        if (!loops.has(r)) loops.set(r, { edges: [], verts: new Set() });
+        loops.get(r).edges.push([a, b]);
+        loops.get(r).verts.add(a).add(b);
+      }
+      // one skin colour for every patch: the median of the photo over the
+      // hand triangles (texels at a hole's rim are often atlas gutter)
+      const skin = mesh.material.map ? new THREE.Color(0.75, 0.6, 0.52) : mesh.material.color.clone();
+      if (sample) {
+        const cols = [];
+        for (let t = 0; t < index.count; t += 3 * 7) {
+          const ids = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+          if (Math.abs(ids.reduce((sum, i) => sum + pos.getX(i), 0) / 3) < minAbsX) continue;
+          cols.push(sample(ids.reduce((sum, i) => sum + uv.getX(i), 0) / 3, ids.reduce((sum, i) => sum + uv.getY(i), 0) / 3));
+        }
+        if (cols.length) {
+          const med = [0, 1, 2].map(c => cols.map(x => x[c]).sort((a, b) => a - b)[Math.floor(cols.length / 2)] / 255);
+          skin.setRGB(med[0], med[1], med[2], THREE.SRGBColorSpace);
+        }
+      }
+      // big, warped openings get no fan (it would cut through the hand): the
+      // inside of the shell shows plain skin instead
+      const shellMaterial = mesh.material;
+      const inner = skin.clone();
+      if (!textured) shellMaterial.onBeforeCompile = (shader) => {
+        shader.uniforms.sobralInner = { value: inner };
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec3 sobralInner;')
+          .replace('#include <map_fragment>', '#include <map_fragment>\n  if ( ! gl_FrontFacing ) diffuseColor.rgb = sobralInner;');
+      };
+      if (!textured) {
+        shellMaterial.customProgramCacheKey = () => 'sobral-inner-skin-v1';
+        shellMaterial.needsUpdate = true;
+      }
+      const normal = geo.attributes.normal, uv1 = geo.attributes.uv1;
+      const P = [], N = [], U = [], U1 = [];
+      for (const loop of loops.values()) {
+        if (loop.edges.length < minEdges || loop.edges.length > maxEdges) continue;
+        const verts = [...loop.verts];
+        const centre = [0, 1, 2].map(a => verts.reduce((sum, i) => sum + pos.getComponent(i, a), 0) / verts.length);
+        if (Math.abs(centre[0]) < minAbsX || centre[1] < minY) continue;
+        // center/radius: only the hole(s) whose centre lies there
+        if (center && Math.hypot(centre[0] - center[0], centre[1] - center[1], centre[2] - center[2]) > radius) continue;
+        // textured patch colour: the rim vertex with the median brightness, so a
+        // rim touching the logo or the other colour zone does not decide it
+        let anchor = verts[0];
+        if (textured && sample && uv) {
+          const lum = i => { const c = sample(uv.getX(i), uv.getY(i)); return c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; };
+          const ranked = verts.map(i => [lum(i), i]).sort((x, y) => x[0] - y[0]);
+          anchor = ranked[Math.floor(ranked.length / 2)][1];
+        }
+        // one normal per hole (the rim's mean): an even, matte surface
+        const nc = [0, 1, 2].map(a => normal ? verts.reduce((sum, i) => sum + normal.getComponent(i, a), 0) : 0);
+        const nl = Math.hypot(...nc) || 1;
+        for (const [a, b] of loop.edges) {
+          for (const i of [b, a]) {
+            P.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+            if (normal) N.push(nc[0] / nl, nc[1] / nl, nc[2] / nl);
+          }
+          P.push(...centre);
+          N.push(nc[0] / nl, nc[1] / nl, nc[2] / nl);
+          // textured patches keep the rim's own UVs (the centre borrows one rim vertex's)
+          // one rim texel for the whole patch: stretched UVs across the hole streak
+          if (textured && uv) for (let k = 0; k < 3; k++) U.push(uv.getX(anchor), uv.getY(anchor));
+          if (textured && uv1) for (let k = 0; k < 3; k++) U1.push(uv1.getX(anchor), uv1.getY(anchor));
+        }
+      }
+      if (!P.length) continue;
+      const patchGeo = new THREE.BufferGeometry();
+      patchGeo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      if (N.length === P.length) patchGeo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+      else patchGeo.computeVertexNormals();
+      if (U.length) patchGeo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+      if (U1.length) patchGeo.setAttribute('uv1', new THREE.Float32BufferAttribute(U1, 2));
+      const material = mesh.material.clone();
+      if (!textured) {
+        for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'bumpMap']) material[key] = null;
+        material.metalness = 0;
+        material.roughness = 0.75;
+        material.color.copy(skin);
+      }
+      // where a fan crosses the real surface (non-planar holes), the skin wins
+      material.polygonOffset = true;
+      material.polygonOffsetFactor = 4;
+      material.polygonOffsetUnits = 4;
+      material.side = THREE.DoubleSide;
+      material.name = textured ? mesh.material.name : `${mesh.material.name}_patch`;
+      if (!textured) material.userData = { ...material.userData, sobralRole: 'neutral' };
+      const patch = new THREE.Mesh(patchGeo, material);
+      patch.name = `${mesh.name}_patch`;
+      patch.position.copy(mesh.position);
+      patch.quaternion.copy(mesh.quaternion);
+      patch.scale.copy(mesh.scale);
+      // prints must not land on a flat hole patch (they stretched across it):
+      // clicks pass through to the jacket, and decal projection skips it
+      patch.userData.sobralNoDecal = true;
+      patch.raycast = () => {};
+      mesh.parent.add(patch);
+      meshes.push(patch);
+    }
+  }
+
+  // Delete small loose scan fragments (welded components under `maxSize`
+  // triangles) near `center`: debris of an object scanned with the body.
+  dropLooseFragments(meshes, list) {
+    for (const { mesh: name, center, radius, maxSize = 40 } of list) {
+      const geo = meshes.find(m => m.name === name)?.geometry;
+      const pos = geo?.attributes.position, index = geo?.index;
+      if (!pos || !index) continue;
+      const { root, size } = this.weldedComponents(pos, index);
+      const kept = [];
+      for (let t = 0; t < index.count / 3; t++) {
+        const ids = [0, 1, 2].map(k => index.getX(3 * t + k));
+        const c = [0, 1, 2].map(a => ids.reduce((sum, i) => sum + pos.getComponent(i, a), 0) / 3);
+        const near = Math.hypot(c[0] - center[0], c[1] - center[1], c[2] - center[2]) <= radius;
+        if (!near || size[root[t]] >= maxSize) kept.push(...ids);
+      }
+      geo.setIndex(kept);
+      geo.computeBoundingSphere();
+    }
+  }
+
+  // Paint out a scanned foreign object baked into a photo texture (a strap on
+  // the jaw). Scan atlases are fragmented, so neighbours in the texture mean
+  // nothing: each triangle near `center` whose texels are redder than
+  // `redRatio` ((r - g) / r) takes the mean colour of the non-red triangles
+  // around it on the surface.
+  repairTextureSpots(meshes, list) {
+    for (const { mesh: name, center, radius, redRatio = 0.42, redShare = 0.3, blend = 0.008, pale, darkMaxLum, greenBleed } of list) {
+      const mesh = meshes.find(m => m.name === name);
+      const geo = mesh?.geometry, map = mesh?.material?.map, image = map?.image;
+      const pos = geo?.attributes.position, uv = geo?.attributes.uv, index = geo?.index;
+      if (!pos || !uv || !index || !image?.width) continue;
+      const W = image.width, H = image.height;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0);
+      const toPx = (i) => {
+        let u = uv.getX(i), v = uv.getY(i);
+        u -= Math.floor(u);
+        v -= Math.floor(v);
+        return [u * W, (map.flipY ? 1 - v : v) * H];
+      };
+      // the texels of a triangle: those inside it, plus its corners and centre
+      // (scan triangles are often smaller than a texel)
+      const texels = (ids) => {
+        const [a, b, d] = ids.map(toPx);
+        const out = new Set();
+        for (const [px, py] of [a, b, d, [(a[0] + b[0] + d[0]) / 3, (a[1] + b[1] + d[1]) / 3]]) {
+          const x = Math.floor(px), y = Math.floor(py);
+          if (x >= 0 && y >= 0 && x < W && y < H) out.add(y * W + x);
+        }
+        const area = (b[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (b[1] - a[1]);
+        if (!area) return [...out];
+        const bx0 = Math.max(0, Math.floor(Math.min(a[0], b[0], d[0]))), bx1 = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], d[0])));
+        const by0 = Math.max(0, Math.floor(Math.min(a[1], b[1], d[1]))), by1 = Math.min(H - 1, Math.ceil(Math.max(a[1], b[1], d[1])));
+        if ((bx1 - bx0) * (by1 - by0) > 4096) return [...out];
+        for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
+          const px = x + 0.5, py = y + 0.5;
+          const w1 = ((px - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (py - a[1])) / area;
+          const w2 = ((b[0] - a[0]) * (py - a[1]) - (px - a[0]) * (b[1] - a[1])) / area;
+          if (w1 >= -0.1 && w2 >= -0.1 && w1 + w2 <= 1.1) out.add(y * W + x);
+        }
+        return [...out];
+      };
+      const data = context.getImageData(0, 0, W, H).data;
+      const tris = [];
+      for (let t = 0; t < index.count / 3; t++) {
+        const ids = [0, 1, 2].map(k => index.getX(3 * t + k));
+        const c = [0, 1, 2].map(a => ids.reduce((sum, i) => sum + pos.getComponent(i, a), 0) / 3);
+        if (Math.hypot(c[0] - center[0], c[1] - center[1], c[2] - center[2]) > radius + blend) continue;
+        const px = texels(ids);
+        // `pale`: washed-out, nearly white texels (a smeared scan palm) instead of red ones
+        // `darkMaxLum`: unpainted dark/navy spots (e.g. inner hood folds)
+        // `greenBleed`: yellow-green jacket spill baked onto skin (e.g. neck sides)
+        const isRed = greenBleed
+          ? i => { const r = data[4 * i], g = data[4 * i + 1], b = data[4 * i + 2];
+            return g > r * 1.05 && g > b * 1.25; }
+          : darkMaxLum !== undefined
+            ? i => (0.2126 * data[4 * i] + 0.7152 * data[4 * i + 1] + 0.0722 * data[4 * i + 2]) / 255 <= darkMaxLum
+            : pale
+              ? i => { const r = data[4 * i], g = data[4 * i + 1], b = data[4 * i + 2];
+                return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 >= pale.minLum && (Math.max(r, g, b) - Math.min(r, g, b)) / 255 <= pale.maxSat; }
+              : i => data[4 * i] > 0 && (data[4 * i] - data[4 * i + 1]) / data[4 * i] > redRatio;
+        const redPx = px.filter(isRed);
+        const ownPx = px.filter(i => !isRed(i));
+        // a triangle's own clean colour (its non-red texels) feeds its neighbours
+        const col = [0, 1, 2].map(k => ownPx.reduce((sum, i) => sum + data[4 * i + k], 0) / Math.max(1, ownPx.length));
+        const red = Math.hypot(c[0] - center[0], c[1] - center[1], c[2] - center[2]) <= radius
+          && redPx.length > 0 && redPx.length >= redShare * px.length;
+        tris.push({ c, px: red ? px : [], col, red, clean: ownPx.length > 0 });
+      }
+      const clean = tris.filter(t => !t.red && t.clean);
+      const bad = tris.filter(t => t.red);
+      if (!bad.length || !clean.length) continue;
+      for (const t of bad) {
+        let reach = blend, near = [];
+        while (!near.length && reach <= radius * 2) {
+          near = clean.filter(o => Math.hypot(o.c[0] - t.c[0], o.c[1] - t.c[1], o.c[2] - t.c[2]) <= reach);
+          reach *= 1.5;
+        }
+        if (!near.length) continue;
+        const col = [0, 1, 2].map(k => near.reduce((sum, o) => sum + o.col[k], 0) / near.length);
+        t.fill = col;
+      }
+      const patch = context.createImageData(1, 1);
+      for (const t of bad) {
+        if (!t.fill) continue;
+        for (const i of t.px) {
+          patch.data.set([...t.fill.map(Math.round), 255]);
+          context.putImageData(patch, i % W, Math.floor(i / W));
+        }
+      }
+      const texture = map.clone();
+      texture.name = map.name;
+      texture.source = new THREE.Source(canvas);
+      texture.needsUpdate = true;
+      mesh.material.map = texture;
+      mesh.material.needsUpdate = true;
+    }
+  }
+
+  // Drop triangles above a height in the mesh's own space: the ragged top of
+  // a scanned boot shaft that is hidden in the trouser leg but pokes through it.
+  trimTrianglesAbove(meshes, list) {
+    for (const { mesh: name, y: limit } of list) {
+      const geo = meshes.find(m => m.name === name)?.geometry;
+      const pos = geo?.attributes.position, index = geo?.index;
+      if (!pos || !index) continue;
+      const kept = [];
+      for (let i = 0; i < index.count; i += 3) {
+        const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+        if ((pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3 <= limit) kept.push(a, b, c);
+      }
+      geo.setIndex(kept);
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+    }
+  }
+
+  // Scanned caps carry stray pieces of skin and hair (eye corners, ear tops,
+  // temples) that would take the cap colour. Triangles whose photo colour is
+  // far from the cap's own median colour move to a neutral copy that keeps the
+  // photo; small islands follow their surroundings.
+  detachForeignTriangles(meshes, list) {
+    for (const { mesh: name, maxDistance = 0.32, warmDistance = 0.1, looseDistance = 0.1, island = 40, foreignIsland = 8, greyMinLum } of list) {
+      const source = meshes.find(m => m.name === name);
+      const geo = source?.geometry;
+      const pos = geo?.attributes.position, uv = geo?.attributes.uv, index = geo?.index;
+      const sample = source && !Array.isArray(source.material) ? this.sampleMapImage(source.material.map) : null;
+      if (!pos || !uv || !index || !sample) continue;
+      const count = index.count / 3;
+      const colours = new Float32Array(count * 3);
+      for (let t = 0; t < count; t++) {
+        const ids = [index.getX(3 * t), index.getX(3 * t + 1), index.getX(3 * t + 2)];
+        const points = [[0, 1, 2], [0], [1], [2]].map(set => sample(
+          set.reduce((sum, k) => sum + uv.getX(ids[k]), 0) / set.length,
+          set.reduce((sum, k) => sum + uv.getY(ids[k]), 0) / set.length));
+        for (let c = 0; c < 3; c++) colours[3 * t + c] = points.reduce((sum, p) => sum + p[c], 0) / points.length / 255;
+      }
+      const median = [0, 1, 2].map(c => {
+        const values = Array.from({ length: count }, (_, t) => colours[3 * t + c]).sort((a, b) => a - b);
+        return values[Math.floor(values.length / 2)];
+      });
+      // a light, unsaturated grey (a grey cap's underside) is cap fabric, never skin or hair
+      const isGrey = t => {
+        if (greyMinLum === undefined) return false;
+        const [r, g, b] = [0, 1, 2].map(c => colours[3 * t + c]);
+        return Math.max(r, g, b) - Math.min(r, g, b) <= 0.08 && 0.2126 * r + 0.7152 * g + 0.0722 * b >= greyMinLum;
+      };
+      const label = new Uint8Array(count);
+      for (let t = 0; t < count; t++) {
+        const d = Math.hypot(colours[3 * t] - median[0], colours[3 * t + 1] - median[1], colours[3 * t + 2] - median[2]);
+        // skin is warmer than a grey/black cap; a lit part of the cap is only lighter
+        const warm = Math.abs((colours[3 * t] - colours[3 * t + 2]) - (median[0] - median[2]));
+        label[t] = (d <= maxDistance && warm <= warmDistance) || isGrey(t) ? 1 : 0;
+      }
+      // A loose little piece (not the cap's main body) stays cap only when its
+      // mean colour really is the cap's: skin, hair and brows go as a whole.
+      const { root, size } = this.weldedComponents(pos, index);
+      let main = 0;
+      for (let t = 0; t < count; t++) if (size[root[t]] > size[root[main]]) main = t;
+      const sums = new Float32Array(count * 3);
+      for (let t = 0; t < count; t++) for (let c = 0; c < 3; c++) sums[3 * root[t] + c] += colours[3 * t + c];
+      for (let t = 0; t < count; t++) {
+        const r = root[t];
+        if (r === root[main] || size[r] >= 400) continue;
+        const d = Math.hypot(...[0, 1, 2].map(c => sums[3 * r + c] / size[r] - median[c]));
+        label[t] = d <= looseDistance || isGrey(t) ? 1 : 0;
+      }
+      // cap specks inside skin go; only tiny skin specks inside the cap come back
+      this.flipSmallIslands(pos, index, label, island, foreignIsland);
+      const keep = [];
+      const rest = [];
+      for (let t = 0; t < count; t++) {
+        (label[t] ? keep : rest).push(index.getX(3 * t), index.getX(3 * t + 1), index.getX(3 * t + 2));
+      }
+      if (!rest.length || !keep.length) continue;
+      const restGeo = geo.clone();
+      restGeo.setIndex(rest);
+      restGeo.computeBoundingBox();
+      restGeo.computeBoundingSphere();
+      geo.setIndex(keep);
+      geo.computeBoundingBox();
+      geo.computeBoundingSphere();
+      const material = source.material.clone();
+      material.name = `${source.material.name}_photo`;
+      material.userData = { ...material.userData, sobralRole: 'neutral' };
+      const restMesh = new THREE.Mesh(restGeo, material);
+      restMesh.name = `Worker_neutral_${source.name}_photo`;
+      restMesh.position.copy(source.position);
+      restMesh.quaternion.copy(source.quaternion);
+      restMesh.scale.copy(source.scale);
+      (source.parent || source).add(restMesh);
+      meshes.push(restMesh);
+    }
+  }
+
+  // Triangle components over welded vertices: root triangle and size per root.
+  weldedComponents(pos, index) {
+    const count = index.count / 3;
+    const weld = new Map();
+    const wid = new Int32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      const key = `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
+      let id = weld.get(key);
+      if (id === undefined) { id = weld.size; weld.set(key, id); }
+      wid[i] = id;
+    }
+    const parent = new Int32Array(count).map((_, i) => i);
+    const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    const first = new Int32Array(weld.size).fill(-1);
+    for (let t = 0; t < count; t++) {
+      for (let k = 0; k < 3; k++) {
+        const v = wid[index.getX(3 * t + k)];
+        if (first[v] < 0) first[v] = t;
+        else parent[find(t)] = find(first[v]);
+      }
+    }
+    const root = new Int32Array(count);
+    const size = new Int32Array(count);
+    for (let t = 0; t < count; t++) { root[t] = find(t); size[root[t]]++; }
+    return { root, size };
+  }
+
+  // Connected islands (triangles sharing welded vertices) of one label smaller
+  // than `island` triangles that touch the other label take that label: no
+  // untinted specks inside the top, no tinted specks on skin or hair.
+  flipSmallIslands(pos, index, label, island, islandZero = island) {
+    const count = label.length;
+    if (!island || !count) return;
+    const weld = new Map();
+    const wid = new Int32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      const key = `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
+      let id = weld.get(key);
+      if (id === undefined) { id = weld.size; weld.set(key, id); }
+      wid[i] = id;
+    }
+    const parent = new Int32Array(count).map((_, i) => i);
+    const find = x => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    const first = [new Int32Array(weld.size).fill(-1), new Int32Array(weld.size).fill(-1)];
+    for (let t = 0; t < count; t++) {
+      const own = first[label[t]];
+      for (let k = 0; k < 3; k++) {
+        const v = wid[index.getX(3 * t + k)];
+        if (own[v] < 0) own[v] = t;
+        else parent[find(t)] = find(own[v]);
+      }
+    }
+    const size = new Int32Array(count);
+    for (let t = 0; t < count; t++) size[find(t)]++;
+    const touches = new Uint8Array(count);
+    for (let v = 0; v < weld.size; v++) {
+      if (first[0][v] >= 0 && first[1][v] >= 0) {
+        touches[find(first[0][v])] = 1;
+        touches[find(first[1][v])] = 1;
+      }
+    }
+    for (let t = 0; t < count; t++) {
+      const root = find(t);
+      if (touches[root] && size[root] < (label[t] ? island : islandZero)) label[t] = 1 - label[t];
+    }
+  }
+
+  // Tint the inner top while keeping the scan's folds: the map becomes the
+  // photo luminance relative to the garment's median (stored sRGB-encoded, so
+  // the shader gets the plain ratio), and the colour carries the gain back.
+  prepareShadeTexture(material) {
+    if (material._sobralShadeMap) return true;
+    const source = material.map;
+    const image = source?.image;
+    if (!image?.width || !image?.height) return false;
+    const mesh = this.productMeshes.find(m => m.material === material);
+    const sample = this.sampleMapImage(source, 512);
+    const geo = mesh?.geometry;
+    if (!sample || !geo?.attributes.uv) return false;
+
+    const uv = geo.attributes.uv;
+    const index = geo.index;
+    const triangles = index ? index.count / 3 : uv.count / 3;
+    const step = Math.max(1, Math.floor(triangles / 4000));
+    const lums = [];
+    for (let t = 0; t < triangles; t += step) {
+      const ids = [0, 1, 2].map(k => (index ? index.getX(3 * t + k) : 3 * t + k));
+      const [r, g, b] = sample(ids.reduce((s, i) => s + uv.getX(i), 0) / 3, ids.reduce((s, i) => s + uv.getY(i), 0) / 3);
+      lums.push((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255);
+    }
+    lums.sort((a, b) => a - b);
+    const ref = Math.max(0.03, lums[Math.floor(lums.length / 2)] || 0.5);
+
+    const GAIN = 1.3;
+    const maxSize = 2048;
+    const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const encode = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+    const lut = new Uint8ClampedArray(256);
+    for (let i = 0; i < 256; i++) {
+      const shade = Math.min(GAIN, Math.max(0.55, (i / 255) / ref));
+      lut[i] = Math.round(encode(shade / GAIN) * 255);
+    }
+    const d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = d[i + 1] = d[i + 2] = lut[Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2])];
+    }
+    context.putImageData(pixels, 0, 0);
+    const texture = source.clone();
+    texture.source = new THREE.Source(canvas);
+    texture.needsUpdate = true;
+    material._sobralShadeMap = texture;
+    material.map = texture;
+    material.userData.sobralShadeGain = GAIN;
+    if (material.userData.sobralGreyOnly) this.applyGreyOnlyTint(material, source);
+    material.needsUpdate = true;
+    return true;
+  }
+
+  // A cap's grey underside baked into the forehead: its light, unsaturated
+  // texels become skin (keeping the photo's light and shade), so no cap
+  // colour reaches the face.
+  applyGreyToSkin(material, hex) {
+    if (!material?.map) return;
+    const skin = new THREE.Color(hex);
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.sobralSkin = { value: skin };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 sobralSkin;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+  vec3 sbP = pow( diffuseColor.rgb, vec3( 1.0 / 2.2 ) );
+  float sbS = max( max( sbP.r, sbP.g ), sbP.b ) - min( min( sbP.r, sbP.g ), sbP.b );
+  float sbL = dot( sbP, vec3( 0.2126, 0.7152, 0.0722 ) );
+  float sbG = smoothstep( 0.2, 0.12, sbS ) * smoothstep( 0.22, 0.3, sbL );
+  // strongly saturated label/tag colour baked in too (skin stays well below)
+  sbG = max( sbG, smoothstep( 0.38, 0.46, sbS ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, sobralSkin * clamp( sbL / 0.5, 0.6, 1.1 ), sbG );`);
+    };
+    material.customProgramCacheKey = () => 'sobral-grey-skin-v3';
+    material.needsUpdate = true;
+  }
+
+  // Only the light, unsaturated texels take the tint (a grey band baked into
+  // skin); skin and dark hair in the same triangles keep the photo.
+  applyGreyOnlyTint(material, photo) {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.sobralPhoto = { value: photo };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D sobralPhoto;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+  vec3 sbPhoto = pow( texture2D( sobralPhoto, vMapUv ).rgb, vec3( 1.0 / 2.2 ) );
+  float sbSat = max( max( sbPhoto.r, sbPhoto.g ), sbPhoto.b ) - min( min( sbPhoto.r, sbPhoto.g ), sbPhoto.b );
+  float sbLum = dot( sbPhoto, vec3( 0.2126, 0.7152, 0.0722 ) );
+  float sbGrey = smoothstep( 0.2, 0.12, sbSat ) * smoothstep( 0.22, 0.3, sbLum );
+  diffuseColor.rgb = mix( texture2D( sobralPhoto, vMapUv ).rgb, diffuseColor.rgb, sbGrey );`);
+    };
+    material.customProgramCacheKey = () => 'sobral-grey-only-v1';
+    material.needsUpdate = true;
+  }
+
   // Remove the baked base hue, not surface detail. A dark/blue source texture
   // otherwise multiplies the picker color and prevents white/red recoloring.
   prepareTintTexture(material) {
@@ -635,7 +1707,7 @@ export class ShirtViewer {
   // RGBA = primary fabric, reflective tape, secondary contrast panels, fixed detail blend;
   // detailUrl carries un-tinted logos/tags/hardware; pbrUrl carries roughness & metalness;
   // shadeUrl carries normalized fold/seam occlusion.
-  applyFabricZones(material, fabricMask, hex, secondaryHex) {
+  applyFabricZones(material, fabricMask, hex, secondaryHex, keepTint = false) {
     let uniforms = material.userData.sobralZones;
     if (!uniforms) {
       const zonesTex = this.loadFabricMaskTexture(fabricMask.url);
@@ -650,7 +1722,8 @@ export class ShirtViewer {
         sobralTint2: { value: new THREE.Color() },
         sobralUseTint2: { value: 0 },
         sobralTape: { value: new THREE.Color(fabricMask.tapeColor || '#a9aaa6') },
-        sobralShadeScale: { value: fabricMask.shadeScale || 1.25 }
+        sobralShadeScale: { value: fabricMask.shadeScale || 1.25 },
+        sobralKeepTint: { value: keepTint ? 1 : 0 }
       };
       material.userData.sobralZones = uniforms;
       material.color.set(0xffffff);
@@ -673,6 +1746,7 @@ uniform vec3 sobralTint2;
 uniform float sobralUseTint2;
 uniform vec3 sobralTape;
 uniform float sobralShadeScale;
+uniform float sobralKeepTint;
 varying vec2 vSobralUv;`)
           .replace('#include <map_fragment>', `
 #ifdef USE_MAP
@@ -688,6 +1762,13 @@ varying vec2 vSobralUv;`)
   float sbSec = smoothstep( 0.5 - sbFw, 0.5 + sbFw, sbW );
   sbZ = vec3( sbZ.r * ( 1.0 - sbSec ), sbZ.g, sbZ.b + sbZ.r * sbSec );
   float sbKeep = clamp( 1.0 - sbZ.r - sbZ.g - sbZ.b, 0.0, 1.0 );
+  // photo-kept and tape texels of a one-colour part (cap rim, sweatband) take the tint too
+  // (and its secondary zone, which has no colour of its own: it showed the photo)
+  float sbFoldB = sobralKeepTint * ( 1.0 - sobralUseTint2 );
+  sbZ.r += ( sbKeep + sbZ.g ) * sobralKeepTint + sbZ.b * sbFoldB;
+  sbZ.b *= 1.0 - sbFoldB;
+  sbZ.g *= 1.0 - sobralKeepTint;
+  sbKeep *= 1.0 - sobralKeepTint;
   float sbShade = texture2D( sobralShade, vSobralUv ).r * sobralShadeScale;
   vec3 sbSecondary = mix( sampledDiffuseColor.rgb, sobralTint2 * sbShade, sobralUseTint2 );
   vec3 sbColor = sbZ.r * sobralTint * sbShade
@@ -711,7 +1792,7 @@ if ( sobralHasPbr > 0.5 ) {
   metalnessFactor = texture2D( sobralPbr, vSobralUv ).g;
 }`);
       };
-      material.customProgramCacheKey = () => 'sobral-fabric-zones-v4';
+      material.customProgramCacheKey = () => 'sobral-fabric-zones-v6';
       material.needsUpdate = true;
     }
     uniforms.sobralTint.value.set(hex);
@@ -720,8 +1801,8 @@ if ( sobralHasPbr > 0.5 ) {
     if (secondaryHex) uniforms.sobralTint2.value.set(secondaryHex);
   }
 
-  applyFabricMaskTint(material, fabricMask, hex, secondaryHex) {
-    if (fabricMask.format === 'zones') return this.applyFabricZones(material, fabricMask, hex, secondaryHex);
+  applyFabricMaskTint(material, fabricMask, hex, secondaryHex, role) {
+    if (fabricMask.format === 'zones') return this.applyFabricZones(material, fabricMask, hex, secondaryHex, fabricMask.keepTintRoles?.includes(role));
     let uniforms = material.userData.sobralMask;
     if (!uniforms) {
       this._fabricMaskTextures = this._fabricMaskTextures || new Map();
@@ -791,13 +1872,29 @@ if ( sobralHasPbr > 0.5 ) {
               const colorway = colorways[(colors[control.id] || defaultHex).toLowerCase()] || colorways[defaultHex];
               const mobile = window.matchMedia('(max-width: 860px)').matches;
               material.color.set(0xffffff);
-              applyMaterialColorway(material, mobile ? colorway.mobile : colorway.desktop, () => this.requestRender());
+              applyMaterialColorway(
+                material,
+                mobile ? colorway.mobile : colorway.desktop,
+                () => this.requestRender(),
+                product.textureRepairs?.length
+                  ? (mat) => {
+                      const matching = product.textureRepairs.filter(r =>
+                        this.productMeshes.some(m => m.name === r.mesh && m.material === mat)
+                      );
+                      if (matching.length) this.repairTextureSpots(this.productMeshes, matching);
+                    }
+                  : undefined
+              );
+              continue;
+            }
+            if (material.userData.sobralShadeTint && material.map && this.prepareShadeTexture(material)) {
+              material.color.set(colors[control.id] || '#ffffff').multiplyScalar(material.userData.sobralShadeGain);
               continue;
             }
             if (product.fabricMask?.roles.includes(role) && material.map) {
               const hex = colors[control.id] || '#ffffff';
               const entry = product.palettes?.[control.id]?.find(p => p.hex.toLowerCase() === hex.toLowerCase());
-              this.applyFabricMaskTint(material, product.fabricMask, hex, entry?.secondary);
+              this.applyFabricMaskTint(material, product.fabricMask, hex, entry?.secondary, role);
               continue;
             }
             if (product.preserveTextureRoles?.includes(role)) {
@@ -867,10 +1964,219 @@ if ( sobralHasPbr > 0.5 ) {
     return { origin, dir };
   }
 
+  // Printable surface along a zone ray, preferring the zone's own garment mesh
+  // (the same rule updateDecals places prints with).
+  raycastPrintable(targetMeshes, origin, direction, preferredRole = null) {
+    // Exclude neutral mesh (skin/face/boots) so decals never accidentally attach to face
+    const validMeshes = targetMeshes.filter(m => !m.name?.startsWith('Worker_neutral'));
+    if (!validMeshes.length) return null;
+
+    const ray = new THREE.Raycaster(origin, direction.normalize());
+
+    if (preferredRole) {
+      // Try direct raycast against only the preferred meshes first
+      const prefMeshes = validMeshes.filter(m => 
+        m.name?.toLowerCase().includes(preferredRole.toLowerCase()) ||
+        (m.parent?.userData?.sobralDecalSurface && m.parent.name.toLowerCase() === preferredRole.toLowerCase()) ||
+        m.material?.name?.toLowerCase() === preferredRole.toLowerCase()
+      );
+      if (prefMeshes.length > 0) {
+        const directHits = ray.intersectObjects(prefMeshes, false);
+        if (directHits.length > 0) return directHits[0];
+      }
+    }
+
+    const intersects = ray.intersectObjects(validMeshes, false);
+    if (!intersects.length) return null;
+
+    if (preferredRole) {
+      const preferred = intersects.find(hit => 
+        hit.object.name?.toLowerCase().includes(preferredRole.toLowerCase()) ||
+        (hit.object.parent?.userData?.sobralDecalSurface && hit.object.parent.name.toLowerCase() === preferredRole.toLowerCase()) ||
+        hit.object.material?.name?.toLowerCase() === preferredRole.toLowerCase()
+      );
+      if (preferred) return preferred;
+    }
+
+    const candidate = intersects.find(hit => hit.object.userData?.decalTarget === true);
+    return candidate || intersects[0];
+  }
+
+  // Oriented rectangle a print covers on the model (center, in-plane axes incl.
+  // its rotation, size in metres). Kept on each decal mesh to place copies apart.
+  makeFootprint(center, quaternion, w, h, zoneDef) {
+    return {
+      center: center.clone(),
+      right: new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion),
+      up: new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion),
+      normal: new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion),
+      w,
+      h,
+      zoneScale: zoneDef?.defaultScale || 1
+    };
+  }
+
+  footprintsOverlap(a, b, gap = 0.012) {
+    if (a.normal.dot(b.normal) > 0.3) {
+      // roughly the same side: compare the rectangles in a's plane
+      const d = b.center.clone().sub(a.center);
+      if (Math.abs(d.dot(a.normal)) > 0.06) return false;
+      const extX = Math.abs(b.right.dot(a.right)) * b.w / 2 + Math.abs(b.up.dot(a.right)) * b.h / 2;
+      const extY = Math.abs(b.right.dot(a.up)) * b.w / 2 + Math.abs(b.up.dot(a.up)) * b.h / 2;
+      return Math.abs(d.dot(a.right)) < a.w / 2 + extX + gap
+        && Math.abs(d.dot(a.up)) < a.h / 2 + extY + gap;
+    }
+    // different sides (chest vs sleeve): only when they wrap into each other
+    const ra = Math.hypot(a.w, a.h) / 2;
+    const rb = Math.hypot(b.w, b.h) / 2;
+    return a.center.distanceTo(b.center) < (ra + rb) * 0.7 + gap;
+  }
+
+  /**
+   * Spot for a copy of an element that does not overlap any visible print:
+   * next to the original in its zone first, then the free zones of the same
+   * garment, then the other garments. Returns { zone, offsetX, offsetY } or null.
+   */
+  findFreePlacement(type, item) {
+    const zones = this.getState()?.activeProduct?.zones || {};
+    if (!this.isMultiMesh || !this.productMeshes?.length || !zones[item.zone]?.rayOrigin) return null;
+
+    // Spots handed out to copies whose decals are not rendered yet count as taken too
+    const obstacles = [
+      ...this.decalGroup.children.map(o => o.userData?.footprint).filter(Boolean),
+      ...(this._reservedFootprints || []).map(r => r.fp)
+    ];
+    const own = this.decalGroup.children.find(o => o.userData?.id === item.id && o.userData.footprint)?.userData.footprint;
+    const srcScale = own?.zoneScale || zones[item.zone].defaultScale || 1;
+    let w = own?.w;
+    let h = own?.h;
+    if (!own) {
+      if (type === 'logo') {
+        w = h = 0.18 * srcScale * (item.scale || 1);
+      } else {
+        w = 0.28 * srcScale * 0.7;
+        h = 0.14 * srcScale * Math.min(1, ((item.fontSize || 54) * 1.05) / 256);
+      }
+    }
+
+    const meshOf = (o) => (o?.parent?.userData?.sobralDecalSurface ? o.parent : o);
+    const printable = this.productMeshes.filter(m => !m.name?.startsWith('Worker_neutral'));
+    const normalOf = (hit) => hit.face.normal.clone()
+      .applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize();
+
+    // The whole print must sit on the same garment, facing out, without falling off an edge
+    const cornersOnSurface = (fp, object) => {
+      const caster = new THREE.Raycaster();
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const p = fp.center.clone().addScaledVector(fp.right, a * fp.w * 0.45).addScaledVector(fp.up, b * fp.h * 0.45);
+        caster.set(p.clone().addScaledVector(fp.normal, 0.12), fp.normal.clone().negate());
+        const first = caster.intersectObjects(this.productMeshes, false)[0];
+        if (!first || meshOf(first.object) !== meshOf(object)) return false;
+        if (Math.abs(first.point.clone().sub(p).dot(fp.normal)) > 0.05) return false;
+      }
+      return true;
+    };
+
+    const sameMesh = (z) => (zones[z].targetMesh || '').toLowerCase() === (zones[item.zone].targetMesh || '').toLowerCase();
+    const zoneOrder = [
+      item.zone,
+      ...Object.keys(zones).filter(z => z !== item.zone && zones[z].rayOrigin && sameMesh(z)),
+      ...Object.keys(zones).filter(z => z !== item.zone && zones[z].rayOrigin && !sameMesh(z))
+    ];
+    const steps = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 2], [0, -2]];
+    const deadline = performance.now() + 1500;
+    // Raycasts on scan garments are slow (~10 ms each): rule out spots that clearly
+    // overlap from the zone ray alone, at the depth/orientation of the last hit.
+    const estimate = (origin, dir, ref) => ref && {
+      ...ref,
+      center: origin.clone().addScaledVector(dir, ref.depth)
+    };
+
+    for (const zone of zoneOrder) {
+      const def = zones[zone];
+      const k = (def.defaultScale || 1) / srcScale;
+      const cw = w * k;
+      const ch = h * k;
+      const isSource = zone === item.zone;
+      const baseX = isSource ? (item.offsetX || 0) : 0;
+      const baseY = isSource ? (item.offsetY || 0) : 0;
+      const stepX = cw * 1000 + 20;
+      const stepY = ch * 1000 + 20;
+      const deltas = isSource ? steps : [[0, 0], ...steps];
+      let ref = null;
+      if (isSource && own) {
+        const { origin, dir } = this.zoneRay(def, item.offsetX, item.offsetY);
+        ref = { ...own, depth: own.center.clone().sub(origin).dot(dir) };
+      }
+      for (const [dx, dy] of deltas) {
+        if (performance.now() > deadline) return null;
+        const offsetX = Math.round(baseX + dx * stepX);
+        const offsetY = Math.round(baseY + dy * stepY);
+        if (Math.abs(offsetX) > 180 || Math.abs(offsetY) > 180) continue;
+        const { origin, dir } = this.zoneRay(def, offsetX, offsetY);
+        const guess = estimate(origin, dir, ref && { ...ref, w: cw, h: ch });
+        if (guess && obstacles.some(o => this.footprintsOverlap(guess, o, 0))) continue;
+        const hit = this.raycastPrintable(printable, origin, dir.clone(), def.targetMesh || def.role);
+        if (!hit?.face) continue;
+        if (def.targetMesh && meshOf(hit.object).name?.toLowerCase() !== def.targetMesh.toLowerCase()) continue;
+        const n = normalOf(hit);
+        if (n.dot(dir) > -0.55) continue;
+        let worldUp = new THREE.Vector3(0, 1, 0);
+        if (Math.abs(n.dot(worldUp)) > 0.92) worldUp = new THREE.Vector3(0, 0, -1);
+        const right = new THREE.Vector3().crossVectors(worldUp, n).normalize();
+        const up = new THREE.Vector3().crossVectors(n, right).normalize();
+        const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, n));
+        if (item.rotation) {
+          q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(item.rotation)));
+        }
+        const fp = this.makeFootprint(hit.point, q, cw, ch, def);
+        ref = { ...fp, depth: hit.distance };
+        if (obstacles.some(o => this.footprintsOverlap(fp, o))) continue;
+        if (!cornersOnSurface(fp, hit.object)) continue;
+        (this._reservedFootprints ||= []).push({ fp, at: performance.now() });
+        return { zone, offsetX, offsetY };
+      }
+    }
+    return null;
+  }
+
   createDecalGeometry(mesh, point, orientation, size) {
+    return this.dropSideFacingDecalTriangles(this.buildDecalGeometry(mesh, point, orientation, size), orientation);
+  }
+
+  // A deep projector box also catches folds that face sideways to the print
+  // (e.g. the jacket's side next to a chest logo), where the print smears into
+  // long streaks. Keep only triangles that face the projector.
+  dropSideFacingDecalTriangles(geo, orientation, minFacing = 0.3) {
+    const pos = geo?.attributes.position, normal = geo?.attributes.normal;
+    if (!pos || !normal || geo.index || pos.count < 3) return geo;
+    const dir = new THREE.Vector3(0, 0, 1).applyEuler(orientation);
+    const facing = [];
+    let sum = 0;
+    for (let t = 0; t < pos.count; t += 3) {
+      let d = 0;
+      for (let k = 0; k < 3; k++) d += normal.getX(t + k) * dir.x + normal.getY(t + k) * dir.y + normal.getZ(t + k) * dir.z;
+      facing.push(d / 3);
+      sum += d;
+    }
+    const sign = sum < 0 ? -1 : 1;
+    const keep = facing.map(d => d * sign >= minFacing);
+    if (keep.every(Boolean)) return geo;
+    const out = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(geo.attributes)) {
+      const w = attr.itemSize, src = attr.array, dst = [];
+      keep.forEach((ok, i) => { if (ok) for (let j = i * 3 * w; j < (i + 1) * 3 * w; j++) dst.push(src[j]); });
+      out.setAttribute(name, new THREE.BufferAttribute(new src.constructor(dst), w, attr.normalized));
+    }
+    geo.dispose();
+    return out;
+  }
+
+  buildDecalGeometry(mesh, point, orientation, size) {
     const surface = mesh.userData?.sobralDecalSurface || mesh.parent?.userData?.sobralDecalSurface;
     if (!surface) return new DecalGeometry(mesh, point, orientation, size);
     const parts = this.productMeshes
+      .filter(candidate => !candidate.userData?.sobralNoDecal)
       .filter(candidate => (candidate.userData?.sobralDecalSurface || candidate.parent?.userData?.sobralDecalSurface) === surface)
       .map(candidate => ({ candidate, geo: new DecalGeometry(candidate, point, orientation, size) }));
     // A small or moved print often misses one of the primitives: its empty
@@ -902,6 +2208,7 @@ if ( sobralHasPbr > 0.5 ) {
   async updateDecals(stateOverride = null) {
     const updateId = this._decalUpdateId = (this._decalUpdateId || 0) + 1;
     const loadId = this._loadId;
+    const startedAt = performance.now();
     // Clear previous decals
     while (this.decalGroup.children.length > 0) {
       const obj = this.decalGroup.children[0];
@@ -952,41 +2259,7 @@ if ( sobralHasPbr > 0.5 ) {
     const targetMeshes = this.isMultiMesh ? this.productMeshes : (this.shirtMesh ? [this.shirtMesh] : []);
     if (!targetMeshes.length) return;
 
-    const raycastSurfaceRaw = (origin, direction, preferredRole = null) => {
-      // Exclude neutral mesh (skin/face/boots) so decals never accidentally attach to face
-      const validMeshes = targetMeshes.filter(m => !m.name?.startsWith('Worker_neutral'));
-      if (!validMeshes.length) return null;
-
-      const ray = new THREE.Raycaster(origin, direction.normalize());
-
-      if (preferredRole) {
-        // Try direct raycast against only the preferred meshes first
-        const prefMeshes = validMeshes.filter(m => 
-          m.name?.toLowerCase().includes(preferredRole.toLowerCase()) ||
-          (m.parent?.userData?.sobralDecalSurface && m.parent.name.toLowerCase() === preferredRole.toLowerCase()) ||
-          m.material?.name?.toLowerCase() === preferredRole.toLowerCase()
-        );
-        if (prefMeshes.length > 0) {
-          const directHits = ray.intersectObjects(prefMeshes, false);
-          if (directHits.length > 0) return directHits[0];
-        }
-      }
-
-      const intersects = ray.intersectObjects(validMeshes, false);
-      if (!intersects.length) return null;
-
-      if (preferredRole) {
-        const preferred = intersects.find(hit => 
-          hit.object.name?.toLowerCase().includes(preferredRole.toLowerCase()) ||
-          (hit.object.parent?.userData?.sobralDecalSurface && hit.object.parent.name.toLowerCase() === preferredRole.toLowerCase()) ||
-          hit.object.material?.name?.toLowerCase() === preferredRole.toLowerCase()
-        );
-        if (preferred) return preferred;
-      }
-
-      const candidate = intersects.find(hit => hit.object.userData?.decalTarget === true);
-      return candidate || intersects[0];
-    };
+    const raycastSurfaceRaw = (origin, direction, preferredRole = null) => this.raycastPrintable(targetMeshes, origin, direction, preferredRole);
 
     const raycastSurface = (origin, direction, preferredRole = null) => {
       const hit = raycastSurfaceRaw(origin, direction, preferredRole);
@@ -1120,7 +2393,7 @@ if ( sobralHasPbr > 0.5 ) {
             metalness: 0
           });
           const decalMesh = new THREE.Mesh(decalGeo, decalMat);
-          decalMesh.userData = { type: 'logo', id: logo.id };
+          decalMesh.userData = { type: 'logo', id: logo.id, footprint: this.makeFootprint(hit.point, q, decalW, decalH, zoneDef) };
           this.decalGroup.add(decalMesh);
           addSelectionFrame(hit, orient, size, logo.id);
         } catch (e) {
@@ -1218,11 +2491,16 @@ if ( sobralHasPbr > 0.5 ) {
           const stroke = (textItem.strokeWidth || 0) * 2;
           const fitW = Math.min(1, (metrics.width + stroke) / 512);
           const fitH = Math.min(1, ((textItem.fontSize || 54) * 1.05 + stroke) / 256);
+          decalMesh.userData.footprint = this.makeFootprint(hit.point, q, size.x * fitW, size.y * fitH, zoneDef);
           addSelectionFrame(hit, orient, new THREE.Vector3(size.x * fitW, size.y * fitH, size.z), textItem.id);
         } catch (e) {
           console.warn('Text Decal generation failed:', e);
         }
       }
+    }
+    // reserved spots made before this pass started are now real decals
+    if (this._reservedFootprints && !stateOverride) {
+      this._reservedFootprints = this._reservedFootprints.filter(r => r.at > startedAt);
     }
     this.requestRender();
   }

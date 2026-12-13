@@ -244,7 +244,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 4. Hydrate offline 3D models and photos from IndexedDB
   await catalog.hydrateOfflineModels();
   const urlParams = new URLSearchParams(window.location.search);
-  const requestedProdId = urlParams.get('product') || 'sobral_worker';
+  // Old links to the retired plain Strassenbau look open the same outfit as QRUX
+  const productAliases = { sobral_scan_strassenbau: 'sobral_scan_qrux' };
+  const requestedProdId = productAliases[urlParams.get('product')] || urlParams.get('product') || 'sobral_worker';
   const initialProd = (requestedProdId && catalog.getProductById(requestedProdId)) || catalog.getActiveProduct() || DEFAULT_PRODUCTS[0];
   if (initialProd?.id) {
     catalog.activeProductId = initialProd.id;
@@ -495,7 +497,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (activeTab === 'colors') {
       colorPanel = new ColorPanel(tabContentRoot, state, onStateChange, viewer);
     } else if (activeTab === 'elements') {
-      elementsPanel = new ElementsPanel(tabContentRoot, state, onStateChange, setSelectedItem);
+      elementsPanel = new ElementsPanel(tabContentRoot, state, onStateChange, setSelectedItem, {
+        findPlacement: (type, item) => viewer?.findFreePlacement(type, item) || null
+      });
     }
   }
 

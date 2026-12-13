@@ -19,7 +19,7 @@ try {
     try {
       const page = await context.newPage();
       await page.setViewport(mobile ? { width: 390, height: 844, isMobile: true, hasTouch: true } : { width: 1440, height: 1100 });
-      const filename = mobile ? 'sobral-scan-qrux-mobile-clean-hands.glb' : 'sobral-scan-qrux-clean-hands.glb';
+      const filename = mobile ? 'sobral-scan-qrux-mobile-clean-hands.glb' : 'sobral-scan-qrux-clean-hands-helmet-trim.glb';
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       const modelResponse = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/' + filename));
@@ -71,13 +71,15 @@ try {
         colorways.push({ hex, ...state });
       }
       // The inner shirt remains independently editable; its changes must not replace the jacket map.
-      await page.$eval('.figma-square-swatch[data-zone="torso"][data-hex="#F5F6F7"]', el => el.click());
+      // Sioen WELLIT colours (the torso material has no texture: plain tint).
+      await page.$eval('.figma-square-swatch[data-zone="torso"][data-hex="#FE0222"]', el => el.click());
+      await page.waitForFunction(() => [...window.appViewer.materialGroups.get('torso')].every(m => m.color.r > m.color.g * 4), { timeout: 20000 });
       assert.ok(await page.evaluate(() => {
         const v = window.appViewer;
-        return [...v.materialGroups.get('torso')].every(m => m.color.getHexString() === 'f5f6f7') &&
+        return [...v.materialGroups.get('torso')].every(m => m.color.r > m.color.g * 4 && m.color.r > m.color.b * 4) &&
           [...v.materialGroups.get('fabric_primary')].every(m => m.map === window.__qruxOriginalMap && m.color.getHexString() === 'ffffff');
       }));
-      await page.$eval('.figma-square-swatch[data-zone="torso"][data-hex="#1B1A19"]', el => el.click());
+      await page.$eval('.figma-square-swatch[data-zone="torso"][data-hex="#F6F301"]', el => el.click());
       const trouserColorways = [];
       for (const [hex, name] of [['#EDF801', 'yellow-black'], ['#FD062B', 'red-black'], ['#FE5500', 'orange-navy'], ['#E4F21C', 'clean']]) {
         await page.$eval(`.figma-square-swatch[data-zone="trousers"][data-hex="${hex}"]`, el => el.click());

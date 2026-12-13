@@ -1,0 +1,40 @@
+{
+  "description": "Outfit items per figure product (from 'Vorlage Outfits f\u00fcr Konfigurator.docx', checked on sobral.ch). Pages are https://sobral.ch/de/<sku>.html.",
+  "models": {
+    "sobral_scan_gaertner": {
+      "beanie": "079-2168-4098-0",
+      "jacket": "079-2174-7915-0",
+      "tshirt": "079-2398-5438-0",
+      "trousers": "079-2687-1899-0",
+      "shoes": "079-2005-7756-0"
+    },
+    "sobral_scan_qrux": {
+      "helmet": "075-7933-2498-0",
+      "jacket": "160-0019-9554-0",
+      "sweatshirt": "160-0043-3115-0",
+      "trousers": "160-0024-0256-0",
+      "shoes": "932-3631-8321-0"
+    },
+    "sobral_scan_sanitaer": {
+      "cap": "325-0048-9238-0",
+      "jacket": "115-0348-9000-0",
+      "hoodie": "115-0333-9600-0",
+      "trousers": "115-0317-5100-0",
+      "shoes": "932-0048-3789-0"
+    },
+    "sobral_scan_schreiner": {
+      "cap": "205-0032-2138-0",
+      "vest": "384-6168-2441-0",
+      "hoodie": "384-0155-2421-0",
+      "trousers": "384-8536-1698-0",
+      "shoes": "932-0417-0791-0"
+    },
+    "sobral_scan_elektriker": {
+      "helmet": "570-9929-6649-0",
+      "jacket": "384-7083-8495-0",
+      "hoodie": "384-0155-2391-0",
+      "trousers": "384-0147-6215-0",
+      "shoes": "932-3631-8321-0"
+    }
+  }
+}

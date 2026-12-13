@@ -2,6 +2,8 @@
 
 ## Approved Strassenbau runtime model
 
+- Since 2026-12-13 the plain Strassenbau look is no longer in the catalog (user decision: QRUX is the one hi-vis figure). `sobral_scan_strassenbau` remains in `products.js` only as QRUX's template and is spliced out of `DEFAULT_PRODUCTS`; `verify_active.mjs` therefore no longer applies. The notes below describe the retained asset.
+
 - The active desktop **and** mobile Strassenbau product uses `public/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb`, approved after removing floating scan fragments near the hands.
 - Keep `Worker_torso` (inner shirt) separate from `Worker_fabric_primary` (jacket). This is the region-repaired scan, not the newer garment-pipeline rebuild.
 - Its `fabricMask` must stay disabled: the newer `strassenbau-v3-*` semantic maps do not match this asset. Preserve the archived rebuild files for rollback; do not automatically reactivate them during generation/optimization.
@@ -10,9 +12,13 @@
 ## Approved QRUX hand cleanup
 
 - QRUX (`sobral_scan_qrux`) is a separate product/file set from Strassenbau even though it shares the original scan geometry.
-- Its active assets are `public/models/sobral-scan-qrux-clean-hands.glb` and `public/models/sobral-scan-qrux-mobile-clean-hands.glb`. Original inputs remain unchanged.
+- Its active assets are `public/models/sobral-scan-qrux-clean-hands-helmet-trim.glb` (desktop, approved 2026-12-13; supersedes `sobral-scan-qrux-clean-hands.glb`, kept for rollback) and `public/models/sobral-scan-qrux-mobile-clean-hands.glb`. Original inputs remain unchanged.
 - Keep QRUX's embedded striped texture and `materialColorways` intact. Do not replace it with the plain Strassenbau asset or strip its primary color map. Cleanup preserves embedded texture bytes exactly.
 - Verify both breakpoints and all four colorways with `node model-optimization/strassenbau/verify_qrux_hands.mjs` while Vite runs.
+
+## Sanitaer hands
+
+- Sanitaer (`sobral_scan_sanitaer`) uses `public/models/sobral-scan-sanitaer-v3-source-hands.glb` and `...-v3-mobile-source-hands.glb` (2026-12-14, user: hands from the source scan): byte copies of the v3 GLBs whose hands base colour is the source scan photo again (from the first import, git 5a2533e) instead of the v3 retouch. Hand geometry is the source scan's, unchanged. Built with `model-optimization/sanitaer/restore_source_hands.py`; the v3 originals stay unchanged for rollback. Rebuilding the palms (solid core, fairing, cut-and-fill) was tried and rejected on 2026-12-14: the scan has no palm data, so keep these source hands as they are unless the user supplies a better source.. The `...-source-hands.glb` files stay for rollback.
 
 ## Model optimization tooling
 

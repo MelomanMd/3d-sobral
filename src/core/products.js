@@ -9,6 +9,14 @@ export function resolveAssetUrl(url) {
   return base.endsWith('/') ? `${base}${cleanPath}` : `${base}/${cleanPath}`;
 }
 
+// Sanitaer cap: the smooth lower edge of the cap around the head (local
+// coords), fitted to the cap scan's lower rim (front 0.874, temples 0.81,
+// back 0.797); the scan's own edge is ragged.
+const SANITAER_CAP_LINE = { center: [-0.001, -0.004], a: 0.82275, b: 0.0385, c: 0.01275 };
+// the cap scan's ragged edge is cut along the earlier, lower line: cutting at the
+// raised one opened gaps between the cap and the head beside the brim
+const SANITAER_CAP_CUT_LINE = { center: [-0.001, -0.004], a: 0.81875, b: 0.0305, c: 0.00875 };
+
 export const DEFAULT_PRODUCTS = [
   {
     id: 'sobral_workwear_tshirt',
@@ -437,7 +445,7 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Garten- & Landschaftsbau',
     sku: 'SOB-SCAN-GAERTNER',
     frontPreview: resolveAssetUrl('/previews/scan-gaertner-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-v3.glb?v=2'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-v3-clean-cuffs-chest.glb?v=9'),
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-gaertner-v3-mobile.glb?v=2'),
     preserveTextureRoles: ['boots'],
     // Garment pipeline v3 (scripts/garments/v3/looks/gaertner): clean shells with
@@ -446,7 +454,7 @@ DEFAULT_PRODUCTS.push(
     fabricMask: {
       format: 'zones',
       url: resolveAssetUrl('/models/masks/gaertner-v3-zones.png?v=2'),
-      detailUrl: resolveAssetUrl('/models/masks/gaertner-v3-detail.png?v=2'),
+      detailUrl: resolveAssetUrl('/models/masks/gaertner-v3-detail-fixed.png?v=2'),
       shadeUrl: resolveAssetUrl('/models/masks/gaertner-v3-shade.png?v=2'),
       pbrUrl: resolveAssetUrl('/models/masks/gaertner-v3-pbr.png?v=2'),
       uvChannel: 1,
@@ -455,21 +463,54 @@ DEFAULT_PRODUCTS.push(
       shadeScale: 1.08
     },
     // The beanie is split into the helmet role, so it recolours like a helmet.
-    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    // The black T-shirt in the open jacket is part of the scan's Worker_neutral
+    // (with head and hands); the viewer splits it off by region + photo colour.
+    // stray skin/hair pieces of the scanned cap keep the photo (no cap colour on the face)
+    // open scan holes in the hands (seen through to the inside)
+    fillHoles: [
+      { mesh: 'Worker_neutral', minAbsX: 0.2 },
+      // the jacket is open on the chest next to both sleeves (you see inside it):
+      // fabric patches that take the jacket colour
+      { mesh: 'Worker_fabric_primary', textured: true, minY: 0.2 }
+    ],
+    dropBoxes: [
+      // Detached sliver of Worker_neutral poking out behind the hood rim above the HH logo (real neck is at z ~ -0.068).
+      { mesh: 'Worker_neutral', min: [-0.08, 0.715, -0.14], max: [0.06, 0.742, -0.095] }
+    ],
+    foreignCleanup: [{ mesh: 'Worker_helmet', maxDistance: 0.75, warmDistance: 0.20, looseDistance: 0.75 }],
+    materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
+    torsoParts: [
+      { mesh: 'Worker_neutral', y: [-0.02, 0.63], xAbsMax: 0.16 },
+      // Plug the bottom-back notch of the beanie with the matching back-head strip, tinted as helmet.
+      { mesh: 'Worker_neutral', role: 'helmet', y: [0.744, 0.78], xAbsMax: 0.048, zMax: -0.055, skinCheck: false }
+    ],
     articles: ['primary', 'helmet', 'trousers'],
-    outfitNames: { helmet: 'Mütze' },
+    outfitNames: { helmet: 'Mütze', torso: 'T-Shirt' },
     outfitBrands: {
       helmet: 'Helly Hansen · Classic Wool Beanie',
       primary: 'Helly Hansen · Oxford Winter-Softshelljacke',
+      torso: 'Helly Hansen · Classic 2.0 T-Shirt',
       trousers: 'Helly Hansen · OXFORD 4X Arbeitshose',
       boots: 'Helly Hansen · Kensington MXR Mid BOA S7S'
     },
-    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#3E4B3C', trousers: '#3E4B3C', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#3E4B3C', torso: '#141316', trousers: '#3E4B3C', boots: '#1D1D1B' },
     palettes: {
       helmet: [
         { name: 'Schwarz', hex: '#1D1D1B' },
         { name: 'Marineblau', hex: '#1C1F24' },
         { name: 'Dunkelgrau', hex: '#49494D' }
+      ],
+      // HH Classic 2.0 T-Shirt 79397 (sobral.ch 079-2398-5438-0), sampled from the shop photos
+      torso: [
+        { name: 'Black (990)', hex: '#141316' },
+        { name: 'Navy', hex: '#222A39' },
+        { name: 'Dark Grey', hex: '#49484D' },
+        { name: 'Grey Melange', hex: '#C2C2BF' },
+        { name: 'Grey Fog', hex: '#CDCED2' },
+        { name: 'White', hex: '#DEDFDC' },
+        { name: 'Darkest Spruce', hex: '#284038' },
+        { name: 'Stone Blue', hex: '#5671B4' },
+        { name: 'Alert Red', hex: '#D2141D' }
       ],
       // secondary = contrast panels (yoke, upper sleeves, hood / knee and lower-back
       // panels), sampled from the sobral.ch photos of each colour variant
@@ -506,25 +547,31 @@ DEFAULT_PRODUCTS.push(
     mobileModelUrl: resolveAssetUrl('/models/sobral-scan-strassenbau-regions-v3-clean-hands.glb?v=1'),
     fabricMask: null, // The rebuilt v3 zone maps do not match this scan's UVs.
     preserveTextureRoles: [],
+    // stray skin/hair pieces of the scanned cap keep the photo (no cap colour on the face)
+    // The boot shafts reach 2.5 cm into the trouser legs (hem at y -0.853);
+    // their ragged scanned top poked through the hem as black spikes.
+    trimAbove: [{ mesh: 'Worker_boots', y: -0.846 }, { mesh: 'Worker_boots_edge', y: -0.846 }],
+    fillHoles: [{ mesh: 'Worker_neutral_hands', minAbsX: 0.15 }],
+    // the orange shell shades unevenly: compare colour distance only
+    foreignCleanup: [{ mesh: 'Worker_helmet', warmDistance: 1 }],
     materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
-    outfitNames: { torso: 'Innenoberteil' },
+    outfitNames: { torso: 'Sweatshirt' },
     articles: ['primary', 'helmet', 'trousers'],
     outfitBrands: {
       helmet: 'KASK · PRIMERO AIR HI VIZ',
       primary: 'Sioen · Jacke QRUX (High-Vis)',
-      torso: 'Separates Torso-Innenoberteil',
+      torso: 'Sioen · Sweatshirt WELLIT (High-Vis)',
       trousers: 'Sioen · Hose BEAQON (High-Vis)',
       boots: 'Lowa / Elten · RENEGADE Work'
     },
-    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', torso: '#1B1A19', trousers: '#E4F21C', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#E4F21C', torso: '#F6F301', trousers: '#E4F21C', boots: '#1D1D1B' },
     palettes: {
+      // Sioen WELLIT 402WA2MT2 (sobral.ch 160-0043-3115-0), sampled from the shop photos
       torso: [
-        { name: 'Schwarz', hex: '#1B1A19' },
-        { name: 'Weiss', hex: '#F5F6F7' },
-        { name: 'Marineblau', hex: '#243249' },
-        { name: 'Grau', hex: '#6E747C' },
-        { name: 'Leuchtgelb', hex: '#E4F21C' },
-        { name: 'Rot', hex: '#B82934' }
+        { name: 'Leuchtgelb / Marineblau', hex: '#F6F301' },
+        { name: 'Leuchtgelb / Schwarz', hex: '#F7F201' },
+        { name: 'Leuchtorange / Marineblau', hex: '#FE3400' },
+        { name: 'Leuchtrot / Schwarz', hex: '#FE0222' }
       ],
       helmet: [
         { name: 'Orange Fluo', hex: '#FF6B00' },
@@ -556,8 +603,8 @@ DEFAULT_PRODUCTS.push(
     name: 'Komplett-Look Sanitär & Heizung',
     sku: 'SOB-SCAN-SANITAER',
     frontPreview: resolveAssetUrl('/previews/scan-sanitaer-front.png'),
-    modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3.glb?v=10'),
-    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3-mobile.glb?v=10'),
+    modelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3-source-hands.glb?v=1'),
+    mobileModelUrl: resolveAssetUrl('/models/sobral-scan-sanitaer-v3-mobile-source-hands.glb?v=1'),
     preserveTextureRoles: ['boots'],
     // Garment pipeline v3 (scripts/garments/v3/looks/sanitaer): clean shells with
     // PaintUV (SobralUV), Blåkläder 4890 side panels / zips / reflective piping and
@@ -572,24 +619,95 @@ DEFAULT_PRODUCTS.push(
       pbrUrl: resolveAssetUrl('/models/masks/sanitaer-v3-pbr.png?v=10'),
       uvChannel: 1,
       roles: ['fabric_primary', 'trousers', 'helmet'],
+      // the cap's rim and sweatband are photo-kept in the zone map but are cap fabric
+      keepTintRoles: ['helmet'],
       tapeColor: '#B9BCC0',
       shadeScale: 1.05
     },
-    // The cap is split into the helmet role; the grey hoodie under the jacket stays neutral.
-    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    // The cap is split into the helmet role. The grey hoodie (hood + front in
+    // the open jacket) is part of Worker_neutral; the viewer splits it off by
+    // region and its unsaturated grey (beard and face stay neutral).
+    // stray skin/hair pieces of the scanned cap keep the photo (no cap colour on the face)
+    foreignCleanup: [{ mesh: 'Worker_helmet', maxDistance: 0.45, greyMinLum: 0.3 }],
+    // the hands carry the scan's own photo again (the v3 retouch replaced it):
+    // model-optimization/sanitaer/restore_source_hands.py
+    // the source hands are open (palms): holes get skin patches, and the
+    // inside of the shell shows skin instead of the body behind
+    fillHoles: [{ mesh: 'Worker_neutral_hands', minAbsX: 0.15 }],
+    // a flat cap (edges of half a metre) spans the figure from cuff to cuff
+    dropBoxes: [
+      { mesh: 'Worker_fabric_primary', maxEdge: 0.15 },
+      // a dark bit of the neck/hair scan lies on the hood rim (left, behind):
+      // only what rests on the jacket goes; the hoodie behind it stays (a whole
+      // box opened a hole through the hoodie to the front of the neck)
+      { mesh: 'Worker_neutral', min: [0.1, 0.655, -0.09], max: [0.132, 0.69, -0.058], onMesh: 'Worker_fabric_primary', onDist: 0.0015, onLateral: 0.003 },
+      // the cap's ragged lower edge hangs in zigzags over the forehead and
+      // temples: drop its upright triangles below a smooth cap line (not the
+      // brim: flat, and further out than the head)
+      { mesh: 'Worker_helmet', min: [-0.12, 0.78, -0.12], max: [0.12, 0.9, 0.12], belowCapLine: SANITAER_CAP_CUT_LINE, maxRadius: 0.13, maxAbsNy: 0.5 },
+      // ... the cap's scraps lying on the ears
+      { mesh: 'Worker_helmet', mirrorX: true, min: [0.06, 0.795, -0.07], max: [0.11, 0.823, 0.015], minRadius: 0.084, onMesh: 'Worker_neutral', onDist: 0.003, onLateral: 0.003 }
+    ],
+    // the hood's drawcord eyelet (left, behind) is a deep pit that reads as a hole
+    // (its tunnel still shows the hoodie: a disc of jacket fabric covers it)
+    flattenDents: [{ mesh: 'Worker_fabric_primary', center: [0.117, 0.676, -0.069], radius: 0.016, inwardOnly: true, cover: 0.009, coverAt: [0.117, 0.6735, -0.0725] }],
+    materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
+    torsoParts: [{
+      mesh: 'Worker_neutral',
+      y: [-0.1, 0.74],
+      maxSat: 0.08,
+      darkBelowY: 0.6,
+      darkMaxLum: 0.2,
+      // front of the neck: the collar is light grey (lum > 0.45), beard hair below 0.2
+      exclude: [{ yMin: 0.645, xAbsMax: 0.075, zMin: 0, keepLumAbove: 0.4 }]
+    }, {
+      // cap triangles that kept the photo (foreignCleanup) under the brim carry
+      // forehead skin from the scan: cap colour there
+      mesh: 'Worker_neutral_Worker_helmet_photo', role: 'helmet', y: [0.7, 1.0], nyMax: -0.5, skinCheck: false, island: 0
+    }, {
+      // ... and in front above the cap line (an orange label photo on the rim)
+      mesh: 'Worker_neutral_Worker_helmet_photo', role: 'helmet', y: [0.7, 1.0], zMin: 0.03, aboveCapLine: SANITAER_CAP_LINE, skinCheck: false, island: 0
+    }, {
+      // the head scan above a smooth cap line is under the cap (its photo edge
+      // is jagged): cap colour, whatever the texel
+      mesh: 'Worker_neutral', role: 'helmet', y: [0.75, 1.0], aboveCapLine: SANITAER_CAP_LINE, maxRadius: 0.082, skinCheck: false, island: 0
+    }, {
+      // head scan wrapped around the brim's underside (faces down): cap colour
+      mesh: 'Worker_neutral', role: 'helmet', y: [0.85, 1.0], nyMax: -0.3, skinCheck: false, island: 0
+    }, {
+      // The scan baked the grey cap underside onto the forehead and temples
+      // under the brim: split off here, its grey texels become skin (greySkin)
+      mesh: 'Worker_neutral', role: 'capband', y: [0.835, 0.885], skinCheck: false, island: 0
+    }, {
+      // behind the head, under the cap's back edge, the baked grey sits on the
+      // hair: hair colour (as skin it showed as orange teeth under the rim)
+      mesh: 'Worker_neutral', role: 'capback', y: [0.79, 0.835], zMax: -0.02, xAbsMax: 0.072, skinCheck: false, island: 0
+    }, {
+      // the ears carry baked grey of the cap's edge too: skin (greySkin)
+      mesh: 'Worker_neutral', role: 'capband', y: [0.78, 0.835], xAbsMin: 0.072, zMax: 0.03, skinCheck: false, island: 0
+    }],
+    greySkin: [{ mesh: 'Worker_neutral_capband', color: '#9C7462' }, { mesh: 'Worker_neutral_capback', color: '#2B221D' }],
     articles: ['primary', 'helmet', 'trousers'],
-    outfitNames: { helmet: 'Kappe' },
+    outfitNames: { helmet: 'Kappe', torso: 'Kapuzensweatshirt' },
     outfitBrands: {
       helmet: 'Carhartt · Twill Mesh-Back Cap',
       primary: 'Blåkläder · Funktionsjacke 4890',
+      torso: 'Blåkläder · Kapuzensweatshirt 3396',
       trousers: 'Blåkläder · Arbeitshose 1751',
       boots: 'Elten · ANTONIO ESD S3S'
     },
-    colors: { ...workerTemplate.colors, helmet: '#6E747C', primary: '#1A2232', trousers: '#1A2232', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#6E747C', primary: '#1A2232', torso: '#9A9A9C', trousers: '#1A2232', boots: '#1D1D1B' },
     palettes: {
       helmet: [
         { name: 'APH Asphalt', hex: '#6E747C' },
         { name: 'N04 Black', hex: '#1D1D1B' }
+      ],
+      // Blåkläder 3396 (sobral.ch 115-0333-9600-0), sampled from the shop photos
+      torso: [
+        { name: 'Grau Melange (9000)', hex: '#9A9A9C' },
+        { name: 'Grau (9400)', hex: '#5B5C65' },
+        { name: 'Marineblau (8800)', hex: '#1D202C' },
+        { name: 'Schwarz (9900)', hex: '#252528' }
       ],
       primary: [
         // 4890 on sobral.ch: the second colour is the side panels + zip tapes.
@@ -645,18 +763,42 @@ DEFAULT_PRODUCTS.push(
         variants: { '#e8eaed': '#3B4048' }
       }
     },
-    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    // Worker_neutral_upper is the BENNET hoodie (sleeves + hood) under the vest.
+    // stray skin/hair pieces of the scanned cap keep the photo (no cap colour on the face)
+    // open scan holes in the hands (seen through to the inside)
+    fillHoles: [
+      { mesh: 'Worker_neutral', minAbsX: 0.2 },
+      // a scan hole in the hood's left side, the black vest showed through it
+      { mesh: 'Worker_neutral_upper', center: [-0.0766, 0.717, -0.0458], radius: 0.004, textured: true }
+    ],
+    foreignCleanup: [{ mesh: 'Worker_helmet' }, { mesh: 'Worker_neutral_helmet_trim' }],
+    materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
+    torsoParts: [{ mesh: 'Worker_neutral_upper' }],
     articles: ['primary', 'helmet', 'trousers'],
-    outfitNames: { helmet: 'Kappe' },
+    outfitNames: { helmet: 'Kappe', torso: 'Hoodie' },
     outfitBrands: {
       helmet: 'Yupoong · Flexfit 6506',
       primary: 'FHB · JUSTUS Softshellweste',
+      torso: 'FHB · BENNET Hoodie unisex',
       trousers: 'FHB · MAXI Zunfthose elastisch',
       boots: 'Elten · Terence S3'
     },
     // default = the scanned SKU, JUSTUS 1320 beige-schwarz
-    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#B89B72', trousers: '#1D1D1B', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#1D1D1B', primary: '#B89B72', torso: '#BAAA90', trousers: '#1D1D1B', boots: '#1D1D1B' },
     palettes: {
+      // FHB BENNET 820110 (sobral.ch 384-0155-2421-0), sampled from the shop photos
+      torso: [
+        { name: 'Beige', hex: '#BAAA90' },
+        { name: 'Schwarz', hex: '#28272A' },
+        { name: 'Anthrazit', hex: '#403D3E' },
+        { name: 'Grau', hex: '#79797B' },
+        { name: 'Weiss', hex: '#EAE8E9' },
+        { name: 'Marine', hex: '#292D3E' },
+        { name: 'Royalblau', hex: '#2D4178' },
+        { name: 'Grün', hex: '#334E3E' },
+        { name: 'Oliv', hex: '#424331' },
+        { name: 'Rot', hex: '#891F2D' }
+      ],
       helmet: [
         { name: 'Schwarz', hex: '#1D1D1B' },
         { name: 'Schwarz / Weiss', hex: '#2C292C' },
@@ -719,16 +861,38 @@ DEFAULT_PRODUCTS.push(
       tapeColor: '#8E9491',
       shadeScale: 1.05
     },
-    materialRoles: ['helmet', 'fabric_primary', 'trousers', 'boots', 'neutral'],
+    // Worker_neutral_upper is the HAJO hoodie jacket visible in the jacket opening.
+    materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
+    // The strip in the jacket opening ends at the collar; fragments above it sit on the jaw and neck
+    // The scan baked a piece of the helmet's chin strap (dark red-brown) onto
+    // the right jaw; it is painted out of the face photo at load.
+    // Loose crumbs of that strap float around the jaw and neck.
+    // open scan holes in the hands (seen through to the inside)
+    fillHoles: [{ mesh: 'Worker_neutral', minAbsX: 0.2 }],
+    textureRepairs: [{ mesh: 'Worker_neutral', center: [0.05, 0.695, 0.08], radius: 0.035, redRatio: 0.33 }],
+    dropFragments: [
+      { mesh: 'Worker_neutral_upper', center: [0.054, 0.7, 0.07], radius: 0.045 },
+      { mesh: 'Worker_neutral', center: [0.054, 0.7, 0.07], radius: 0.045, maxSize: 20 }
+    ],
+    torsoParts: [{ mesh: 'Worker_neutral_upper', yMax: 0.675 }],
     articles: ['primary', 'helmet', 'trousers'],
+    outfitNames: { torso: 'Hoodie-Jacke' },
     outfitBrands: {
       helmet: 'KASK · PRIMERO AIR EN 397',
       primary: 'FHB · ADRIAN Winterjacke',
+      torso: 'FHB · HAJO Hoodie-Jacke mit Webpelz',
       trousers: 'FHB · LEO Arbeitshose elastisch',
       boots: 'Lowa / Elten · RENEGADE Work'
     },
-    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#5C6D74', trousers: '#63656A', boots: '#1D1D1B' },
+    colors: { ...workerTemplate.colors, helmet: '#FF6B00', primary: '#5C6D74', torso: '#191816', trousers: '#63656A', boots: '#1D1D1B' },
     palettes: {
+      // FHB HAJO 820140 (sobral.ch 384-0155-2391-0), sampled from the shop photos
+      torso: [
+        { name: 'Schwarz', hex: '#191816' },
+        { name: 'Anthrazit', hex: '#474142' },
+        { name: 'Marine', hex: '#22273D' },
+        { name: 'Oliv', hex: '#4D4B37' }
+      ],
       helmet: [
         { name: 'Orange', hex: '#FF6B00' },
         { name: 'Weiss', hex: '#EBEBEB' },
@@ -792,9 +956,25 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
   hideDefaultBackLogo: true,
   fabricMask: null,
   preserveTextureRoles: [],
+  plainSkin: ['Worker_neutral_hands'],
+  plainSkinSoft: true,
+  fillHoles: [],
+  textureRepairs: [
+    // Unpainted dark navy patches inside the left and right hood/collar folds next to the neck.
+    { mesh: 'Worker_fabric_primary', center: [-0.09, 0.656, 0.005], radius: 0.038, darkMaxLum: 0.28, redShare: 0.2, blend: 0.014 },
+    { mesh: 'Worker_fabric_primary', center: [0.088, 0.656, 0.005], radius: 0.038, darkMaxLum: 0.28, redShare: 0.2, blend: 0.014 },
+    // Dark navy strip hugging the front/side rim of the collar just above the inner shirt.
+    { mesh: 'Worker_fabric_primary', center: [-0.056, 0.658, 0.040], radius: 0.036, darkMaxLum: 0.28, redShare: 0.2, blend: 0.014 },
+    { mesh: 'Worker_fabric_primary', center: [0.056, 0.658, 0.040], radius: 0.036, darkMaxLum: 0.28, redShare: 0.2, blend: 0.014 },
+    // Yellow-green hi-vis bleed and dark collar seam baked onto the lower sides of the neck (below the chinstrap).
+    { mesh: 'Worker_neutral', center: [-0.052, 0.652, 0.028], radius: 0.024, greenBleed: true, redShare: 0.12, blend: 0.016 },
+    { mesh: 'Worker_neutral', center: [0.052, 0.652, 0.028], radius: 0.024, greenBleed: true, redShare: 0.12, blend: 0.016 },
+    { mesh: 'Worker_neutral', center: [-0.048, 0.648, 0.038], radius: 0.020, darkMaxLum: 0.20, redShare: 0.15, blend: 0.016 },
+    { mesh: 'Worker_neutral', center: [0.048, 0.648, 0.038], radius: 0.020, darkMaxLum: 0.20, redShare: 0.15, blend: 0.016 }
+  ],
   materialRoles: ['helmet', 'fabric_primary', 'torso', 'trousers', 'boots', 'neutral'],
-  outfitNames: { ...strassenbauTemplate.outfitNames, torso: 'Innenoberteil' },
-  modelUrl: resolveAssetUrl('/models/sobral-scan-qrux-clean-hands.glb?v=1'),
+  outfitNames: { ...strassenbauTemplate.outfitNames },
+  modelUrl: resolveAssetUrl('/models/sobral-scan-qrux-clean-hands-helmet-trim.glb?v=1'),
   mobileModelUrl: resolveAssetUrl('/models/sobral-scan-qrux-mobile-clean-hands.glb?v=1'),
   frontPreview: resolveAssetUrl('/previews/scan-qrux-front.png'),
   outfitBrands: { ...strassenbauTemplate.outfitBrands, primary: 'SYNQ · Qrux Warnschutz-Winterjacke' },
@@ -837,6 +1017,10 @@ DEFAULT_PRODUCTS.push(scanFigure(strassenbauTemplate, {
   }
 }));
 
+// The plain Strassenbau look stays only as the template of QRUX (same scan,
+// same outfit): one hi-vis figure in the catalog, the one with the real stripes.
+DEFAULT_PRODUCTS.splice(DEFAULT_PRODUCTS.indexOf(strassenbauTemplate), 1);
+
 // Local-only comparison links for the worker bake trials. Keep this after scan
 // templates are copied so the query cannot alter another product's model.
 if (import.meta.env?.DEV && typeof window !== 'undefined') {
@@ -865,7 +1049,7 @@ export class ProductCatalog {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           // Merge defaults with custom products, excluding any obsolete person mannequin
-          const customOnly = parsed.filter(p => !['sobral_person_01', 'sobral_worker_comparison'].includes(p.id) && !DEFAULT_PRODUCTS.some(d => d.id === p.id));
+          const customOnly = parsed.filter(p => !['sobral_person_01', 'sobral_worker_comparison', 'sobral_scan_strassenbau'].includes(p.id) && !DEFAULT_PRODUCTS.some(d => d.id === p.id));
           return [...DEFAULT_PRODUCTS, ...customOnly];
         }
       }

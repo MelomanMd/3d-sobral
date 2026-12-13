@@ -4,7 +4,7 @@ import { SRGBColorSpace, TextureLoader } from 'three';
 const states = new WeakMap();
 const loader = new TextureLoader();
 
-export function applyMaterialColorway(material, url, requestRender) {
+export function applyMaterialColorway(material, url, requestRender, onApply) {
   let state = states.get(material);
   if (!state) {
     state = { base: material.map, current: null, url: undefined, generation: 0, disposed: false };
@@ -44,6 +44,7 @@ export function applyMaterialColorway(material, url, requestRender) {
     const previous = state.current;
     state.current = texture;
     material.map = texture;
+    onApply?.(material);
     material.needsUpdate = true;
     previous?.dispose();
     requestRender();
