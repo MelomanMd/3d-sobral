@@ -7543,55 +7543,29 @@ dialog.comparison-dialog-root::backdrop {
   gap: 14px;
 }
 
-.quote-sizes-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.quote-sizes-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.quote-total-badge {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #FF4400;
-}
-
-.quote-sizes-grid {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.quote-size-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-}
-
-.quote-size-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #4B5563;
-}
-
-.quote-size-input {
-  height: 34px !important;
-  padding: 0 4px !important;
-  text-align: center;
-  font-size: 12.5px !important;
-  font-weight: 600;
-}
-
 .quote-fields-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+.quote-input-affix {
+  position: relative;
+}
+
+.quote-input-affix .figma-input {
+  padding-right: 48px !important;
+}
+
+.quote-input-suffix {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6B7280;
+  pointer-events: none;
 }
 
 .quote-textarea {
@@ -7655,10 +7629,6 @@ dialog.comparison-dialog-root::backdrop {
 @media (max-width: 640px) {
   .quote-modal-card {
     padding: 24px 20px;
-  }
-
-  .quote-sizes-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .quote-fields-grid {

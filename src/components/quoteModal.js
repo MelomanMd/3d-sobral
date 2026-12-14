@@ -9,18 +9,11 @@ const escapeHtml = (value) => String(value ?? '')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
-const SIZE_KEYS = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
-
 export class QuoteModal {
   constructor(viewer, state) {
     this.viewer = viewer;
     this.state = state;
     this.modalEl = null;
-    this.sizes = Object.fromEntries(SIZE_KEYS.map(sz => [sz, 0]));
-  }
-
-  getTotalQty() {
-    return Object.values(this.sizes).reduce((sum, q) => sum + (parseInt(q, 10) || 0), 0);
   }
 
   getSummaryData() {
@@ -84,43 +77,50 @@ export class QuoteModal {
         </div>
 
         <form id="quote-request-form" class="quote-form">
-          <div class="quote-sizes-section">
-            <div class="quote-sizes-header">
-              <label class="figma-label">STÜCKZAHLEN PRO GRÖSSE (OPTIONAL)</label>
-              <span class="quote-total-badge">Gesamt: <b id="quote-total-qty">${this.getTotalQty()}</b> Stk.</span>
+          <div class="quote-fields-grid">
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-company">FIRMENNAME *</label>
+              <input type="text" id="quote-company" name="company" value="${escapeHtml(customer.company || '')}" placeholder="z.B. Musterbau AG" required maxlength="255" autocomplete="organization" class="figma-input">
             </div>
-            <div class="quote-sizes-grid">
-              ${SIZE_KEYS.map(sz => `
-                <div class="quote-size-cell">
-                  <label class="quote-size-label" for="quote-size-${sz}">${sz}</label>
-                  <input type="number" id="quote-size-${sz}" class="figma-input quote-size-input" data-size="${sz}" min="0" max="9999" value="${this.sizes[sz] || ''}" placeholder="0">
-                </div>
-              `).join('')}
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-zip">PLZ *</label>
+              <input type="text" id="quote-zip" name="zip" value="${escapeHtml(customer.zip || customer.postcode || '')}" placeholder="z.B. 8000" required inputmode="numeric" pattern="[0-9]{4,5}" maxlength="5" title="Bitte eine gültige PLZ eingeben (4–5 Ziffern)." autocomplete="postal-code" class="figma-input">
+            </div>
+          </div>
+
+          <div class="figma-field-group">
+            <label class="figma-label" for="quote-name">ANSPRECHPARTNER *</label>
+            <input type="text" id="quote-name" name="name" value="${escapeHtml(customer.name || '')}" placeholder="Vor- und Nachname" required maxlength="255" autocomplete="name" class="figma-input">
+          </div>
+
+          <div class="quote-fields-grid">
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-email">E-MAIL *</label>
+              <input type="email" id="quote-email" name="email" value="${escapeHtml(customer.email || '')}" placeholder="name@firma.ch" required maxlength="255" autocomplete="email" class="figma-input">
+            </div>
+            <div class="figma-field-group">
+              <label class="figma-label" for="quote-phone">TELEFONNUMMER *</label>
+              <input type="tel" id="quote-phone" name="phone" value="${escapeHtml(customer.phone || '')}" placeholder="+41 44 000 00 00" required maxlength="64" minlength="6" autocomplete="tel" class="figma-input">
             </div>
           </div>
 
           <div class="quote-fields-grid">
             <div class="figma-field-group">
-              <label class="figma-label" for="quote-name">ANSPRECHPARTNER *</label>
-              <input type="text" id="quote-name" value="${escapeHtml(customer.name || '')}" placeholder="Vor- und Nachname" required class="figma-input">
+              <label class="figma-label" for="quote-employees">ANZAHL MITARBEITER *</label>
+              <input type="number" id="quote-employees" name="employeeCount" placeholder="z.B. 25" required min="1" max="100000" step="1" inputmode="numeric" class="figma-input">
             </div>
             <div class="figma-field-group">
-              <label class="figma-label" for="quote-company">FIRMA *</label>
-              <input type="text" id="quote-company" value="${escapeHtml(customer.company || '')}" placeholder="z.B. Musterbau AG" required class="figma-input">
-            </div>
-            <div class="figma-field-group">
-              <label class="figma-label" for="quote-email">E-MAIL *</label>
-              <input type="email" id="quote-email" value="${escapeHtml(customer.email || '')}" placeholder="name@firma.ch" required class="figma-input">
-            </div>
-            <div class="figma-field-group">
-              <label class="figma-label" for="quote-phone">TELEFON (OPTIONAL)</label>
-              <input type="tel" id="quote-phone" value="${escapeHtml(customer.phone || '')}" placeholder="+41 44 000 00 00" class="figma-input">
+              <label class="figma-label" for="quote-budget">BUDGET PRO MITARBEITER *</label>
+              <div class="quote-input-affix">
+                <input type="number" id="quote-budget" name="budgetPerEmployee" placeholder="z.B. 150" required min="0" max="100000" step="any" inputmode="decimal" class="figma-input">
+                <span class="quote-input-suffix" aria-hidden="true">CHF</span>
+              </div>
             </div>
           </div>
 
           <div class="figma-field-group">
-            <label class="figma-label" for="quote-notes">BEMERKUNGEN & WÜNSCHE (OPTIONAL)</label>
-            <textarea id="quote-notes" rows="2" placeholder="z.B. Stick oder Transferdruck, Wunschtermin, sonstige Fragen..." class="figma-input quote-textarea"></textarea>
+            <label class="figma-label" for="quote-notes">BEMERKUNGEN (OPTIONAL)</label>
+            <textarea id="quote-notes" name="notes" rows="2" placeholder="z.B. Stick oder Transferdruck, Wunschtermin, sonstige Fragen..." class="figma-input quote-textarea"></textarea>
           </div>
 
           <div class="quote-actions">
@@ -144,18 +144,10 @@ export class QuoteModal {
       if (e.target === backdrop) this.close();
     });
 
-    const totalEl = backdrop.querySelector('#quote-total-qty');
-    backdrop.querySelectorAll('.quote-size-input').forEach(input => {
-      input.addEventListener('input', (e) => {
-        const sz = e.target.dataset.size;
-        this.sizes[sz] = Math.max(0, parseInt(e.target.value, 10) || 0);
-        if (totalEl) totalEl.textContent = String(this.getTotalQty());
-      });
-    });
-
     const form = backdrop.querySelector('#quote-request-form');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!form.reportValidity()) return;
       const submitBtn = form.querySelector('#btn-quote-submit');
       submitBtn.disabled = true;
       submitBtn.textContent = 'WIRD GESENDET...';
@@ -164,6 +156,9 @@ export class QuoteModal {
       const company = backdrop.querySelector('#quote-company').value.trim();
       const email = backdrop.querySelector('#quote-email').value.trim();
       const phone = backdrop.querySelector('#quote-phone').value.trim();
+      const zip = backdrop.querySelector('#quote-zip').value.trim();
+      const employeeCount = parseInt(backdrop.querySelector('#quote-employees').value, 10) || 0;
+      const budgetPerEmployee = Number(backdrop.querySelector('#quote-budget').value) || 0;
       const notes = backdrop.querySelector('#quote-notes').value.trim();
 
       try {
@@ -179,9 +174,17 @@ export class QuoteModal {
           colors: this.state?.colors || {},
           logos: this.state?.logos || [],
           texts: this.state?.texts || [],
-          sizes: this.sizes,
-          totalQty: this.getTotalQty(),
-          customer: { name, company, email, phone, notes },
+          customer: {
+            company,
+            name,
+            email,
+            phone,
+            zip,
+            employeeCount,
+            budgetPerEmployee,
+            budgetCurrency: 'CHF',
+            notes
+          },
           createdAt: new Date().toISOString()
         };
 
@@ -204,7 +207,7 @@ export class QuoteModal {
         } catch (_) {}
 
         confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
-        this.renderSuccess({ quoteRef, company, name, email, totalQty: this.getTotalQty() });
+        this.renderSuccess({ quoteRef, company, name, email, employeeCount });
       } catch (err) {
         console.error('Quote error:', err);
         submitBtn.disabled = false;
@@ -213,11 +216,11 @@ export class QuoteModal {
     });
   }
 
-  renderSuccess({ quoteRef, company, name, email, totalQty }) {
+  renderSuccess({ quoteRef, company, name, email, employeeCount }) {
     if (!this.modalEl) return;
     const card = this.modalEl.querySelector('.figma-quote-card');
     const leadLabel = company || name || email;
-    const qtyNote = totalQty > 0 ? ` (${totalQty} Stk.)` : '';
+    const qtyNote = employeeCount > 0 ? ` (${employeeCount} Mitarbeiter)` : '';
 
     card.innerHTML = `
       <button type="button" class="figma-draft-close" id="btn-success-x" title="Schließen" aria-label="Schließen">✕</button>

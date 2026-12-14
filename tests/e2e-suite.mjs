@@ -77,10 +77,10 @@ async function runTests() {
     const modalTitle = await page.evaluate(() => document.querySelector('#quote-modal-root .modal-title')?.textContent);
     assert(modalTitle?.includes('Angebot'), `Quote modal title is correct: "${modalTitle}"`);
 
-    // Test size input interaction
-    await page.type('.quote-size-input[data-size="M"]', '5');
-    const totalQty = await page.evaluate(() => document.getElementById('quote-total-qty')?.textContent);
-    assert(parseInt(totalQty, 10) > 0, `Total quantity dynamically calculated: ${totalQty}`);
+    // Agreed quote fields are present
+    const quoteFields = await page.evaluate(() => ['quote-company', 'quote-name', 'quote-email', 'quote-phone', 'quote-zip', 'quote-employees', 'quote-budget', 'quote-notes']
+      .filter(id => document.getElementById(id)).length);
+    assert(quoteFields === 8, `Quote form has all agreed fields: ${quoteFields}/8`);
 
     await page.screenshot({ path: `${SCREENSHOT_DIR}/02_quote_modal.png` });
 
